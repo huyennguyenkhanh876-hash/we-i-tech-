@@ -1,0 +1,95 @@
+# =====================================================================================================
+# GIAO THỨC SO SÁNH CHUNG cho mọi bước của nghiên cứu (ablation study).
+#
+# Mọi file <số>_<tên>.yaml kế thừa file này và CHỈ được đổi: features (thêm một nhóm đặc trưng), models,
+# label, description. Các khóa split / train / seeds / walk_forward / stats / data.prices phải giữ nguyên;
+# pipeline tự kiểm tra và DỪNG nếu bước đang chạy khác giao thức với bước làm mốc (compare_with) hoặc
+# bước cung cấp tham số (hyperparams_from) – xem src/vn30/config.py, PROTOCOL_KEYS.
+#
+# Nhờ vậy, mọi mô hình (bước 1) và mọi nhóm đặc trưng (bước 2–4) được so trên:
+#   - cùng tập nến Test (01/01–29/05/2026), cùng Validation để dừng sớm;
+#   - cùng lưới tham số, cùng khung train (loss Huber, Adam, dừng sớm, clip gradient);
+#   - cùng seed (báo cáo trung bình ± độ lệch chuẩn qua seed);
+#   - cùng 4 cửa sổ walk-forward;
+#   - cùng quy tắc kết luận: MAE thấp hơn + Diebold–Mariano p < alpha + thắng đa số cửa sổ walk-forward.
+# Thiết kế chi tiết: docs/ (Drive của nhóm: SCRIPT THIẾT KẾ THÍ NGHIỆM).
+# =====================================================================================================
+
+# Đường dẫn tương đối so với thư mục data/ của repo (đổi thư mục bằng --data-dir nếu cần)
+data:
+  prices: raw/VN30_Spot_5m_Phase2_2023_2026.csv
+  futures: raw/VN30F1M_5m_Phase2_2023_2026.csv
+  news: raw/cafef_financial_news.csv
+  portfolio: raw/VN30_PORTFOLIO.xlsx
+  sentiment: processed/sentiment_index_5m.csv
+
+# Chia theo ngày của nến cần dự báo (mốc là ngày đầu tiên KHÔNG thuộc tập)
+split:
+  train_end: "2025-07-01"   # Train: 03/01/2023 – 30/06/2025
+  val_end: "2026-01-01"     # Validation: 01/07/2025 – 31/12/2025
+  test_end: "2026-05-30"    # Test: 01/01/2026 – 29/05/2026
+
+# Mặc định của bước 1; mỗi bước sau ghi đè danh sách này
+features: [ohlcv, context]
+models: [Naive, ARIMA, RNN, LSTM, LSTM_matched, BiLSTM]
+
+# null: chọn tham số trên Validation bằng lưới bên dưới (bước 1).
+# <tên bước>: không chọn lại, dùng đúng tham số đã khóa ở lần chạy Test của bước đó (results/<tên bước>/TEST_LOCK.json).
+hyperparams_from: null
+
+# Ablation: so BiLSTM của bước này với BiLSTM của bước liền trước (cùng tập nến Test, cùng seed).
+compare_with: null
+
+# Ngân sách hiện tại (rút gọn cho hạn nộp bài hội nghị 30/10/2026), áp dụng NHƯ NHAU cho mọi mô hình.
+# Bản đầy đủ nếu cần chạy lại: lookback [12, 24, 36], hidden [32, 64], dropout [0.1, 0.2], lr [0.001, 0.0005];
+# max_epochs 60, patience 8, lr_patience 3; 6 bậc ARIMA; seed tune [1001, 1002], final [0..4], walk_forward [0, 1, 2].
+# (Đổi ngân sách là đổi thiết kế: phải chạy lại cả chuỗi bước 1 → 4.)
+
+# Lưới chọn tham số, dùng chung cho mọi mô hình học sâu
+grid:
+  lookback: [12, 24]
+  hidden: [32, 64]
+  dropout: [0.2]
+  lr: [0.001]
+
+# Khung train chung
+train:
+  batch_size: 128
+  max_epochs: 30
+  patience: 5
+  lr_patience: 2
+  weight_decay: 1.0e-5
+  clip_norm: 1.0
+  huber_delta: 1.0
+
+arima_orders: [[1, 0, 0], [0, 0, 1], [1, 0, 1], [2, 0, 1]]
+
+seeds:
+  tune: [1001]                # seed khi chọn tham số
+  final: [0, 1, 2]            # seed của lần chạy cuối, báo cáo trung bình ± độ lệch chuẩn
+  walk_forward: [0, 1]
+
+walk_forward:
+  enabled: true
+  val_months: 3               # 3 tháng ngay trước cửa sổ Test làm Validation để dừng sớm
+  folds:
+    - ["2025-07-01", "2025-10-01"]
+    - ["2025-10-01", "2026-01-01"]
+    - ["2026-01-01", "2026-04-01"]
+    - ["2026-04-01", "2026-05-30"]
+
+stats:
+  alpha: 0.05
+
+# --quick: chạy thử code trong vài phút. Test giả nằm trong 2025, không đụng dữ liệu 2026.
+quick:
+  split: {val_end: "2025-11-01", test_end: "2026-01-01"}
+  grid: {lookback: [12], hidden: [32], dropout: [0.1], lr: [0.001]}
+  train: {max_epochs: 3, patience: 2}
+  seeds: {tune: [1001], final: [0, 1], walk_forward: [0]}
+  walk_forward:
+    val_months: 1
+    folds:
+      - ["2025-10-01", "2025-11-01"]
+      - ["2025-11-01", "2025-12-01"]
+  arima_orders: [[1, 0, 0]]

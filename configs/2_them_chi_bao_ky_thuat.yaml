@@ -1,0 +1,12 @@
+base: base.yaml
+experiment: 2_them_chi_bao_ky_thuat
+id: e2
+label: "Bước 2 – + Chỉ báo kỹ thuật"
+description: "Bước 1 + chỉ báo kỹ thuật (SMA, MACD, RSI, Ichimoku, tính liên tục qua các phiên)"
+
+# Chỉ thêm MỘT nhóm đặc trưng so với bước liền trước; mọi thứ khác giữ nguyên từ base.yaml.
+features: [ohlcv, context, technical]
+models: [Naive, BiLSTM]
+
+hyperparams_from: 1_so_sanh_mo_hinh   # không chọn lại tham số: dùng đúng tham số BiLSTM đã khóa ở bước 1
+compare_with: 1_so_sanh_mo_hinh       # so với BiLSTM của bước liền trước

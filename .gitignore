@@ -1,0 +1,23 @@
+# Repo đưa lên cả data/ và results/ (repo PRIVATE của nhóm). File > 100 MB đi qua Git LFS (.gitattributes).
+
+# Lần chạy thử (--quick): không đưa lên
+results/*/quick_*/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+
+# Notebook
+.ipynb_checkpoints/
+
+# Hệ điều hành / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+~$*

@@ -1,0 +1,15 @@
+base: base.yaml
+experiment: 4_them_tin_tuc
+id: e4
+label: "Bước 4 – + Tin tức (sentiment)"
+description: "Bước 3 + tình cảm tin tức FiNTA (Macro và Stock: trong phiên, phiên trước, số tin)"
+
+# File tình cảm do nhóm tạo sẵn: mỗi nến một dòng, 6 cột (xem docs/sentiment_feature.PNG)
+data:
+  sentiment: raw/VN30_Spot_5m_with_sentiment.csv
+
+features: [ohlcv, context, technical, futures, sentiment]
+models: [Naive, BiLSTM]
+
+hyperparams_from: 1_so_sanh_mo_hinh
+compare_with: 3_them_phai_sinh

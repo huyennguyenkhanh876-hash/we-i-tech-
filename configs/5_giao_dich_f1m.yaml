@@ -1,0 +1,77 @@
+base: base.yaml
+experiment: 5_giao_dich_f1m
+id: e5                      # mã cố định cho dấu vân tay thiết kế (không đổi)
+label: "Bước 5 – Tín hiệu giao dịch VN30F1M"
+pipeline: trading
+description: "BiLSTM cho sản phẩm (đặc trưng chọn bằng RF trên Train) + chiến lược BUY/HOLD/SELL trên VN30F1M, Test mới 01/06–04/12/2026"
+
+# Không thuộc chuỗi ablation 1–4 (giao thức riêng: dữ liệu nối dài, Validation 3 đoạn, Test mới).
+hyperparams_from: 1_so_sanh_mo_hinh   # tham số BiLSTM đã khóa ở bước 1
+xuat_mo_hinh: models/m2_5_bilstm_vn30_5m   # chép gói mô hình ra đây sau khi chạy thật (cho Web Demo)
+
+# Dữ liệu nối: Phase2 (đến 29/05/2026) + DNSE (từ 01/06/2026), tạo bằng scripts/m2_2_du_lieu/build_extended_data.py
+data:
+  prices: processed/VN30_Spot_5m_2023_2026_ext.csv
+  futures: processed/VN30F1M_5m_2023_2026_ext.csv
+
+# Chia theo ngày của nến cần dự báo (mốc là ngày đầu tiên KHÔNG thuộc đoạn)
+split:
+  train_end: "2025-07-01"     # Train 03/01/2023–30/06/2025 (như bước 1–4)
+  val_end: "2026-01-01"       # Val-ES 01/07–31/12/2025: dừng sớm + chọn biến thể (như Validation của bước 1–4)
+  cal_end: "2026-03-01"       # Val-Calibration 01/01–28/02/2026: fit Spot→F1M
+  strategy_end: "2026-06-01"  # Val-Strategy 01/03–29/05/2026: chọn z (đoạn này là Test cũ của bước 1–4, nay chỉ dùng để chọn)
+  test_end: "2026-12-05"      # Test 01/06–04/12/2026: CHƯA ai nhìn; chạy một lần (TEST_LOCK)
+
+# Ứng viên = bước 3 (không tin tức: theo góp ý hội đồng 08/11/2026 và vì bước 4 không cải thiện có ý nghĩa; không có tin sau 05/2026)
+features: [ohlcv, context, technical, futures]
+exclude_features: [futures.oi_change_prevday]   # API DNSE không có OI cho đoạn Test mới
+
+feature_selection:
+  fixed_groups: [ohlcv, context]   # luôn giữ
+  folds:                           # đều nằm trong Train
+    - ["2024-01-01", "2024-07-01"]
+    - ["2024-07-01", "2025-01-01"]
+    - ["2025-01-01", "2025-07-01"]
+  rf: {n_estimators: 120, max_depth: 6, min_samples_leaf: 20, max_features: 0.8, random_state: 42}
+  block: 12
+  repeats: 5
+  min_folds: 2
+  max_per_group: 3
+
+variants: [BiLSTM_sel, BiLSTM_full]   # chọn theo MAE Val-ES
+seeds:
+  final: [0, 1, 2, 3, 4]
+
+trading:
+  initial_capital: 100000000
+  multiplier: 100000
+  tick_size: 0.1
+  hnx_fee_side: 2700
+  vsdc_fee_side: 2550
+  broker_fee_side: 2000
+  slippage_ticks: 1              # cơ sở: 1 tick mỗi chiều
+  sensitivity_slippage_ticks: [0, 1, 2]
+  # GIẢ ĐỊNH thuế TNCN phái sinh: 0,1% × (giá × hệ số nhân × tỷ lệ ký quỹ ban đầu) / 2, mỗi hợp đồng mỗi chiều,
+  # áp dụng cho mọi giai đoạn. Cần đối chiếu với quy định/biểu phí công ty chứng khoán; có kết quả độ nhạy không thuế.
+  tax_rate: 0.001
+  tax_base_factor: 0.5
+  im_rate: 0.17
+  margin_safety_factor: 1.25
+  capital_utilization: 0.8
+  max_contracts: 5
+  safety_buffer_bps: 0.5
+  z_grid: [0.0, 0.1, 0.25, 0.5]
+  min_trades_val: 20
+  n_permutations: 1000
+
+rules:
+  alpha: 0.05
+
+quick:
+  split: {train_end: "2025-01-01", val_end: "2025-04-01", cal_end: "2025-06-01", strategy_end: "2025-09-01",
+          test_end: "2026-01-01"}
+  feature_selection:
+    folds: [["2024-01-01", "2024-05-01"], ["2024-05-01", "2024-09-01"], ["2024-09-01", "2025-01-01"]]
+    rf: {n_estimators: 30, max_depth: 6, min_samples_leaf: 20, max_features: 0.8, random_state: 42}
+    repeats: 1
+  seeds: {final: [0, 1]}

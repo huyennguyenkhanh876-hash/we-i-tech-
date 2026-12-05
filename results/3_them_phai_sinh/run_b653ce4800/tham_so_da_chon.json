@@ -1,0 +1,9 @@
+{
+  "ARIMA": null,
+  "BiLSTM": {
+    "lookback": 24,
+    "hidden": 64,
+    "dropout": 0.2,
+    "lr": 0.001
+  }
+}

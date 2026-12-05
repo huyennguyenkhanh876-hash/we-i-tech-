@@ -1,0 +1,11 @@
+base: base.yaml
+experiment: 3_them_phai_sinh
+id: e3
+label: "Bước 3 – + Phái sinh VN30F1M"
+description: "Bước 2 + VN30F1M (basis, lợi suất phái sinh, khối lượng, thay đổi OI, ngày đáo hạn)"
+
+features: [ohlcv, context, technical, futures]
+models: [Naive, BiLSTM]
+
+hyperparams_from: 1_so_sanh_mo_hinh
+compare_with: 2_them_chi_bao_ky_thuat
