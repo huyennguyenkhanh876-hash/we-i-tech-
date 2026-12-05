@@ -40,10 +40,11 @@ hyperparams_from: null
 # Ablation: so BiLSTM của bước này với BiLSTM của bước liền trước (cùng tập nến Test, cùng seed).
 compare_with: null
 
-# Ngân sách hiện tại (rút gọn cho hạn nộp bài hội nghị 30/10/2026), áp dụng NHƯ NHAU cho mọi mô hình.
-# Bản đầy đủ nếu cần chạy lại: lookback [12, 24, 36], hidden [32, 64], dropout [0.1, 0.2], lr [0.001, 0.0005];
-# max_epochs 60, patience 8, lr_patience 3; 6 bậc ARIMA; seed tune [1001, 1002], final [0..4], walk_forward [0, 1, 2].
-# (Đổi ngân sách là đổi thiết kế: phải chạy lại cả chuỗi bước 1 → 4.)
+# Computational budget hiện tại: REDUCED (rút gọn cho hạn nộp bài hội nghị 30/10/2026), áp dụng NHƯ NHAU cho mọi mô hình.
+# Full computational budget (định sẵn cho nghiệm thu): lookback [12, 24, 36], hidden [32, 64], dropout [0.1, 0.2],
+# lr [0.001, 0.0005]; max_epochs 60, patience 8, lr_patience 3; 6 bậc ARIMA; seed tune [1001, 1002], final [0..4],
+# walk_forward [0, 1, 2].
+# (Đổi computational budget là đổi thiết kế: phải chạy lại cả chuỗi bước 1 → 4.)
 
 # Lưới chọn tham số, dùng chung cho mọi mô hình học sâu
 grid:
