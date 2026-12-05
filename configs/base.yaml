@@ -40,35 +40,35 @@ hyperparams_from: null
 # Ablation: so BiLSTM của bước này với BiLSTM của bước liền trước (cùng tập nến Test, cùng seed).
 compare_with: null
 
-# Computational budget hiện tại: REDUCED (rút gọn cho hạn nộp bài hội nghị 30/10/2026), áp dụng NHƯ NHAU cho mọi mô hình.
-# Full computational budget (định sẵn cho nghiệm thu): lookback [12, 24, 36], hidden [32, 64], dropout [0.1, 0.2],
-# lr [0.001, 0.0005]; max_epochs 60, patience 8, lr_patience 3; 6 bậc ARIMA; seed tune [1001, 1002], final [0..4],
-# walk_forward [0, 1, 2].
+# Computational budget hiện tại: FULL (đúng tài liệu thiết kế thí nghiệm ban đầu), áp dụng NHƯ NHAU cho mọi mô hình.
+# Reduced computational budget (đã dùng cho bài hội nghị 30/10/2026): lookback [12, 24], hidden [32, 64], dropout [0.2],
+# lr [0.001]; max_epochs 30, patience 5, lr_patience 2; 4 bậc ARIMA; seed tune [1001], final [0, 1, 2],
+# walk_forward [0, 1]. Kết quả của bản này vẫn giữ trong results/<bước>/run_* cũ và TEST_LOCK_history.jsonl.
 # (Đổi computational budget là đổi thiết kế: phải chạy lại cả chuỗi bước 1 → 4.)
 
-# Lưới chọn tham số, dùng chung cho mọi mô hình học sâu
+# Lưới chọn tham số, dùng chung cho mọi mô hình học sâu: 3 × 2 × 2 × 2 = 24 cấu hình
 grid:
-  lookback: [12, 24]
+  lookback: [12, 24, 36]
   hidden: [32, 64]
-  dropout: [0.2]
-  lr: [0.001]
+  dropout: [0.1, 0.2]
+  lr: [0.001, 0.0005]
 
 # Khung train chung
 train:
   batch_size: 128
-  max_epochs: 30
-  patience: 5
-  lr_patience: 2
+  max_epochs: 60
+  patience: 8
+  lr_patience: 3
   weight_decay: 1.0e-5
   clip_norm: 1.0
   huber_delta: 1.0
 
-arima_orders: [[1, 0, 0], [0, 0, 1], [1, 0, 1], [2, 0, 1]]
+arima_orders: [[1, 0, 0], [0, 0, 1], [1, 0, 1], [2, 0, 1], [1, 0, 2], [2, 0, 2]]
 
 seeds:
-  tune: [1001]                # seed khi chọn tham số
-  final: [0, 1, 2]            # seed của lần chạy cuối, báo cáo trung bình ± độ lệch chuẩn
-  walk_forward: [0, 1]
+  tune: [1001, 1002]          # seed khi chọn tham số
+  final: [0, 1, 2, 3, 4]      # seed của lần chạy cuối, báo cáo trung bình ± độ lệch chuẩn
+  walk_forward: [0, 1, 2]
 
 walk_forward:
   enabled: true
