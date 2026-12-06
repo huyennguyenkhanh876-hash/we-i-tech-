@@ -58,6 +58,20 @@ Môđun này gồm 4 bước của **ablation study**: bước 1 so sánh lần 
 | 3 | `3_them_phai_sinh` | Bước 2 + phái sinh VN30F1M | **Có đóng góp** (đạt cả 3 điều kiện, MAE −3,4%); tốt hơn Naive có ý nghĩa |
 | 4 | `4_them_tin_tuc` | Bước 3 + tình cảm tin tức | Không khác biệt có ý nghĩa so với bước 3 |
 
+**Baseline học máy (bước 1b, 3b).** Hai bước này nằm ngoài chuỗi ablation, dùng để trả lời câu hỏi: mô hình cây có
+dự báo tốt hơn mạng hồi quy khi dùng cùng đặc trưng không? LightGBM (loss Huber, dừng sớm theo Validation) và Random
+Forest dự báo cùng biến mục tiêu (log-return nến kế tiếp), dùng cùng cửa sổ L nến (trải phẳng), cùng cách chia tập,
+cùng chuẩn hóa, cùng seed, cùng walk-forward và cùng quy tắc 3 điều kiện. Tham số chọn trên Validation (lookback
+12/24/36 × 4 cấu hình riêng của mỗi mô hình); bước 3b dùng lại tham số đã khóa ở bước 1b.
+
+| Bước | Cấu hình | Đặc trưng | MAE Test (Naive 2,2881) | So với Naive | So với BiLSTM cùng đặc trưng |
+|---|---|---|---|---|---|
+| 1b | `1b_hoc_may_ohlcv` | như bước 1 | BiLSTM 2,2648 · LightGBM 2,2474 · RF 2,2471 | Cả hai tốt hơn có ý nghĩa (−1,8%; 4/4 cửa sổ) | Không khác biệt có ý nghĩa (DM p 0,052 / 0,050; thắng 2/4 / 1/4 cửa sổ) |
+| 3b | `3b_hoc_may_phai_sinh` | như bước 3 | BiLSTM 2,1935 · LightGBM 2,1766 · RF 2,1887 | Cả hai tốt hơn có ý nghĩa (−4,9% / −4,4%; 4/4 cửa sổ) | Không khác biệt có ý nghĩa (DM p 0,078 / 0,71; thắng 2/4 cửa sổ) |
+
+Kết luận: với cùng đặc trưng, mô hình cây và BiLSTM cho sai số ngang nhau; với mọi mô hình, thêm dữ liệu phái sinh
+đều làm sai số giảm rõ. Vậy **dữ liệu phái sinh, không phải kiến trúc mô hình, là yếu tố quyết định**.
+
 **So sánh công bằng.** Mọi bước dùng chung giao thức khai báo một lần trong `configs/base.yaml`:
 
 | Tiêu chí chung | Giá trị |
@@ -83,7 +97,7 @@ hoặc bước cung cấp tham số (`hyperparams_from`) chạy với giao thứ
 quy tắc này. Thêm một bước: tạo `configs/<số>_them_<nhóm>.yaml` với `features` = bước trước + nhóm mới,
 `compare_with` = bước trước, `hyperparams_from: 1_so_sanh_mo_hinh`.
 
-Code: `m2_4_du_bao/` (`models`, `train`, `arima`, `pipeline`, `metrics`, `stats_tests`, `report`).
+Code: `m2_4_du_bao/` (`models`, `train`, `arima`, `tree_models`, `pipeline`, `metrics`, `stats_tests`, `report`).
 Kết quả: `reports/ket_qua/tong_hop_ablation.md` và `reports/ket_qua/<bước>/`.
 
 ## Môđun 2.5 – Chuyển dự báo thành tín hiệu giao dịch
@@ -128,6 +142,10 @@ powershell -ExecutionPolicy Bypass -File .\setup.ps1          # tạo .venv, cà
 
 # Môđun 2.4: chuỗi ablation bước 1 → 4 + bảng tổng hợp (--quick để chạy thử vài phút)
 .venv\Scripts\python.exe scripts\run_ablation.py
+# Môđun 2.4: baseline học máy (sau bước 1 và 3), rồi lập lại bảng tổng hợp
+.venv\Scripts\python.exe scripts\run_experiment.py --config configs\1b_hoc_may_ohlcv.yaml
+.venv\Scripts\python.exe scripts\run_experiment.py --config configs\3b_hoc_may_phai_sinh.yaml
+.venv\Scripts\python.exe scripts\run_ablation.py --chi-tong-hop
 
 # Môđun 2.5: tín hiệu giao dịch + backtest + gói mô hình
 .venv\Scripts\python.exe scripts\run_experiment.py --config configs\5_giao_dich_f1m.yaml
@@ -138,15 +156,15 @@ Bước đã chạy xong được bỏ qua (chỉ lập lại bảng); lần ch�
 thiếu (**không** thêm `--force-rerun-test`: cờ này xóa dự báo Test đã có). Sau mỗi lần chạy thật, bảng kết quả tự chép
 vào `reports/ket_qua/`, gói mô hình vào `models/`.
 
-**Thời gian chạy (full computational budget, GPU laptop):** chuỗi 1 → 4 khoảng 7 giờ (bước 1 chiếm khoảng 5 giờ), bước 5
-khoảng 30 phút, bước 5b khoảng 1–1,5 giờ. Script giữ Windows không tự ngủ khi máy rảnh, nhưng không chặn được việc gập
+**Thời gian chạy (full computational budget, GPU laptop):** chuỗi 1 → 4 khoảng 7 giờ (bước 1 chiếm khoảng 5 giờ), bước 1b
+khoảng 30 phút, bước 3b khoảng 1,5 giờ (Random Forest chạy trên CPU), bước 5 khoảng 30 phút, bước 5b khoảng 1–1,5 giờ. Script giữ Windows không tự ngủ khi máy rảnh, nhưng không chặn được việc gập
 máy hay chuyển sang pin: khi chạy dài, cắm sạc và đặt *Power Options → Choose what closing the lid does → Plugged in:
 Do nothing*.
 
 ## Cấu trúc thư mục
 
 ```
-├── configs/                 base.yaml (giao thức chung) + một file cho mỗi bước (môđun 2.4: 1–4, môđun 2.5: 5, 5b)
+├── configs/                 base.yaml (giao thức chung) + một file cho mỗi bước (môđun 2.4: 1–4, 1b, 3b; môđun 2.5: 5, 5b)
 ├── data/                    raw/ (dữ liệu gốc; tin CafeF lưu bằng Git LFS), processed/ (tạo bằng script)
 ├── docs/                    hình mô tả đặc trưng tình cảm
 ├── models/                  gói mô hình của môđun 2.5 cho Web Demo
