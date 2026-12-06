@@ -3,11 +3,84 @@
 Code của đề tài NCKH sinh viên **"Dự đoán chỉ số VN30 nhằm phục vụ cho các nhà đầu tư phái sinh trên thị trường chứng
 khoán Việt Nam"** (chương trình We, I-tech Innovators 2026, Trường Công nghệ và Khoa học Ứng dụng – ĐH Ngoại thương).
 
+> **Mới đọc lần đầu?** Đọc phần "Đọc nhanh" ngay dưới đây (khoảng 5 phút) để biết đề tài hỏi gì, thí nghiệm nào trả
+> lời câu hỏi nào, và kết quả ra sao. Các phần sau là chi tiết kỹ thuật, cách chạy và cấu trúc code.
+
+## Đọc nhanh
+
+### 1. Bài toán
+
+Nhà đầu tư hợp đồng tương lai VN30 (VN30F1M) thường mua bán trong ngày. Đề tài đặt câu hỏi: **cứ mỗi 5 phút, có dự
+báo được giá đóng cửa của cây nến 5 phút tiếp theo của chỉ số VN30 tốt hơn cách đoán đơn giản nhất không, và dự báo đó
+có giúp giao dịch có lãi không?**
+
+"Cách đoán đơn giản nhất" là **Naive**: đoán giá 5 phút tới bằng đúng giá hiện tại. Nghe thì ngây thơ, nhưng ở khung
+5 phút giá biến động gần như ngẫu nhiên, nên Naive là mốc rất khó vượt. Vì vậy mọi kết quả trong đề tài đều được so với
+Naive trước tiên. Mô hình không dự báo trực tiếp mức giá mà dự báo **log-return** (giá tăng/giảm bao nhiêu phần trăm),
+rồi đổi lại ra giá: dự báo mức giá trực tiếp làm sai số trông nhỏ một cách giả tạo.
+
+### 2. Câu hỏi nghiên cứu và thí nghiệm tương ứng
+
+Mỗi câu hỏi được trả lời bằng một (hoặc vài) **bước** thí nghiệm. Mỗi bước là một file trong `configs/`, kết quả nằm
+trong `results/<tên bước>/` và `reports/ket_qua/<tên bước>/`.
+
+| Câu hỏi | Hỏi bằng lời thường | Thí nghiệm: so sánh cái gì với cái gì | Bước (`configs/`) | Trả lời |
+|---|---|---|---|---|
+| **CH1 – Mô hình** | Mô hình phức tạp hơn (BiLSTM) có dự báo tốt hơn mô hình đơn giản hơn không? | Cùng dữ liệu giá, so 6 mô hình: Naive, ARIMA, RNN, LSTM, LSTM có cùng số tham số với BiLSTM, BiLSTM. Thêm LightGBM, Random Forest (học máy) trên cùng đặc trưng | `1_so_sanh_mo_hinh`, `1b_hoc_may_ohlcv`, `3b_hoc_may_phai_sinh` | **Không.** BiLSTM không hơn LSTM, cũng không hơn LightGBM/RF |
+| **CH2 – Chỉ báo kỹ thuật** | Thêm SMA, MACD, RSI, Ichimoku có giúp không? | BiLSTM bước 2 (giá + chỉ báo) so với bước 1 (chỉ giá) | `2_them_chi_bao_ky_thuat` | **Không.** Chỉ báo tính lại từ chính chuỗi giá nên không thêm thông tin mới |
+| **CH3 – Phái sinh** | Thêm dữ liệu hợp đồng tương lai VN30F1M (basis, khối lượng, vị thế mở…) có giúp không? | BiLSTM bước 3 (+ phái sinh) so với bước 2 | `3_them_phai_sinh` | **Có.** Sai số giảm 3,4% so với bước 2, 4,1% so với Naive; giúp nhiều nhất ở nến ATC 14:45 |
+| **CH4 – Tin tức** | Thêm điểm tình cảm tin tức tài chính có giúp thêm không? | BiLSTM bước 4 (+ tin tức) so với bước 3 | `4_them_tin_tuc` | **Không** giúp thêm khi đã có phái sinh |
+| **CH5 – Giao dịch** | Dự báo đó có biến thành lãi thật sau phí, trượt giá, thuế không? | Chiến lược BUY/SELL/HOLD trên VN30F1M, chạy trên 6 tháng dữ liệu hoàn toàn mới (06–12/2026), so với EMA, mua-và-giữ, không giao dịch | `5_giao_dich_f1m`, `5b_giao_dich_f1m_lookback200` | **Chưa.** Lợi thế dự báo nhỏ hơn chi phí giao dịch: lỗ 0,76%, 2 lệnh |
+
+### 3. Ý tưởng thiết kế: thêm từng thứ một (ablation study)
+
+Để biết **thứ gì thực sự giúp**, mỗi bước chỉ thay đổi đúng một thứ so với bước trước, mọi thứ khác giữ nguyên (cùng
+dữ liệu, cùng mô hình, cùng tham số, cùng cách chấm điểm). Nếu sai số giảm, phần giảm đó là nhờ thứ vừa thêm.
+
+```mermaid
+flowchart LR
+    B1["Bước 1<br/>Giá OHLCV<br/>(so 6 mô hình)"] -->|"+ chỉ báo kỹ thuật"| B2["Bước 2"]
+    B2 -->|"+ phái sinh VN30F1M"| B3["Bước 3"]
+    B3 -->|"+ tin tức"| B4["Bước 4"]
+    B3 -->|"đưa vào giao dịch"| B5["Bước 5 / 5b<br/>Tín hiệu VN30F1M<br/>trên Test mới"]
+    B1 -.->|"cùng đặc trưng,<br/>đổi sang LightGBM/RF"| B1b["Bước 1b"]
+    B3 -.->|"cùng đặc trưng,<br/>đổi sang LightGBM/RF"| B3b["Bước 3b"]
+```
+
+Bước 1b và 3b đi theo chiều ngược lại: **giữ nguyên dữ liệu, chỉ đổi mô hình**, để kiểm tra kết luận của CH3 có phụ
+thuộc vào việc dùng BiLSTM hay không.
+
+### 4. Làm sao biết "tốt hơn" là thật, không phải may mắn
+
+| Thuật ngữ | Nghĩa đơn giản |
+|---|---|
+| Train / Validation / Test | Chia dữ liệu theo thời gian: học trên quá khứ (Train 2023–06/2025), chọn tham số trên đoạn sau (Validation 07–12/2025), chấm điểm cuối cùng trên đoạn chưa từng thấy (Test 01–05/2026). Không xáo trộn, để mô hình không "nhìn trộm tương lai" |
+| MAE | Sai số tuyệt đối trung bình, tính bằng điểm chỉ số VN30. Càng nhỏ càng tốt |
+| DA | Tỷ lệ đoán đúng hướng tăng/giảm |
+| Diebold–Mariano (DM) | Kiểm định thống kê: chênh lệch sai số giữa hai mô hình có thật không hay chỉ do ngẫu nhiên. p < 0,05 nghĩa là có ý nghĩa |
+| Walk-forward | Chia lại thành 4 giai đoạn (mỗi quý một lần), huấn luyện lại và chấm điểm từng giai đoạn, xem mô hình có thắng ổn định không |
+| Seed | Mạng nơ-ron cho kết quả hơi khác nhau mỗi lần chạy; chạy 5 lần (5 seed) và báo cáo trung bình ± độ lệch chuẩn |
+| Khóa Test (`TEST_LOCK.json`) | Tập Test của mỗi bước chỉ được chấm một lần; đổi thiết kế rồi chạy lại thì script tự dừng. Tránh việc thử đi thử lại đến khi ra số đẹp |
+
+**Quy tắc kết luận (chốt trước khi chạy Test).** A chỉ được gọi là tốt hơn B khi đạt **cả ba**: (1) MAE trên Test thấp
+hơn; (2) DM p < 0,05; (3) thắng ở đa số trong 4 giai đoạn walk-forward. Thiếu một điều kiện thì kết luận "không khác
+biệt có ý nghĩa".
+
+### 5. Kết quả chính trong một đoạn
+
+Ở khung 5 phút, **dữ liệu thị trường phái sinh là nguồn thông tin duy nhất giúp dự báo VN30 tốt hơn rõ rệt**: sai số
+giảm khoảng 4% so với Naive và đoán đúng hướng khoảng 61%, ổn định ở mọi giai đoạn và với mọi loại mô hình (BiLSTM,
+LightGBM, Random Forest). Mô hình phức tạp hơn, chỉ báo kỹ thuật và tin tức đều không giúp thêm. Tuy nhiên lợi thế
+này còn nhỏ hơn chi phí giao dịch, nên chiến lược trên VN30F1M chưa có lãi. Bảng đầy đủ:
+[`reports/ket_qua/tong_hop_ablation.md`](reports/ket_qua/tong_hop_ablation.md).
+
+---
+
+## Hệ thống 5 môđun (chi tiết kỹ thuật)
+
 Hệ thống gồm 5 môđun nối tiếp nhau, đúng theo Chương 2 của Thuyết minh: dữ liệu VN30, VN30F1M và tin tức đi qua môđun
 tiền xử lý và môđun tình cảm, thành đặc trưng cho môđun dự báo; dự báo được môđun giao dịch chuyển thành tín hiệu
 BUY/HOLD/SELL trên VN30F1M, rồi đóng gói cho Web Demo.
-
-## Pipeline
 
 ```mermaid
 flowchart LR
