@@ -65,6 +65,22 @@ train:
 
 arima_orders: [[1, 0, 0], [0, 0, 1], [1, 0, 1], [2, 0, 1], [1, 0, 2], [2, 0, 2]]
 
+# Baseline học máy (chỉ dùng ở bước 1b/3b): cùng lookback với mạng nơ-ron, chọn trên Validation theo MAE.
+# Mỗi mô hình 3 × 2 × 2 = 12 cấu hình. Đầu vào: cửa sổ L nến trải phẳng (SplitData.lags).
+grid_tree:
+  lookback: [12, 24, 36]
+  LightGBM: {num_leaves: [15, 63], lr: [0.05, 0.01]}
+  RandomForest: {min_leaf: [50, 200], max_features: [0.1, 0.3]}
+train_tree:
+  lgbm_max_trees: 3000        # trần số cây; dừng sớm theo loss Huber trên Validation
+  lgbm_patience: 100
+  lgbm_min_leaf: 200          # số mẫu tối thiểu mỗi lá (chống quá khớp)
+  subsample: 0.8
+  colsample: 0.8
+  rf_trees: 300
+  rf_max_samples: 0.5         # mỗi cây lấy ngẫu nhiên 50% mẫu Train
+  n_jobs: -1
+
 seeds:
   tune: [1001, 1002]          # seed khi chọn tham số
   final: [0, 1, 2, 3, 4]      # seed của lần chạy cuối, báo cáo trung bình ± độ lệch chuẩn
@@ -94,3 +110,8 @@ quick:
       - ["2025-10-01", "2025-11-01"]
       - ["2025-11-01", "2025-12-01"]
   arima_orders: [[1, 0, 0]]
+  grid_tree:
+    lookback: [12]
+    LightGBM: {num_leaves: [15], lr: [0.05]}
+    RandomForest: {min_leaf: [200], max_features: [0.3]}
+  train_tree: {lgbm_max_trees: 200, lgbm_patience: 20, rf_trees: 30}

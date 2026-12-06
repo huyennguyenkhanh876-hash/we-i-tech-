@@ -1,0 +1,13 @@
+base: base.yaml
+experiment: 1b_hoc_may_ohlcv
+id: e1b                     # mã cố định cho dấu vân tay thiết kế (không đổi)
+label: "Bước 1b – Baseline học máy (giá OHLCV)"
+description: "LightGBM và Random Forest so với Naive và BiLSTM của bước 1; cùng đặc trưng, cùng tập nến, cùng seed"
+
+features: [ohlcv, context]
+models: [Naive, LightGBM, RandomForest]
+
+# Không nằm trong chuỗi ablation (bước 1 → 4); chạy riêng bằng scripts/run_experiment.py
+chuoi_ablation: false
+compare_with: 1_so_sanh_mo_hinh
+compare_note: "Mốc so sánh: BiLSTM bước 1 (cùng đặc trưng)"

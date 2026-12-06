@@ -8,7 +8,10 @@ import pandas as pd
 
 PAIRS = [("BiLSTM", "BASE"), ("BiLSTM", "LSTM"), ("BiLSTM", "LSTM_matched"), ("BiLSTM", "RNN"),
          ("BiLSTM", "ARIMA"), ("BiLSTM", "Naive"), ("BASE", "Naive"), ("LSTM", "Naive"), ("LSTM_matched", "Naive"),
-         ("RNN", "Naive"), ("ARIMA", "Naive"), ("LSTM", "LSTM_matched")]
+         ("RNN", "Naive"), ("ARIMA", "Naive"), ("LSTM", "LSTM_matched"),
+         # Baseline học máy (bước 1b/3b): BASE là BiLSTM của bước cùng bộ đặc trưng
+         ("LightGBM", "Naive"), ("RandomForest", "Naive"), ("LightGBM", "BASE"), ("RandomForest", "BASE"),
+         ("LightGBM", "RandomForest")]
 
 
 def _p_t(stat, df):

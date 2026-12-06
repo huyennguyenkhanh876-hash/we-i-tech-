@@ -78,6 +78,10 @@ def design_view(cfg: dict, registry: dict | None = None) -> dict:
             "arima_orders", "seeds", "walk_forward", "stats", "is_quick"]
     out = {k: cfg.get(k) for k in keys}
     out["experiment"] = cfg.get("id", cfg.get("experiment"))
+    # Lưới/khung train của mô hình cây chỉ nằm trong dấu vân tay của bước có mô hình cây (bước 1b/3b),
+    # nên dấu vân tay của các bước 1–5 không đổi.
+    if set(cfg.get("models") or []) & {"LightGBM", "RandomForest"}:
+        out["grid_tree"], out["train_tree"] = cfg.get("grid_tree"), cfg.get("train_tree")
     if out["hyperparams_from"]:
         out["hyperparams_from"] = registry.get(out["hyperparams_from"], {}).get("id", out["hyperparams_from"])
     return out

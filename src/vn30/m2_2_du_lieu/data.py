@@ -83,6 +83,22 @@ class SplitData:
             self._cache[key] = (X, lengths, ys)
         return self._cache[key]
 
+    def lags(self, split: str, L: int):
+        """Cửa sổ trải phẳng cho mô hình cây (bước 1b/3b): cột k*F..(k+1)*F−1 là nến thứ k+1 TRƯỚC nến cần dự báo
+        (k = 0 là nến liền trước). Cùng quy tắc cửa sổ với windows(): không vượt qua ngày (trừ khi cross_day);
+        phần thiếu lịch sử để NaN (LightGBM và Random Forest xử lý được NaN). Trả về (X 2 chiều, y_scaled)."""
+        key = ("lags", split, L)
+        if key not in self._cache:
+            idx = self.idx[split]
+            avail = idx if self.cross_day else self.pos[idx]
+            X = np.full((len(idx), L, self.n_features), np.nan, dtype=np.float32)
+            for k in range(L):
+                ok = avail >= k + 1
+                X[ok, k] = self.feats[idx[ok] - (k + 1)]
+            ys = ((self.y[idx] - self.y_mean) / self.y_std).astype(np.float32)
+            self._cache[key] = (X.reshape(len(idx), L * self.n_features), ys)
+        return self._cache[key]
+
     def prev_close(self, split):
         return self.close[self.idx[split] - 1]
 

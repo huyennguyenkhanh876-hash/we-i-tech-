@@ -1,0 +1,14 @@
+base: base.yaml
+experiment: 3b_hoc_may_phai_sinh
+id: e3b                     # mã cố định cho dấu vân tay thiết kế (không đổi)
+label: "Bước 3b – Baseline học máy (+ phái sinh VN30F1M)"
+description: "LightGBM và Random Forest trên đúng đặc trưng của bước 3, so với Naive và BiLSTM của bước 3"
+
+features: [ohlcv, context, technical, futures]
+models: [Naive, LightGBM, RandomForest]
+
+# Giống bước 2–4: không chọn lại tham số, dùng tham số đã khóa ở bước 1b
+hyperparams_from: 1b_hoc_may_ohlcv
+chuoi_ablation: false
+compare_with: 3_them_phai_sinh
+compare_note: "Mốc so sánh: BiLSTM bước 3 (cùng đặc trưng)"

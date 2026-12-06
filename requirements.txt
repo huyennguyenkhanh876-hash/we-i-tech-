@@ -10,6 +10,7 @@ pyyaml>=6.0
 python-docx>=1.1
 openpyxl>=3.1
 scikit-learn>=1.4   # Bước 5: chọn đặc trưng bằng Random Forest
+lightgbm>=4.0   # Bước 1b/3b: baseline học máy
 pytest>=7.0
 # Notebook kết quả (notebooks/ket_qua.ipynb) và biểu đồ
 matplotlib>=3.7

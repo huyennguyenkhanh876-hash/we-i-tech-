@@ -43,9 +43,16 @@ def _step_no(p: Path) -> int:
 def ablation_chain() -> list[Path]:
     steps = []
     for p in sorted((REPO / "configs").glob("[0-9]*_*.yaml"), key=lambda p: (_step_no(p), p.name)):
-        if load_config(p).get("pipeline") != "trading":
+        c = load_config(p)
+        if c.get("pipeline") != "trading" and c.get("chuoi_ablation", True):
             steps.append(p)
     return steps
+
+
+def ml_baselines() -> list[Path]:
+    """Các bước baseline học máy (1b, 3b): chạy riêng, chỉ được đưa vào bảng tổng hợp."""
+    return [p for p in sorted((REPO / "configs").glob("[0-9]*_*.yaml"), key=lambda p: (_step_no(p), p.name))
+            if load_config(p).get("chuoi_ablation", True) is False]
 
 
 def _run_dir(results: Path, name: str) -> Path | None:
@@ -108,6 +115,27 @@ def summarize(results: Path, steps: list[Path]) -> str:
         row["Kết luận"] = concl[-1].replace("KẾT LUẬN: ", "") if concl else ""
         rows.append(row)
     md += ["## 2. Thêm lần lượt từng nhóm đặc trưng (BiLSTM)", "", df_to_md(pd.DataFrame(rows).fillna("")), ""]
+    rows = []
+    for p in ml_baselines():
+        c = load_config(p)
+        rd = _run_dir(results, c["experiment"])
+        if rd is None:
+            continue
+        s = pd.read_csv(rd / "tong_hop_chi_so_test.csv").set_index("model")
+        wf = pd.read_csv(rd / "walk_forward_tong_hop.csv") if (rd / "walk_forward_tong_hop.csv").exists() else None
+        for m in [x for x in s.index if x not in ("Naive", "BASE")]:
+            w, n = wf_wins(wf, m, "BASE")
+            rows.append({"Bước": c.get("label"), "Mô hình": DISPLAY.get(m, m),
+                         "MAE": f"{s.loc[m, 'MAE_mean']:.4f} ± {s.loc[m, 'MAE_std']:.4f}",
+                         "DA (%)": f"{s.loc[m, 'DA_mean']:.2f}",
+                         "Δ MAE so với Naive (%)": f"{s.loc[m, 'dMAE_vs_Naive_pct']:+.2f}",
+                         "DM p so với Naive": f"{_dm(rd, m, 'Naive'):.4f}",
+                         "MAE BiLSTM cùng đặc trưng": f"{s.loc['BASE', 'MAE_mean']:.4f}" if "BASE" in s.index else "—",
+                         "DM p so với BiLSTM": f"{_dm(rd, m, 'BASE'):.4f}",
+                         "Thắng BiLSTM walk-forward": f"{w}/{n}"})
+    if rows:
+        md += ["## 3. Baseline học máy (LightGBM, Random Forest; cùng đặc trưng, cùng tập nến với BiLSTM)", "",
+               df_to_md(pd.DataFrame(rows)), ""]
     return "\n".join(md)
 
 

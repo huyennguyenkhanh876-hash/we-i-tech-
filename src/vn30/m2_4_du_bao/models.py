@@ -12,10 +12,12 @@ MODEL_SPECS = {
     "BiLSTM": dict(cell="lstm", bidirectional=True, match_bilstm=False),
 }
 DETERMINISTIC = ["Naive", "ARIMA"]
-ALL_MODELS = DETERMINISTIC + list(MODEL_SPECS)
+# Baseline học máy (bước 1b/3b), cài đặt trong tree_models.py
+TREE_MODELS = ["LightGBM", "RandomForest"]
+ALL_MODELS = DETERMINISTIC + list(MODEL_SPECS) + TREE_MODELS
 # BiLSTM của thí nghiệm liền trước (ablation), nạp từ thư mục kết quả của thí nghiệm đó, không train lại.
 BASE = "BASE"
-REPORT_ORDER = DETERMINISTIC + [BASE] + list(MODEL_SPECS)
+REPORT_ORDER = DETERMINISTIC + [BASE] + list(MODEL_SPECS) + TREE_MODELS
 
 
 class RecurrentRegressor(nn.Module):

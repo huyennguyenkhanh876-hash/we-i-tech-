@@ -62,7 +62,9 @@ def read_log(path: Path, fingerprint: str) -> pd.DataFrame:
 
 
 def hp_key(hp: dict) -> str:
-    return f"L{hp['lookback']}_h{hp['hidden']}_d{hp['dropout']}_lr{hp['lr']}"
+    if {"lookback", "hidden", "dropout", "lr"} <= set(hp):          # mô hình học sâu (giữ nguyên định dạng cũ)
+        return f"L{hp['lookback']}_h{hp['hidden']}_d{hp['dropout']}_lr{hp['lr']}"
+    return "_".join(f"{k}{v}" for k, v in hp.items())               # mô hình cây (bước 1b/3b)
 
 
 def git_commit(repo: Path) -> str:

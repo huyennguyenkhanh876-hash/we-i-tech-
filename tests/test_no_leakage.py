@@ -277,7 +277,48 @@ def test_renaming_steps_keeps_design_fingerprint():
     reg = experiment_registry(REPO / "configs")
     v = design_view(load_config(REPO / "configs" / "3_them_phai_sinh.yaml"), reg)
     assert v["experiment"] == "e3" and v["hyperparams_from"] == "e1"
-    assert {r["id"] for r in reg.values()} == {"e1", "e2", "e3", "e4", "e5", "e5b"}
+    assert {r["id"] for r in reg.values()} == {"e1", "e1b", "e2", "e3", "e3b", "e4", "e5", "e5b"}
+
+
+def test_tree_lags_use_only_past_rows_of_same_day(setup):
+    """Đầu vào của LightGBM/Random Forest: khối k là nến thứ k+1 trước nến cần dự báo, cùng ngày; thiếu thì NaN."""
+    df, _, data = setup
+    F, L = data.n_features, 12
+    for split in ("train", "val", "test"):
+        X, ys = data.lags(split, L)
+        _, _, yw = data.windows(split, L)
+        assert np.array_equal(ys, yw)                                   # cùng biến mục tiêu với mạng nơ-ron
+        for r, j in enumerate(data.idx[split]):
+            for k in range(L):
+                block = X[r, k * F:(k + 1) * F]
+                if k + 1 <= data.pos[j]:
+                    assert np.array_equal(block, data.feats[j - k - 1])
+                    assert df["day"].iloc[j - k - 1] == df["day"].iloc[j]
+                else:
+                    assert np.isnan(block).all()
+
+
+def test_hp_key_of_neural_models_unchanged():
+    from vn30.utils import hp_key
+    assert hp_key({"lookback": 24, "hidden": 64, "dropout": 0.2, "lr": 0.001}) == "L24_h64_d0.2_lr0.001"
+    assert hp_key({"lookback": 12, "num_leaves": 15, "lr": 0.05}) == "lookback12_num_leaves15_lr0.05"
+
+
+def test_ml_baselines_share_protocol_and_leave_other_fingerprints_alone():
+    """Bước 1b/3b: cùng giao thức, cùng đặc trưng với bước làm mốc, nằm ngoài chuỗi ablation; khóa của mô hình cây
+    không lọt vào dấu vân tay của các bước 1–5 (nếu lọt, TEST_LOCK cũ sẽ coi là thiết kế mới)."""
+    from vn30.config import design_view, protocol_diff
+    sys.path.insert(0, str(REPO / "scripts"))
+    from run_ablation import ablation_chain, ml_baselines
+    s1, s3 = (load_config(REPO / "configs" / f"{e}.yaml") for e in ("1_so_sanh_mo_hinh", "3_them_phai_sinh"))
+    b1, b3 = (load_config(REPO / "configs" / f"{e}.yaml") for e in ("1b_hoc_may_ohlcv", "3b_hoc_may_phai_sinh"))
+    assert protocol_diff(b1, s1) == [] and protocol_diff(b3, s3) == []
+    assert b1["features"] == s1["features"] and b3["features"] == s3["features"]
+    assert b1["compare_with"] == s1["experiment"] and b3["compare_with"] == s3["experiment"]
+    assert b3["hyperparams_from"] == b1["experiment"]
+    assert [p.stem for p in ablation_chain()] == ABLATION
+    assert [p.stem for p in ml_baselines()] == ["1b_hoc_may_ohlcv", "3b_hoc_may_phai_sinh"]
+    assert "grid_tree" not in design_view(s1) and "grid_tree" in design_view(b1)
 
 
 def test_protocol_diff_detects_changed_seeds():

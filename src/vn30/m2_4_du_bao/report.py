@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from vn30.m2_4_du_bao.models import BASE, DETERMINISTIC, REPORT_ORDER
+from vn30.m2_4_du_bao.models import BASE, DETERMINISTIC, REPORT_ORDER, TREE_MODELS
 from vn30.utils import hp_key, log
 
 DISPLAY = {
@@ -16,6 +16,8 @@ DISPLAY = {
     "LSTM": "LSTM",
     "LSTM_matched": "LSTM tương đương tham số BiLSTM",
     "BiLSTM": "BiLSTM",
+    "LightGBM": "LightGBM",
+    "RandomForest": "Random Forest",
 }
 NOTES = {
     "Naive": "Mốc tham chiếu",
@@ -23,6 +25,8 @@ NOTES = {
     "RNN": "Baseline học sâu",
     "LSTM": "Baseline học sâu",
     "LSTM_matched": "Kiểm soát số tham số",
+    "LightGBM": "Baseline học máy",
+    "RandomForest": "Baseline học máy",
     BASE: "Thí nghiệm liền trước (mốc ablation)",
 }
 
@@ -45,14 +49,15 @@ def _fmt(mean, std, nd, deterministic):
 
 
 def results_table(summary: pd.DataFrame, best_hp: dict, arima_order, exp_label: str,
-                  base_label: str | None = None) -> pd.DataFrame:
+                  base_label: str | None = None, base_note: str | None = None) -> pd.DataFrame:
     rows = []
     mae = summary.set_index("model")["MAE_mean"]
     for _, r in summary.iterrows():
         m = r["model"]
         det = m in DETERMINISTIC
         name = label(m, exp_label, base_label) + (f"{tuple(arima_order)}" if m == "ARIMA" else "")
-        note = ("Bước đang xét" if BASE in mae else "Mô hình chính") if m == "BiLSTM" else NOTES[m]
+        note = ("Bước đang xét" if BASE in mae else "Mô hình chính") if m == "BiLSTM" else \
+            (base_note or NOTES[m]) if m == BASE else NOTES[m]
         if m in best_hp:
             note += f"; {hp_key(best_hp[m])}"
         if m == "BiLSTM" and BASE in mae:
@@ -137,6 +142,20 @@ def conclude(summary: pd.DataFrame, dm: pd.DataFrame, wf_summ, alpha: float, exp
                   f"KẾT LUẬN: Nhóm đặc trưng mới của [{exp_label}] có đóng góp (đạt cả ba điều kiện)." if ok else
                   f"KẾT LUẬN: Thêm nhóm đặc trưng mới làm sai số TĂNG có ý nghĩa so với [{base_label}]." if rev else
                   f"KẾT LUẬN: Không khác biệt có ý nghĩa giữa [{exp_label}] và [{base_label}]."]
+    trees = [m for m in TREE_MODELS if m in mae]
+    if trees:
+        lines += ["QUY TẮC (chốt trước khi chạy Test): mô hình học máy A tốt hơn mô hình B khi đạt CẢ BA điều kiện:",
+                  "  (1) MAE trung bình trên Test thấp hơn;"] + rule
+        for m in trees:
+            for b in ("Naive", BASE):
+                if b not in mae:
+                    continue
+                name_b = label(b, exp_label, base_label)
+                ok, rev, line = _three_conditions(m, b, mae, dm_row, wf_summ, alpha, DISPLAY[m], name_b)
+                lines += [line,
+                          f"KẾT LUẬN: {DISPLAY[m]} tốt hơn {name_b} (đạt cả ba điều kiện)." if ok else
+                          f"KẾT LUẬN: {DISPLAY[m]} có sai số LỚN hơn {name_b} một cách có ý nghĩa." if rev else
+                          f"KẾT LUẬN: Không khác biệt có ý nghĩa giữa {DISPLAY[m]} và {name_b}.", ""]
     r = dm_row("BiLSTM", "Naive")
     if r is not None:
         better = r["p_value"] < alpha and r["mean_diff"] < 0

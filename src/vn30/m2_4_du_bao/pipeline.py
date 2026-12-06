@@ -30,6 +30,7 @@ from vn30.m2_4_du_bao.models import BASE, MODEL_SPECS, RecurrentRegressor, count
 from vn30.m2_4_du_bao.report import conclude, df_to_md, results_table, write_outputs
 from vn30.m2_4_du_bao.stats_tests import run_all as run_stat_tests
 from vn30.m2_4_du_bao.train import predict_price, train_model
+from vn30.m2_4_du_bao.tree_models import TREE_MODELS, predict_tree, train_tree, tree_grid
 from vn30.utils import append_row, git_commit, hp_key, log, md5, read_log, set_log_file
 
 
@@ -88,6 +89,48 @@ def tune_all(data, cfg, nn_models, device, run_dir: Path, fp: str) -> dict:
                           lr=float(r["lr"]))
         log(f"  -> {name}: chọn {hp_key(best[name])} (hidden thực tế {int(r['hidden_used'])}, "
             f"{int(r['n_params']):,} tham số), Val MAE TB={r['val_MAE_mean']:.4f}")
+    return best
+
+
+def tune_trees(data, cfg, tree_models, run_dir: Path, fp: str) -> dict:
+    """Chọn tham số LightGBM / Random Forest trên Validation: cùng seed chọn tham số, cùng tiêu chí (Val MAE TB)
+    như mạng nơ-ron. Ghi từng lần train để chạy tiếp được khi bị ngắt."""
+    if not tree_models:
+        return {}
+    path = run_dir / "chon_tham_so_hoc_may_tung_lan.csv"
+    done = read_log(path, fp)
+    done_keys = set(zip(done.get("model", []), done.get("config", []), done.get("seed", [])))
+    seeds = cfg["seeds"]["tune"]
+    total = sum(len(tree_grid(cfg, n)) for n in tree_models) * len(seeds)
+    k = 0
+    for name in tree_models:
+        for hp in tree_grid(cfg, name):
+            for seed in seeds:
+                k += 1
+                if (name, hp_key(hp), seed) in done_keys:
+                    continue
+                t0 = time.time()
+                model, info = train_tree(name, hp, data, seed, cfg["train_tree"], cfg["train"]["huber_delta"])
+                _, pv = predict_tree(model, data, "val", hp["lookback"])
+                m = compute_metrics(data.actual_close("val"), pv, data.prev_close("val"))
+                append_row(path, {"fingerprint": fp, "model": name, "config": hp_key(hp), "seed": seed,
+                                  "val_MAE": m["MAE"], "val_RMSE": m["RMSE"], "val_DA": m["DA"],
+                                  "best_epoch": info["best_epoch"], "best_val_loss": info["best_val_loss"],
+                                  "n_params": info["n_params"], "seconds": round(time.time() - t0, 1)})
+                log(f"  [{k}/{total}] {name} {hp_key(hp)} seed={seed}: Val MAE={m['MAE']:.4f} "
+                    f"(số cây {info['best_epoch']}, {time.time() - t0:.0f}s)")
+    runs = read_log(path, fp)
+    summ = (runs[runs["seed"].isin(seeds)].groupby(["model", "config"])
+                .agg(val_MAE_mean=("val_MAE", "mean"), val_MAE_std=("val_MAE", "std"),
+                     val_RMSE_mean=("val_RMSE", "mean"), n_seeds=("seed", "nunique"))
+                .reset_index().sort_values(["model", "val_MAE_mean", "val_RMSE_mean"]))
+    summ.to_csv(run_dir / "chon_tham_so_hoc_may_tong_hop.csv", index=False, encoding="utf-8-sig")
+    best = {}
+    for name in tree_models:
+        by_key = {hp_key(h): h for h in tree_grid(cfg, name)}
+        r = summ[(summ["model"] == name) & summ["config"].isin(by_key)].iloc[0]
+        best[name] = by_key[r["config"]]
+        log(f"  -> {name}: chọn {r['config']}, Val MAE TB={r['val_MAE_mean']:.4f}")
     return best
 
 
@@ -221,6 +264,23 @@ def run_final(data, cfg, models, best_hp, arima_order, device, run_dir: Path) ->
                                    "seconds": round(time.time() - t0, 1)})
             log(f"  {name} seed={seed}: xong ({info['n_params']:,} tham số, epoch tốt nhất {info['best_epoch']}, "
                 f"{time.time() - t0:.0f}s)")
+    for name in [m for m in models if m in TREE_MODELS]:
+        hp = best_hp[name]
+        for seed in cfg["seeds"]["final"]:
+            f = pred_dir / f"{name}_seed{seed}.csv"
+            if f.exists():
+                continue
+            t0 = time.time()
+            model, info = train_tree(name, hp, data, seed, cfg["train_tree"], cfg["train"]["huber_delta"])
+            frames = []
+            for s in ("val", "test"):
+                lr_, pr_ = predict_tree(model, data, s, hp["lookback"])
+                frames.append(_pred_frame(data, s, name, seed, lr_, pr_))
+            pd.concat(frames).to_csv(f, index=False)
+            append_row(meta_path, {"model": name, "seed": seed, "config": hp_key(hp), **info,
+                                   "seconds": round(time.time() - t0, 1)})
+            log(f"  {name} seed={seed}: xong ({info['n_params']:,} lá, số cây {info['best_epoch']}, "
+                f"{time.time() - t0:.0f}s)")
     return pd.concat([pd.read_csv(p, parse_dates=["Date"]) for p in sorted(pred_dir.glob("*.csv"))],
                      ignore_index=True)
 
@@ -259,6 +319,15 @@ def walk_forward(df, feats_raw, cfg, models, best_hp, arima_order, device, run_d
                 _, pr = predict_price(model, data, "test", best_hp[name]["lookback"], device)
                 record(name, seed, pr, info["best_epoch"])
                 log(f"    {name} seed={seed} xong")
+        for name in [m for m in models if m in TREE_MODELS]:
+            for seed in cfg["seeds"]["walk_forward"]:
+                if (fold, name, seed) in done_keys:
+                    continue
+                model, info = train_tree(name, best_hp[name], data, seed, cfg["train_tree"],
+                                         cfg["train"]["huber_delta"])
+                _, pr = predict_tree(model, data, "test", best_hp[name]["lookback"])
+                record(name, seed, pr, info["best_epoch"])
+                log(f"    {name} seed={seed} xong")
     runs = read_log(path, fp)
     if runs.empty:
         return pd.DataFrame()
@@ -276,6 +345,7 @@ def run_experiment(cfg: dict, data_dir: Path, results_root: Path, repo_root: Pat
     quick = bool(cfg.get("is_quick"))
     models = cfg["models"]
     nn_models = [m for m in models if m in MODEL_SPECS]
+    tree_models = [m for m in models if m in TREE_MODELS]
     device = torch.device("cuda" if device_pref in ("auto", "cuda") and torch.cuda.is_available() else "cpu")
     if device.type == "cuda":
         torch.backends.cudnn.deterministic = True
@@ -288,7 +358,8 @@ def run_experiment(cfg: dict, data_dir: Path, results_root: Path, repo_root: Pat
 
     fixed_hp, fixed_origin = None, None
     if cfg.get("hyperparams_from"):
-        fixed_hp, fixed_origin = load_fixed_hyperparams(Path(results_root), cfg["hyperparams_from"], nn_models, quick)
+        fixed_hp, fixed_origin = load_fixed_hyperparams(Path(results_root), cfg["hyperparams_from"],
+                                                        nn_models + tree_models, quick)
 
     data_fp = {"rows": len(df), "first": str(df["Date"].min()), "last": str(df["Date"].max()),
                "close_sum": round(float(df["Close"].sum()), 2)}
@@ -345,6 +416,11 @@ def run_experiment(cfg: dict, data_dir: Path, results_root: Path, repo_root: Pat
             log(f"BƯỚC 1b: chọn tham số trên Validation ({len(grid(cfg))} cấu hình x {len(cfg['seeds']['tune'])} "
                 f"seed x {len(nn_models)} mô hình)")
         best_hp = tune_all(data, cfg, nn_models, device, run_dir, fp)
+        if tree_models:
+            log(f"BƯỚC 1c: chọn tham số học máy trên Validation "
+                f"({' + '.join(f'{len(tree_grid(cfg, n))} cấu hình {n}' for n in tree_models)} "
+                f"x {len(cfg['seeds']['tune'])} seed)")
+            best_hp.update(tune_trees(data, cfg, tree_models, run_dir, fp))
     (run_dir / "tham_so_da_chon.json").write_text(json.dumps({"ARIMA": arima_order, **best_hp}, indent=2),
                                                   encoding="utf-8")
 
@@ -360,7 +436,8 @@ def run_experiment(cfg: dict, data_dir: Path, results_root: Path, repo_root: Pat
     base_wf, rec_all = None, rec
     if base_src:
         base_rec, base_wf, base_dir = load_baseline(Path(results_root), base_src, quick)
-        log(f"Ablation: so BiLSTM [{lab}] với BiLSTM [{base_lab}] ({base_dir})")
+        log(f"Ablation: so {'BiLSTM' if 'BiLSTM' in models else ', '.join(m for m in models if m != 'Naive')} "
+            f"[{lab}] với BiLSTM [{base_lab}] ({base_dir})")
         own = rec[rec["split"] == "test"]
         own_dates = np.sort(own[own["model"] == own["model"].iloc[0]].drop_duplicates("Date")["Date"].to_numpy())
         bt = base_rec[base_rec["split"] == "test"]
@@ -390,7 +467,7 @@ def run_experiment(cfg: dict, data_dir: Path, results_root: Path, repo_root: Pat
 
     # Bước 4
     conclusion = conclude(summary, dm, wf_summ, cfg["stats"]["alpha"], lab, base_lab)
-    table = results_table(summary, best_hp, arima_order, lab, base_lab)
+    table = results_table(summary, best_hp, arima_order, lab, base_lab, cfg.get("compare_note"))
     write_outputs(run_dir, cfg, data, table, summary, ps_test, ps_val, dm, mc, bi, wf_summ, conclusion,
                   best_hp, arima_order, lab, base_lab,
                   label_of(Path(repo_root) / "configs", cfg.get("hyperparams_from")))
