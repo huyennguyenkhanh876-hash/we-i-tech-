@@ -1,0 +1,127 @@
+[16:02:56] ================================================================================
+[16:02:56] Bước 1b – Baseline học máy (giá OHLCV) | LightGBM và Random Forest so với Naive và BiLSTM của bước 1; cùng đặc trưng, cùng tập nến, cùng seed
+[16:02:56]   Giao thức của 1_so_sanh_mo_hinh (mốc so sánh) khớp: split, train, seeds, walk_forward, stats, data.prices
+[16:02:56] Thiết bị: cuda | chế độ thử: False | commit: e98be85 | kết quả: D:\DOWNLOADS\We, I-tech\GITHUB NEW\results\1b_hoc_may_ohlcv\run_fbf13d022c
+[16:02:56] Dữ liệu: 39,422 nến, 843 phiên, 2023-01-03 09:15:00 -> 2026-05-29 14:45:00
+[16:02:56] Đặc trưng (7): ohlcv.r_open, ohlcv.r_high, ohlcv.r_low, ohlcv.r_close, ohlcv.log_volume, context.gap_today, context.session_frac
+[16:02:56] Chia dữ liệu: train: 28,176 nến dự báo, 616 phiên, 03/01/2023-30/06/2025 | val: 5,981 nến dự báo, 130 phiên, 01/07/2025-31/12/2025 | test: 4,422 nến dự báo, 97 phiên, 05/01/2026-29/05/2026
+[16:02:57] Số tham số: BiLSTM h=32: 10,561 | LSTM h=32: 5,281 | LSTM tương đương h=47: 10,576
+[16:02:57] Số tham số: BiLSTM h=64: 37,505 | LSTM h=64: 18,753 | LSTM tương đương h=92: 37,261
+[16:02:57] BƯỚC 1c: chọn tham số học máy trên Validation (12 cấu hình LightGBM + 12 cấu hình RandomForest x 2 seed)
+[16:03:05]   [1/48] LightGBM lookback12_num_leaves15_lr0.05 seed=1001: Val MAE=2.4087 (số cây 681, 9s)
+[16:03:09]   [2/48] LightGBM lookback12_num_leaves15_lr0.05 seed=1002: Val MAE=2.4076 (số cây 395, 3s)
+[16:03:33]   [3/48] LightGBM lookback12_num_leaves15_lr0.01 seed=1001: Val MAE=2.4064 (số cây 2458, 25s)
+[16:03:50]   [4/48] LightGBM lookback12_num_leaves15_lr0.01 seed=1002: Val MAE=2.4051 (số cây 1658, 17s)
+[16:04:01]   [5/48] LightGBM lookback12_num_leaves63_lr0.05 seed=1001: Val MAE=2.4127 (số cây 342, 11s)
+[16:04:08]   [6/48] LightGBM lookback12_num_leaves63_lr0.05 seed=1002: Val MAE=2.4098 (số cây 168, 7s)
+[16:04:36]   [7/48] LightGBM lookback12_num_leaves63_lr0.01 seed=1001: Val MAE=2.4063 (số cây 1054, 28s)
+[16:05:10]   [8/48] LightGBM lookback12_num_leaves63_lr0.01 seed=1002: Val MAE=2.4052 (số cây 1074, 34s)
+[16:05:20]   [9/48] LightGBM lookback24_num_leaves15_lr0.05 seed=1001: Val MAE=2.4061 (số cây 410, 10s)
+[16:05:27]   [10/48] LightGBM lookback24_num_leaves15_lr0.05 seed=1002: Val MAE=2.4035 (số cây 308, 7s)
+[16:06:04]   [11/48] LightGBM lookback24_num_leaves15_lr0.01 seed=1001: Val MAE=2.4058 (số cây 2716, 38s)
+[16:06:23]   [12/48] LightGBM lookback24_num_leaves15_lr0.01 seed=1002: Val MAE=2.4040 (số cây 1256, 19s)
+[16:06:35]   [13/48] LightGBM lookback24_num_leaves63_lr0.05 seed=1001: Val MAE=2.4089 (số cây 184, 12s)
+[16:06:51]   [14/48] LightGBM lookback24_num_leaves63_lr0.05 seed=1002: Val MAE=2.4062 (số cây 293, 16s)
+[16:07:36]   [15/48] LightGBM lookback24_num_leaves63_lr0.01 seed=1001: Val MAE=2.4046 (số cây 1179, 45s)
+[16:08:15]   [16/48] LightGBM lookback24_num_leaves63_lr0.01 seed=1002: Val MAE=2.4056 (số cây 979, 39s)
+[16:08:28]   [17/48] LightGBM lookback36_num_leaves15_lr0.05 seed=1001: Val MAE=2.4027 (số cây 554, 12s)
+[16:08:38]   [18/48] LightGBM lookback36_num_leaves15_lr0.05 seed=1002: Val MAE=2.4039 (số cây 403, 10s)
+[16:09:06]   [19/48] LightGBM lookback36_num_leaves15_lr0.01 seed=1001: Val MAE=2.4005 (số cây 1672, 28s)
+[16:09:33]   [20/48] LightGBM lookback36_num_leaves15_lr0.01 seed=1002: Val MAE=2.4009 (số cây 1549, 27s)
+[16:09:49]   [21/48] LightGBM lookback36_num_leaves63_lr0.05 seed=1001: Val MAE=2.4027 (số cây 267, 16s)
+[16:10:02]   [22/48] LightGBM lookback36_num_leaves63_lr0.05 seed=1002: Val MAE=2.4039 (số cây 177, 13s)
+[16:11:19]   [23/48] LightGBM lookback36_num_leaves63_lr0.01 seed=1001: Val MAE=2.4012 (số cây 1821, 77s)
+[16:12:20]   [24/48] LightGBM lookback36_num_leaves63_lr0.01 seed=1002: Val MAE=2.4017 (số cây 1346, 61s)
+[16:12:25]   [25/48] RandomForest lookback12_min_leaf50_max_features0.1 seed=1001: Val MAE=2.4186 (số cây 300, 4s)
+[16:12:28]   [26/48] RandomForest lookback12_min_leaf50_max_features0.1 seed=1002: Val MAE=2.4187 (số cây 300, 4s)
+[16:12:40]   [27/48] RandomForest lookback12_min_leaf50_max_features0.3 seed=1001: Val MAE=2.4061 (số cây 300, 11s)
+[16:12:51]   [28/48] RandomForest lookback12_min_leaf50_max_features0.3 seed=1002: Val MAE=2.4049 (số cây 300, 11s)
+[16:12:53]   [29/48] RandomForest lookback12_min_leaf200_max_features0.1 seed=1001: Val MAE=2.4421 (số cây 300, 3s)
+[16:12:56]   [30/48] RandomForest lookback12_min_leaf200_max_features0.1 seed=1002: Val MAE=2.4419 (số cây 300, 3s)
+[16:13:03]   [31/48] RandomForest lookback12_min_leaf200_max_features0.3 seed=1001: Val MAE=2.4321 (số cây 300, 7s)
+[16:13:10]   [32/48] RandomForest lookback12_min_leaf200_max_features0.3 seed=1002: Val MAE=2.4322 (số cây 300, 7s)
+[16:13:17]   [33/48] RandomForest lookback24_min_leaf50_max_features0.1 seed=1001: Val MAE=2.4174 (số cây 300, 7s)
+[16:13:23]   [34/48] RandomForest lookback24_min_leaf50_max_features0.1 seed=1002: Val MAE=2.4163 (số cây 300, 6s)
+[16:13:42]   [35/48] RandomForest lookback24_min_leaf50_max_features0.3 seed=1001: Val MAE=2.4047 (số cây 300, 18s)
+[16:14:00]   [36/48] RandomForest lookback24_min_leaf50_max_features0.3 seed=1002: Val MAE=2.4057 (số cây 300, 19s)
+[16:14:05]   [37/48] RandomForest lookback24_min_leaf200_max_features0.1 seed=1001: Val MAE=2.4398 (số cây 300, 4s)
+[16:14:09]   [38/48] RandomForest lookback24_min_leaf200_max_features0.1 seed=1002: Val MAE=2.4415 (số cây 300, 4s)
+[16:14:21]   [39/48] RandomForest lookback24_min_leaf200_max_features0.3 seed=1001: Val MAE=2.4314 (số cây 300, 12s)
+[16:14:33]   [40/48] RandomForest lookback24_min_leaf200_max_features0.3 seed=1002: Val MAE=2.4329 (số cây 300, 12s)
+[16:14:42]   [41/48] RandomForest lookback36_min_leaf50_max_features0.1 seed=1001: Val MAE=2.4160 (số cây 300, 9s)
+[16:14:51]   [42/48] RandomForest lookback36_min_leaf50_max_features0.1 seed=1002: Val MAE=2.4161 (số cây 300, 9s)
+[16:15:18]   [43/48] RandomForest lookback36_min_leaf50_max_features0.3 seed=1001: Val MAE=2.4040 (số cây 300, 27s)
+[16:15:43]   [44/48] RandomForest lookback36_min_leaf50_max_features0.3 seed=1002: Val MAE=2.4042 (số cây 300, 25s)
+[16:15:48]   [45/48] RandomForest lookback36_min_leaf200_max_features0.1 seed=1001: Val MAE=2.4400 (số cây 300, 6s)
+[16:15:54]   [46/48] RandomForest lookback36_min_leaf200_max_features0.1 seed=1002: Val MAE=2.4392 (số cây 300, 6s)
+[16:16:09]   [47/48] RandomForest lookback36_min_leaf200_max_features0.3 seed=1001: Val MAE=2.4309 (số cây 300, 15s)
+[16:16:25]   [48/48] RandomForest lookback36_min_leaf200_max_features0.3 seed=1002: Val MAE=2.4305 (số cây 300, 16s)
+[16:16:25]   -> LightGBM: chọn lookback36_num_leaves15_lr0.01, Val MAE TB=2.4007
+[16:16:25]   -> RandomForest: chọn lookback36_min_leaf50_max_features0.3, Val MAE TB=2.4041
+[16:16:25] BƯỚC 2: train cuối với 5 seed và chấm Test một lần
+[16:16:55]   LightGBM seed=0: xong (22,695 lá, số cây 1513, 30s)
+[16:17:20]   LightGBM seed=1: xong (21,810 lá, số cây 1454, 25s)
+[16:17:50]   LightGBM seed=2: xong (28,680 lá, số cây 1912, 30s)
+[16:18:20]   LightGBM seed=3: xong (27,450 lá, số cây 1830, 30s)
+[16:18:55]   LightGBM seed=4: xong (32,085 lá, số cây 2139, 34s)
+[16:19:20]   RandomForest seed=0: xong (51,641 lá, số cây 300, 26s)
+[16:19:45]   RandomForest seed=1: xong (51,589 lá, số cây 300, 25s)
+[16:20:10]   RandomForest seed=2: xong (51,609 lá, số cây 300, 25s)
+[16:20:36]   RandomForest seed=3: xong (51,605 lá, số cây 300, 25s)
+[16:21:02]   RandomForest seed=4: xong (51,480 lá, số cây 300, 26s)
+[16:21:04] Ablation: so LightGBM, RandomForest [Bước 1b – Baseline học máy (giá OHLCV)] với BiLSTM [Bước 1 – So sánh mô hình (giá OHLCV)] (D:\DOWNLOADS\We, I-tech\GITHUB NEW\results\1_so_sanh_mo_hinh\run_5722782a70)
+[16:21:04] BƯỚC 3: walk-forward 4 cửa sổ x 3 seed (tham số giữ nguyên)
+[16:21:04]   Fold 2025-07-01 -> 2025-10-01 (Train < 2025-04-01, Val 2025-04-01 -> 2025-07-01): train: 25,479 nến dự báo, 557 phiên, 03/01/2023-31/03/2025 | val: 2,697 nến dự báo, 59 phiên, 01/04/2025-30/06/2025 | test: 2,943 nến dự báo, 64 phiên, 01/07/2025-30/09/2025
+[16:21:16]     LightGBM seed=0 xong
+[16:21:28]     LightGBM seed=1 xong
+[16:21:40]     LightGBM seed=2 xong
+[16:22:01]     RandomForest seed=0 xong
+[16:22:22]     RandomForest seed=1 xong
+[16:22:42]     RandomForest seed=2 xong
+[16:22:42]   Fold 2025-10-01 -> 2026-01-01 (Train < 2025-07-01, Val 2025-07-01 -> 2025-10-01): train: 28,176 nến dự báo, 616 phiên, 03/01/2023-30/06/2025 | val: 2,943 nến dự báo, 64 phiên, 01/07/2025-30/09/2025 | test: 3,038 nến dự báo, 66 phiên, 01/10/2025-31/12/2025
+[16:23:04]     LightGBM seed=0 xong
+[16:23:32]     LightGBM seed=1 xong
+[16:24:03]     LightGBM seed=2 xong
+[16:24:29]     RandomForest seed=0 xong
+[16:24:54]     RandomForest seed=1 xong
+[16:25:18]     RandomForest seed=2 xong
+[16:25:18]   Fold 2026-01-01 -> 2026-04-01 (Train < 2025-10-01, Val 2025-10-01 -> 2026-01-01): train: 31,119 nến dự báo, 680 phiên, 03/01/2023-30/09/2025 | val: 3,038 nến dự báo, 66 phiên, 01/10/2025-31/12/2025 | test: 2,622 nến dự báo, 57 phiên, 05/01/2026-31/03/2026
+[16:25:51]     LightGBM seed=0 xong
+[16:26:24]     LightGBM seed=1 xong
+[16:27:16]     LightGBM seed=2 xong
+[16:27:46]     RandomForest seed=0 xong
+[16:28:15]     RandomForest seed=1 xong
+[16:28:44]     RandomForest seed=2 xong
+[16:28:44]   Fold 2026-04-01 -> 2026-05-30 (Train < 2026-01-01, Val 2026-01-01 -> 2026-04-01): train: 34,157 nến dự báo, 746 phiên, 03/01/2023-31/12/2025 | val: 2,622 nến dự báo, 57 phiên, 05/01/2026-31/03/2026 | test: 1,800 nến dự báo, 40 phiên, 01/04/2026-29/05/2026
+[16:29:04]     LightGBM seed=0 xong
+[16:29:28]     LightGBM seed=1 xong
+[16:29:50]     LightGBM seed=2 xong
+[16:30:25]     RandomForest seed=0 xong
+[16:31:00]     RandomForest seed=1 xong
+[16:31:36]     RandomForest seed=2 xong
+[16:31:37] Đã xuất D:\DOWNLOADS\We, I-tech\GITHUB NEW\results\1b_hoc_may_ohlcv\run_fbf13d022c\BANG_KET_QUA.docx
+[16:31:37] 
+[16:31:37] | Mô hình | Số seed | MAE | RMSE | MAPE (%) | DA (%) | Δ MAE so với Naive (%) | Ghi chú |
+|---|---|---|---|---|---|---|---|
+| Naive (giữ nguyên giá) | — (tất định) | 2.2881 | 3.2777 | 0.1160 | — | — | Mốc tham chiếu |
+| BiLSTM (Bước 1 – So sánh mô hình (giá OHLCV)) | 5 | 2.2648 ± 0.0032 | 3.2617 ± 0.0092 | 0.1148 ± 0.0002 | 56.71 ± 0.32 | +1.02 | Mốc so sánh: BiLSTM bước 1 (cùng đặc trưng) |
+| LightGBM | 5 | 2.2474 ± 0.0010 | 3.2325 ± 0.0006 | 0.1140 ± 0.0000 | 56.49 ± 0.07 | +1.78 | Baseline học máy; lookback36_num_leaves15_lr0.01 |
+| Random Forest | 5 | 2.2471 ± 0.0020 | 3.2336 ± 0.0018 | 0.1140 ± 0.0001 | 56.56 ± 0.17 | +1.79 | Baseline học máy; lookback36_min_leaf50_max_features0.3 |
+[16:31:37] QUY TẮC (chốt trước khi chạy Test): mô hình học máy A tốt hơn mô hình B khi đạt CẢ BA điều kiện:
+[16:31:37]   (1) MAE trung bình trên Test thấp hơn;
+[16:31:37]   (2) Diebold-Mariano (sai số tuyệt đối, Newey-West) có p < 0.05 và mô hình mới có sai số nhỏ hơn;
+[16:31:37]   (3) MAE thấp hơn ở đa số (> một nửa) cửa sổ walk-forward.
+[16:31:37] 
+[16:31:37] LightGBM so với Naive (giữ nguyên giá): (1) MAE 2.2474 vs 2.2881 -> ĐẠT; (2) DM p = 0.0000 -> ĐẠT; (3) thắng 4/4 cửa sổ walk-forward -> ĐẠT.
+[16:31:37] KẾT LUẬN: LightGBM tốt hơn Naive (giữ nguyên giá) (đạt cả ba điều kiện).
+[16:31:37] 
+[16:31:37] LightGBM so với BiLSTM (Bước 1 – So sánh mô hình (giá OHLCV)): (1) MAE 2.2474 vs 2.2648 -> ĐẠT; (2) DM p = 0.0516 -> KHÔNG; (3) thắng 2/4 cửa sổ walk-forward -> KHÔNG.
+[16:31:37] KẾT LUẬN: Không khác biệt có ý nghĩa giữa LightGBM và BiLSTM (Bước 1 – So sánh mô hình (giá OHLCV)).
+[16:31:37] 
+[16:31:37] Random Forest so với Naive (giữ nguyên giá): (1) MAE 2.2471 vs 2.2881 -> ĐẠT; (2) DM p = 0.0000 -> ĐẠT; (3) thắng 4/4 cửa sổ walk-forward -> ĐẠT.
+[16:31:37] KẾT LUẬN: Random Forest tốt hơn Naive (giữ nguyên giá) (đạt cả ba điều kiện).
+[16:31:37] 
+[16:31:37] Random Forest so với BiLSTM (Bước 1 – So sánh mô hình (giá OHLCV)): (1) MAE 2.2471 vs 2.2648 -> ĐẠT; (2) DM p = 0.0498 -> ĐẠT; (3) thắng 1/4 cửa sổ walk-forward -> KHÔNG.
+[16:31:37] KẾT LUẬN: Không khác biệt có ý nghĩa giữa Random Forest và BiLSTM (Bước 1 – So sánh mô hình (giá OHLCV)).
+[16:31:37] 
+[16:31:37] Hoàn tất. Kết quả nằm trong: D:\DOWNLOADS\We, I-tech\GITHUB NEW\results\1b_hoc_may_ohlcv\run_fbf13d022c

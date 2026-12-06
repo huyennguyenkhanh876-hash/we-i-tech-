@@ -1,0 +1,16 @@
+QUY TẮC (chốt trước khi chạy Test): mô hình học máy A tốt hơn mô hình B khi đạt CẢ BA điều kiện:
+  (1) MAE trung bình trên Test thấp hơn;
+  (2) Diebold-Mariano (sai số tuyệt đối, Newey-West) có p < 0.05 và mô hình mới có sai số nhỏ hơn;
+  (3) MAE thấp hơn ở đa số (> một nửa) cửa sổ walk-forward.
+
+LightGBM so với Naive (giữ nguyên giá): (1) MAE 2.2474 vs 2.2881 -> ĐẠT; (2) DM p = 0.0000 -> ĐẠT; (3) thắng 4/4 cửa sổ walk-forward -> ĐẠT.
+KẾT LUẬN: LightGBM tốt hơn Naive (giữ nguyên giá) (đạt cả ba điều kiện).
+
+LightGBM so với BiLSTM (Bước 1 – So sánh mô hình (giá OHLCV)): (1) MAE 2.2474 vs 2.2648 -> ĐẠT; (2) DM p = 0.0516 -> KHÔNG; (3) thắng 2/4 cửa sổ walk-forward -> KHÔNG.
+KẾT LUẬN: Không khác biệt có ý nghĩa giữa LightGBM và BiLSTM (Bước 1 – So sánh mô hình (giá OHLCV)).
+
+Random Forest so với Naive (giữ nguyên giá): (1) MAE 2.2471 vs 2.2881 -> ĐẠT; (2) DM p = 0.0000 -> ĐẠT; (3) thắng 4/4 cửa sổ walk-forward -> ĐẠT.
+KẾT LUẬN: Random Forest tốt hơn Naive (giữ nguyên giá) (đạt cả ba điều kiện).
+
+Random Forest so với BiLSTM (Bước 1 – So sánh mô hình (giá OHLCV)): (1) MAE 2.2471 vs 2.2648 -> ĐẠT; (2) DM p = 0.0498 -> ĐẠT; (3) thắng 1/4 cửa sổ walk-forward -> KHÔNG.
+KẾT LUẬN: Không khác biệt có ý nghĩa giữa Random Forest và BiLSTM (Bước 1 – So sánh mô hình (giá OHLCV)).

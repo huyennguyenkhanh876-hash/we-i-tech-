@@ -1,0 +1,11 @@
+model,seed,config,best_epoch,epochs_run,best_val_loss,n_params,hidden_used,seconds
+LightGBM,0,lookback36_num_leaves15_lr0.01,2012,2012,0.5844563835527802,30180,,202.5
+LightGBM,1,lookback36_num_leaves15_lr0.01,2243,2243,0.5846168921733773,33645,,252.8
+LightGBM,2,lookback36_num_leaves15_lr0.01,2997,2997,0.5837441477930226,44955,,308.7
+LightGBM,3,lookback36_num_leaves15_lr0.01,2994,2994,0.583208898278508,44910,,350.0
+LightGBM,4,lookback36_num_leaves15_lr0.01,2516,2516,0.584316683116554,37740,,257.0
+RandomForest,0,lookback36_min_leaf50_max_features0.3,300,300,0.6026619119605374,51683,,108.4
+RandomForest,1,lookback36_min_leaf50_max_features0.3,300,300,0.6030790594971528,51723,,99.1
+RandomForest,2,lookback36_min_leaf50_max_features0.3,300,300,0.602610343097222,51786,,98.7
+RandomForest,3,lookback36_min_leaf50_max_features0.3,300,300,0.6030106992995432,51723,,98.8
+RandomForest,4,lookback36_min_leaf50_max_features0.3,300,300,0.60228682276225,51807,,94.5

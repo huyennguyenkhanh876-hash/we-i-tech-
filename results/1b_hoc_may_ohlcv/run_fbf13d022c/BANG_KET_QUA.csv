@@ -1,0 +1,5 @@
+﻿Mô hình,Số seed,MAE,RMSE,MAPE (%),DA (%),Δ MAE so với Naive (%),Ghi chú
+Naive (giữ nguyên giá),— (tất định),2.2881,3.2777,0.1160,—,—,Mốc tham chiếu
+BiLSTM (Bước 1 – So sánh mô hình (giá OHLCV)),5,2.2648 ± 0.0032,3.2617 ± 0.0092,0.1148 ± 0.0002,56.71 ± 0.32,+1.02,Mốc so sánh: BiLSTM bước 1 (cùng đặc trưng)
+LightGBM,5,2.2474 ± 0.0010,3.2325 ± 0.0006,0.1140 ± 0.0000,56.49 ± 0.07,+1.78,Baseline học máy; lookback36_num_leaves15_lr0.01
+Random Forest,5,2.2471 ± 0.0020,3.2336 ± 0.0018,0.1140 ± 0.0001,56.56 ± 0.17,+1.79,Baseline học máy; lookback36_min_leaf50_max_features0.3

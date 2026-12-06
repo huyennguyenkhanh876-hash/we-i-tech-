@@ -1,0 +1,20 @@
+{
+  "fingerprint": "fc8b9bd2aa",
+  "design_fingerprint": "fbf13d022c",
+  "git_commit": "e98be85",
+  "best_hp": {
+    "LightGBM": {
+      "lookback": 36,
+      "num_leaves": 15,
+      "lr": 0.01
+    },
+    "RandomForest": {
+      "lookback": 36,
+      "min_leaf": 50,
+      "max_features": 0.3
+    }
+  },
+  "arima_order": null,
+  "run_dir": "D:\\DOWNLOADS\\We, I-tech\\GITHUB NEW\\results\\1b_hoc_may_ohlcv\\run_fbf13d022c",
+  "started": "2026-12-06 16:16:25"
+}

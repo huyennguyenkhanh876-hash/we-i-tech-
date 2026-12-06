@@ -1,0 +1,13 @@
+{
+  "ARIMA": null,
+  "LightGBM": {
+    "lookback": 36,
+    "num_leaves": 15,
+    "lr": 0.01
+  },
+  "RandomForest": {
+    "lookback": 36,
+    "min_leaf": 50,
+    "max_features": 0.3
+  }
+}

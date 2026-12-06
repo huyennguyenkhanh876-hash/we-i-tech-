@@ -1,0 +1,123 @@
+data:
+  prices: raw/VN30_Spot_5m_Phase2_2023_2026.csv
+  futures: raw/VN30F1M_5m_Phase2_2023_2026.csv
+  news: raw/cafef_financial_news.csv
+  portfolio: raw/VN30_PORTFOLIO.xlsx
+  sentiment: processed/sentiment_index_5m.csv
+split:
+  train_end: '2025-07-01'
+  val_end: '2026-01-01'
+  test_end: '2026-05-30'
+features:
+- ohlcv
+- context
+models:
+- Naive
+- LightGBM
+- RandomForest
+hyperparams_from: null
+compare_with: 1_so_sanh_mo_hinh
+grid:
+  lookback:
+  - 12
+  - 24
+  - 36
+  hidden:
+  - 32
+  - 64
+  dropout:
+  - 0.1
+  - 0.2
+  lr:
+  - 0.001
+  - 0.0005
+train:
+  batch_size: 128
+  max_epochs: 60
+  patience: 8
+  lr_patience: 3
+  weight_decay: 1.0e-05
+  clip_norm: 1.0
+  huber_delta: 1.0
+arima_orders:
+- - 1
+  - 0
+  - 0
+- - 0
+  - 0
+  - 1
+- - 1
+  - 0
+  - 1
+- - 2
+  - 0
+  - 1
+- - 1
+  - 0
+  - 2
+- - 2
+  - 0
+  - 2
+grid_tree:
+  lookback:
+  - 12
+  - 24
+  - 36
+  LightGBM:
+    num_leaves:
+    - 15
+    - 63
+    lr:
+    - 0.05
+    - 0.01
+  RandomForest:
+    min_leaf:
+    - 50
+    - 200
+    max_features:
+    - 0.1
+    - 0.3
+train_tree:
+  lgbm_max_trees: 3000
+  lgbm_patience: 100
+  lgbm_min_leaf: 200
+  subsample: 0.8
+  colsample: 0.8
+  rf_trees: 300
+  rf_max_samples: 0.5
+  n_jobs: -1
+seeds:
+  tune:
+  - 1001
+  - 1002
+  final:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  walk_forward:
+  - 0
+  - 1
+  - 2
+walk_forward:
+  enabled: true
+  val_months: 3
+  folds:
+  - - '2025-07-01'
+    - '2025-10-01'
+  - - '2025-10-01'
+    - '2026-01-01'
+  - - '2026-01-01'
+    - '2026-04-01'
+  - - '2026-04-01'
+    - '2026-05-30'
+stats:
+  alpha: 0.05
+experiment: 1b_hoc_may_ohlcv
+id: e1b
+label: Bước 1b – Baseline học máy (giá OHLCV)
+description: LightGBM và Random Forest so với Naive và BiLSTM của bước 1; cùng đặc
+  trưng, cùng tập nến, cùng seed
+chuoi_ablation: false
+compare_note: 'Mốc so sánh: BiLSTM bước 1 (cùng đặc trưng)'

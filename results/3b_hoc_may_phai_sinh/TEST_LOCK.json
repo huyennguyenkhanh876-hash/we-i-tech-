@@ -1,0 +1,20 @@
+{
+  "fingerprint": "09d2902972",
+  "design_fingerprint": "d44d733f94",
+  "git_commit": "e98be85+dirty",
+  "best_hp": {
+    "LightGBM": {
+      "lookback": 36,
+      "num_leaves": 15,
+      "lr": 0.01
+    },
+    "RandomForest": {
+      "lookback": 36,
+      "min_leaf": 50,
+      "max_features": 0.3
+    }
+  },
+  "arima_order": null,
+  "run_dir": "D:\\DOWNLOADS\\We, I-tech\\GITHUB NEW\\results\\3b_hoc_may_phai_sinh\\run_d44d733f94",
+  "started": "2026-12-06 16:31:43"
+}

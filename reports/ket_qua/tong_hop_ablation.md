@@ -21,3 +21,12 @@ Mọi bước dùng chung giao thức (configs/base.yaml): cùng tập nến Tes
 | Bước 2 – + Chỉ báo kỹ thuật | ohlcv + context + technical (19 cột) | 2.2710 ± 0.0105 | 55.76 | -0.27 | 0.2707 | 0/4 | Không khác biệt có ý nghĩa giữa [Bước 2 – + Chỉ báo kỹ thuật] và [Bước 1 – So sánh mô hình (giá OHLCV)]. |
 | Bước 3 – + Phái sinh VN30F1M | ohlcv + context + technical + futures (25 cột) | 2.1935 ± 0.0054 | 60.86 | +3.41 | 0.0000 | 4/4 | Nhóm đặc trưng mới của [Bước 3 – + Phái sinh VN30F1M] có đóng góp (đạt cả ba điều kiện). |
 | Bước 4 – + Tin tức (sentiment) | ohlcv + context + technical + futures + sentiment (31 cột) | 2.1939 ± 0.0122 | 61.03 | -0.02 | 0.9173 | 3/4 | Không khác biệt có ý nghĩa giữa [Bước 4 – + Tin tức (sentiment)] và [Bước 3 – + Phái sinh VN30F1M]. |
+
+## 3. Baseline học máy (LightGBM, Random Forest; cùng đặc trưng, cùng tập nến với BiLSTM)
+
+| Bước | Mô hình | MAE | DA (%) | Δ MAE so với Naive (%) | DM p so với Naive | MAE BiLSTM cùng đặc trưng | DM p so với BiLSTM | Thắng BiLSTM walk-forward |
+|---|---|---|---|---|---|---|---|---|
+| Bước 1b – Baseline học máy (giá OHLCV) | LightGBM | 2.2474 ± 0.0010 | 56.49 | +1.78 | 0.0000 | 2.2648 | 0.0516 | 2/4 |
+| Bước 1b – Baseline học máy (giá OHLCV) | Random Forest | 2.2471 ± 0.0020 | 56.56 | +1.79 | 0.0000 | 2.2648 | 0.0498 | 1/4 |
+| Bước 3b – Baseline học máy (+ phái sinh VN30F1M) | LightGBM | 2.1766 ± 0.0026 | 61.27 | +4.87 | 0.0000 | 2.1935 | 0.0784 | 2/4 |
+| Bước 3b – Baseline học máy (+ phái sinh VN30F1M) | Random Forest | 2.1887 ± 0.0010 | 60.61 | +4.35 | 0.0000 | 2.1935 | 0.7128 | 2/4 |

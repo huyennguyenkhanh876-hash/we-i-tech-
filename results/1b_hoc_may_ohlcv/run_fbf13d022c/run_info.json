@@ -1,0 +1,27 @@
+{
+  "runs": [
+    {
+      "started": "2026-12-06 16:02:56",
+      "git_commit": "e98be85",
+      "device": "cuda",
+      "data_dir": "D:\\DOWNLOADS\\We, I-tech\\GITHUB NEW\\data"
+    }
+  ],
+  "experiment": "1b_hoc_may_ohlcv",
+  "fingerprint": "fbf13d022c",
+  "data": {
+    "rows": 39422,
+    "first": "2023-01-03 09:15:00",
+    "last": "2026-05-29 14:45:00",
+    "close_sum": 55521626.13
+  },
+  "feature_names": [
+    "ohlcv.r_open",
+    "ohlcv.r_high",
+    "ohlcv.r_low",
+    "ohlcv.r_close",
+    "ohlcv.log_volume",
+    "context.gap_today",
+    "context.session_frac"
+  ]
+}
