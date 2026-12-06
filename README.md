@@ -74,7 +74,8 @@ Môđun này gồm 4 bước của **ablation study**: bước 1 so sánh lần 
 30 epoch, 3 seed) và full (bảng trên). Kết luận chính giữ nguyên ở cả hai mức: phái sinh VN30F1M là nhóm duy nhất có
 đóng góp, tin tức không giúp thêm, BiLSTM không hơn LSTM. Hai kết luận phụ nằm sát ngưỡng p = 0,05 thì đổi: ở mức
 reduced, LSTM tốt hơn Naive có ý nghĩa và chỉ báo kỹ thuật làm sai số tăng có ý nghĩa; ở mức full thì cả hai đều không
-còn ý nghĩa. Ở mức full, mọi lần train dừng sớm trước epoch 60, tức mô hình đã hội tụ. Kết quả mức reduced vẫn giữ trong
+còn ý nghĩa. Ở mức full, LSTM và BiLSTM dừng sớm trước epoch 60 (đã hội tụ); RNN học chậm hơn, một số lần
+train đạt tốt nhất gần epoch 60 nên có thể còn cải thiện nhẹ. Kết quả mức reduced vẫn giữ trong
 `results/<bước>/run_*` cũ, lần khóa Test ghi trong `TEST_LOCK_history.jsonl`.
 
 Mỗi bước chỉ khác ở `features` (thêm đúng một nhóm) và `models`. Pipeline tự dừng nếu bước làm mốc (`compare_with`)
