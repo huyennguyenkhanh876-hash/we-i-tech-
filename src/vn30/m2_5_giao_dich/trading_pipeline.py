@@ -61,6 +61,19 @@ def _locked_hp(results_root: Path, src: str) -> dict:
     return json.loads(lock.read_text(encoding="utf-8"))["best_hp"]["BiLSTM"]
 
 
+def design_fingerprint(cfg: dict, df: pd.DataFrame, hp: dict) -> str:
+    """Dấu vân tay thiết kế của bước giao dịch: cấu hình + dữ liệu (đến hết Test) + phiên bản đặc trưng + tham số."""
+    data_fp = {"rows": len(df), "first": str(df["Date"].min()), "last": str(df["Date"].max()),
+               "close_sum": round(float(df["Close"].sum()), 2)}
+    design = {k: cfg.get(k) for k in ("experiment", "pipeline", "data", "split", "features", "exclude_features",
+                                       "feature_selection", "variants", "train", "seeds", "trading", "rules",
+                                       "is_quick")}
+    design["experiment"] = cfg.get("id", cfg["experiment"])   # mã cố định: đổi tên bước không đổi dấu vân tay
+    if cfg.get("cross_day_window"):                  # chỉ thêm khi bật, để dấu vân tay của bước 5 gốc không đổi
+        design["cross_day_window"] = True
+    return md5({"design": design, "data": data_fp, "features": feature_versions(cfg["features"]), "hp": hp})
+
+
 def _predict(model, data: SplitData, split: str, L: int, device):
     X, lengths, _ = data.windows(split, L)
     p = predict_scaled(model, torch.from_numpy(X).to(device), torch.from_numpy(lengths)).cpu().numpy()
@@ -94,15 +107,7 @@ def run_trading(cfg: dict, data_dir: Path, results_root: Path, repo_root: Path,
         hp = {**hp, **cfg["hp_override"]}
     cross_day = bool(cfg.get("cross_day_window", False))
 
-    data_fp = {"rows": len(df), "first": str(df["Date"].min()), "last": str(df["Date"].max()),
-               "close_sum": round(float(df["Close"].sum()), 2)}
-    design = {k: cfg.get(k) for k in ("experiment", "pipeline", "data", "split", "features", "exclude_features",
-                                       "feature_selection", "variants", "train", "seeds", "trading", "rules",
-                                       "is_quick")}
-    design["experiment"] = cfg.get("id", exp)       # mã cố định: đổi tên bước không đổi dấu vân tay
-    if cross_day:                                    # chỉ thêm khi bật, để dấu vân tay của bước 5 gốc không đổi
-        design["cross_day_window"] = True
-    fp = md5({"design": design, "data": data_fp, "features": feature_versions(cfg["features"]), "hp": hp})
+    fp = design_fingerprint(cfg, df, hp)
     exp_dir = Path(results_root) / exp
     run_dir = exp_dir / (("quick_" if quick else "run_") + fp)
     run_dir.mkdir(parents=True, exist_ok=True)

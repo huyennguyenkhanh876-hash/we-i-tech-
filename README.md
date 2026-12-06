@@ -105,7 +105,8 @@ flowchart LR
 
 | Bước | Việc | Code |
 |---|---|---|
-| 2.2.1 Thu thập | VN30 và VN30F1M nến 5 phút 03/01/2023–29/05/2026; tải thêm 01/06–04/12/2026 từ API biểu đồ DNSE và nối vào (đoạn trùng khớp 100%) | `scripts/m2_2_du_lieu/fetch_dnse_5m.py`, `build_extended_data.py` |
+| 2.2.1 Thu thập | VN30 và VN30F1M nến 5 phút 03/01/2023–29/05/2026; tải thêm 01/06–04/12/2026 từ API biểu đồ DNSE và nối vào (đoạn trùng khớp 100%) | `m2_2_du_lieu/dnse.py`, `scripts/m2_2_du_lieu/fetch_dnse_5m.py`, `build_extended_data.py` |
+| 2.2.4 Dữ liệu live (Web Demo) | Nến mới sau 04/12/2026 nối vào `data/live/`, không sửa `data/processed/` (Test bước 5 đã khóa theo dữ liệu đó) | `m2_2_du_lieu/live.py`, `scripts/m2_2_du_lieu/update_live_data.py` |
 | 2.2.2 Làm sạch, chia tập, cửa sổ trượt | Chia Train/Validation/Test theo ngày; cửa sổ không vượt qua ngày (trừ biến thể 5b); chuẩn hóa chỉ fit trên Train | `m2_2_du_lieu/data.py` |
 | 2.2.3 Đặc trưng | OHLCV + ngữ cảnh phiên; chỉ báo kỹ thuật (SMA, MACD, RSI, Ichimoku); phái sinh (basis, lợi suất F1M, khối lượng, OI, ngày đáo hạn) | `m2_2_du_lieu/features/` |
 
@@ -162,9 +163,10 @@ Kết luận: với cùng đặc trưng, mô hình cây và BiLSTM cho sai số 
 đóng góp, tin tức không giúp thêm, BiLSTM không hơn LSTM. Hai kết luận phụ nằm sát ngưỡng p = 0,05 thì đổi: ở mức
 reduced, LSTM tốt hơn Naive có ý nghĩa và chỉ báo kỹ thuật làm sai số tăng có ý nghĩa; ở mức full thì cả hai đều không
 còn ý nghĩa. Ở mức full, LSTM và BiLSTM dừng sớm trước epoch 60 (đã hội tụ); RNN học chậm hơn, một số lần
-train đạt tốt nhất gần epoch 60 nên có thể còn cải thiện nhẹ. Thư mục kết quả mức reduced đã xóa khỏi repo
-(xem lại ở commit `35d47da`); lần khóa Test đó vẫn ghi trong `TEST_LOCK_history.jsonl`. Danh mục kết quả chính thức:
-[`results/README.md`](results/README.md).
+train đạt tốt nhất gần epoch 60 nên có thể còn cải thiện nhẹ. Hai mức tách riêng: kết quả chính thức (full) ở
+[`results/`](results/README.md), kết quả reduced ở [`results_reduced/`](results_reduced/README.md) (bảng tổng hợp
+`reports/ket_qua/tong_hop_ablation_reduced.md`). Mức reduced khai báo trong `configs/budget/reduced.yaml` và chạy lại
+được bằng `--budget reduced`.
 
 Mỗi bước chỉ khác ở `features` (thêm đúng một nhóm) và `models`. Pipeline tự dừng nếu bước làm mốc (`compare_with`)
 hoặc bước cung cấp tham số (`hyperparams_from`) chạy với giao thức khác; `tests/` kiểm tra chuỗi cấu hình luôn đúng
@@ -213,6 +215,8 @@ powershell -ExecutionPolicy Bypass -File .\setup.ps1          # tạo .venv, cà
 # Môđun 2.2: tải và nối dữ liệu mới
 .venv\Scripts\python.exe scripts\m2_2_du_lieu\fetch_dnse_5m.py --start 2026-04-01 --end 2026-12-05
 .venv\Scripts\python.exe scripts\m2_2_du_lieu\build_extended_data.py
+# Môđun 2.2: cập nhật dữ liệu live cho Web Demo (sau 14:50 mỗi ngày giao dịch; ghi vào data/live/)
+.venv\Scripts\python.exe scripts\m2_2_du_lieu\update_live_data.py
 
 # Môđun 2.4: chuỗi ablation bước 1 → 4 + bảng tổng hợp (--quick để chạy thử vài phút)
 .venv\Scripts\python.exe scripts\run_ablation.py
@@ -220,6 +224,8 @@ powershell -ExecutionPolicy Bypass -File .\setup.ps1          # tạo .venv, cà
 .venv\Scripts\python.exe scripts\run_experiment.py --config configs\1b_hoc_may_ohlcv.yaml
 .venv\Scripts\python.exe scripts\run_experiment.py --config configs\3b_hoc_may_phai_sinh.yaml
 .venv\Scripts\python.exe scripts\run_ablation.py --chi-tong-hop
+# Mức reduced (kiểm tra độ vững): ghi vào results_reduced/, không đụng kết quả chính thức
+.venv\Scripts\python.exe scripts\run_ablation.py --budget reduced
 
 # Môđun 2.5: tín hiệu giao dịch + backtest + gói mô hình
 .venv\Scripts\python.exe scripts\run_experiment.py --config configs\5_giao_dich_f1m.yaml
@@ -239,12 +245,13 @@ Do nothing*.
 
 ```
 ├── configs/                 base.yaml (giao thức chung) + một file cho mỗi bước (môđun 2.4: 1–4, 1b, 3b; môđun 2.5: 5, 5b)
-├── data/                    raw/ (dữ liệu gốc; tin CafeF lưu bằng Git LFS), processed/ (tạo bằng script)
+├── data/                    raw/ (dữ liệu gốc; tin CafeF lưu bằng Git LFS), processed/ (tạo bằng script), live/ (Web Demo)
 ├── docs/                    hình mô tả đặc trưng tình cảm
 ├── models/                  gói mô hình của môđun 2.5 cho Web Demo
 ├── notebooks/               xem kết quả, xem kiến trúc mô hình (không chứa logic)
 ├── reports/                 ket_qua/ (bảng kết quả từng bước + tổng hợp ablation), figures/ (hình cho bài báo)
-├── results/                 toàn bộ đầu ra từng lần chạy chính thức + TEST_LOCK
+├── results/                 đầu ra lần chạy chính thức (full) + TEST_LOCK; danh mục trong results/README.md
+├── results_reduced/         đầu ra mức reduced computational budget (kiểm tra độ vững)
 ├── scripts/
 │   ├── m2_2_du_lieu/        tải nến DNSE, nối dữ liệu, xuất ma trận đặc trưng
 │   ├── m2_4_du_bao/         phân tích bổ sung (trùng lặp chỉ báo kỹ thuật)

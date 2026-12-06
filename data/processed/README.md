@@ -1,6 +1,6 @@
 # data/processed
 
-Dữ liệu tạo ra bằng script, có thể xóa và tạo lại. Không đưa lên git.
+Dữ liệu tạo ra bằng script, có thể tạo lại. Hai file `_ext.csv` được đưa lên git và **không được sửa**: Test của bước 5/5b đã khóa theo đúng nội dung của chúng. Dữ liệu mới cho Web Demo nối vào `data/live/` (xem README ở đó).
 
 | File | Tạo bằng | Dùng cho |
 |---|---|---|

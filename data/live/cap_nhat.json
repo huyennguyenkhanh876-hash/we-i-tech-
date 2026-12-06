@@ -1,0 +1,22 @@
+{
+  "cap_nhat_luc": "2026-12-06 22:05:16",
+  "nguon": "DNSE chart-api (công khai)",
+  "chuoi": {
+    "VN30": {
+      "file": "live/VN30_Spot_5m_live.csv",
+      "nen_cuoi_goc": "2026-12-04 14:45:00",
+      "nen_cuoi": "2026-12-04 14:45:00",
+      "nen_trung_khop": 233,
+      "nen_moi_lan_nay": 0,
+      "nen_moi_sau_test": 0
+    },
+    "VN30F1M": {
+      "file": "live/VN30F1M_5m_live.csv",
+      "nen_cuoi_goc": "2026-12-04 14:45:00",
+      "nen_cuoi": "2026-12-04 14:45:00",
+      "nen_trung_khop": 245,
+      "nen_moi_lan_nay": 0,
+      "nen_moi_sau_test": 0
+    }
+  }
+}

@@ -11,43 +11,13 @@ File gốc trong data/raw không bị sửa.
 from __future__ import annotations
 
 import argparse
-import json
-import time
-import urllib.request
+import sys
 from pathlib import Path
 
-import pandas as pd
-
 REPO = Path(__file__).resolve().parents[2]
-URL = "https://services.entrade.com.vn/chart-api/v2/ohlcs/{kind}?from={a}&to={b}&symbol={sym}&resolution=5"
-SERIES = {"VN30": "index", "VN30F1M": "derivative"}
+sys.path.insert(0, str(REPO / "src"))
 
-
-def fetch(sym: str, start: str, end: str, chunk_days: int = 20) -> pd.DataFrame:
-    kind = SERIES[sym]
-    t0 = pd.Timestamp(start, tz="Asia/Ho_Chi_Minh")
-    t_end = pd.Timestamp(end, tz="Asia/Ho_Chi_Minh")
-    frames = []
-    while t0 < t_end:
-        t1 = min(t0 + pd.Timedelta(days=chunk_days), t_end)
-        url = URL.format(kind=kind, a=int(t0.timestamp()), b=int(t1.timestamp()), sym=sym)
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-        with urllib.request.urlopen(req, timeout=30) as r:
-            js = json.loads(r.read().decode("utf-8"))
-        if js.get("t"):
-            cols = {"t": "t", "o": "Open", "h": "High", "l": "Low", "c": "Close", "v": "Volume"}
-            f = pd.DataFrame({v: js[k] for k, v in cols.items() if k in js})
-            if "oi" in js:
-                f["OpenInterest"] = js["oi"]
-            frames.append(f)
-        t0 = t1
-        time.sleep(0.3)
-    if not frames:
-        return pd.DataFrame()
-    df = pd.concat(frames, ignore_index=True).drop_duplicates("t").sort_values("t")
-    df["Date"] = (pd.to_datetime(df.pop("t"), unit="s", utc=True).dt.tz_convert("Asia/Ho_Chi_Minh")
-                  .dt.tz_localize(None))
-    return df[["Date"] + [c for c in df.columns if c != "Date"]].reset_index(drop=True)
+from vn30.m2_2_du_lieu.dnse import SERIES, fetch  # noqa: E402  (hàm tải nằm trong src để Web Demo dùng chung)
 
 
 def main():
