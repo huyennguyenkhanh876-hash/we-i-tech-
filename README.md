@@ -33,7 +33,7 @@ flowchart LR
 | Bước | Việc | Code |
 |---|---|---|
 | 2.2.1 Thu thập | VN30 và VN30F1M nến 5 phút 03/01/2023–29/05/2026; tải thêm 01/06–04/12/2026 từ API biểu đồ DNSE và nối vào (đoạn trùng khớp 100%) | `scripts/m2_2_du_lieu/fetch_dnse_5m.py`, `build_extended_data.py` |
-| 2.2.2 Làm sạch, chia tập, cửa sổ trượt | Chia Train/Validation/Test theo ngày; cửa sổ không vượt qua ngày; chuẩn hóa chỉ fit trên Train | `m2_2_du_lieu/data.py` |
+| 2.2.2 Làm sạch, chia tập, cửa sổ trượt | Chia Train/Validation/Test theo ngày; cửa sổ không vượt qua ngày (trừ biến thể 5b); chuẩn hóa chỉ fit trên Train | `m2_2_du_lieu/data.py` |
 | 2.2.3 Đặc trưng | OHLCV + ngữ cảnh phiên; chỉ báo kỹ thuật (SMA, MACD, RSI, Ichimoku); phái sinh (basis, lợi suất F1M, khối lượng, OI, ngày đáo hạn) | `m2_2_du_lieu/features/` |
 
 Dữ liệu: `data/raw/` (gốc, không sửa tay) và `data/processed/` (tạo bằng script), xem README trong từng thư mục.
@@ -53,9 +53,9 @@ Môđun này gồm 4 bước của **ablation study**: bước 1 so sánh lần 
 
 | Bước | Cấu hình | Việc | Kết luận (quy tắc chốt trước khi chạy Test) |
 |---|---|---|---|
-| 1 | `1_so_sanh_mo_hinh` | Naive, ARIMA, RNN, LSTM, LSTM tương đương tham số, BiLSTM trên giá OHLCV + ngữ cảnh phiên | BiLSTM không khác LSTM có ý nghĩa; chưa tốt hơn Naive có ý nghĩa |
-| 2 | `2_them_chi_bao_ky_thuat` | Bước 1 + chỉ báo kỹ thuật | Sai số tăng có ý nghĩa |
-| 3 | `3_them_phai_sinh` | Bước 2 + phái sinh VN30F1M | **Có đóng góp** (đạt cả 3 điều kiện); tốt hơn Naive có ý nghĩa |
+| 1 | `1_so_sanh_mo_hinh` | Naive, ARIMA, RNN, LSTM, LSTM tương đương tham số, BiLSTM trên giá OHLCV + ngữ cảnh phiên | BiLSTM không khác LSTM có ý nghĩa; chưa tốt hơn Naive có ý nghĩa (trong các mô hình, chỉ RNN tốt hơn Naive có ý nghĩa) |
+| 2 | `2_them_chi_bao_ky_thuat` | Bước 1 + chỉ báo kỹ thuật | Không cải thiện: sai số tăng nhẹ (+0,27%), không có ý nghĩa, thua 4/4 cửa sổ walk-forward |
+| 3 | `3_them_phai_sinh` | Bước 2 + phái sinh VN30F1M | **Có đóng góp** (đạt cả 3 điều kiện, MAE −3,4%); tốt hơn Naive có ý nghĩa |
 | 4 | `4_them_tin_tuc` | Bước 3 + tình cảm tin tức | Không khác biệt có ý nghĩa so với bước 3 |
 
 **So sánh công bằng.** Mọi bước dùng chung giao thức khai báo một lần trong `configs/base.yaml`:
@@ -65,9 +65,17 @@ Môđun này gồm 4 bước của **ablation study**: bước 1 so sánh lần 
 | Chia dữ liệu | Train 03/01/2023–30/06/2025 · Validation 07–12/2025 · Test 01/01–29/05/2026 (cùng tập nến cho mọi mô hình) |
 | Tham số | Bước 1 chọn trên Validation bằng cùng một lưới cho mọi mô hình; bước 2–4 dùng đúng tham số BiLSTM đã khóa ở bước 1 |
 | Khung train | Huber loss, Adam, dừng sớm theo Validation, giảm learning rate, clip gradient |
-| Seed | 3 seed; báo cáo trung bình ± độ lệch chuẩn |
-| Độ bền | 4 cửa sổ walk-forward |
+| Computational budget | **Full**: lưới 24 cấu hình (lookback 12/24/36 × hidden 32/64 × dropout 0,1/0,2 × lr 0,001/0,0005), tối đa 60 epoch, 6 bậc ARIMA |
+| Seed | 2 seed khi chọn tham số; 5 seed khi chạy cuối, báo cáo trung bình ± độ lệch chuẩn |
+| Độ bền | 4 cửa sổ walk-forward × 3 seed |
 | Kết luận | Đạt cả 3: MAE Test thấp hơn · Diebold–Mariano p < 0,05 · thắng đa số cửa sổ walk-forward |
+
+**Kiểm tra độ vững theo computational budget.** Chuỗi 1 → 4 đã chạy ở hai mức: reduced (lưới 4 cấu hình, tối đa
+30 epoch, 3 seed) và full (bảng trên). Kết luận chính giữ nguyên ở cả hai mức: phái sinh VN30F1M là nhóm duy nhất có
+đóng góp, tin tức không giúp thêm, BiLSTM không hơn LSTM. Hai kết luận phụ nằm sát ngưỡng p = 0,05 thì đổi: ở mức
+reduced, LSTM tốt hơn Naive có ý nghĩa và chỉ báo kỹ thuật làm sai số tăng có ý nghĩa; ở mức full thì cả hai đều không
+còn ý nghĩa. Ở mức full, mọi lần train dừng sớm trước epoch 60, tức mô hình đã hội tụ. Kết quả mức reduced vẫn giữ trong
+`results/<bước>/run_*` cũ, lần khóa Test ghi trong `TEST_LOCK_history.jsonl`.
 
 Mỗi bước chỉ khác ở `features` (thêm đúng một nhóm) và `models`. Pipeline tự dừng nếu bước làm mốc (`compare_with`)
 hoặc bước cung cấp tham số (`hyperparams_from`) chạy với giao thức khác; `tests/` kiểm tra chuỗi cấu hình luôn đúng
@@ -90,8 +98,13 @@ Một bước (`configs/5_giao_dich_f1m.yaml`), đánh giá trên **Test mới 0
 | 2.5.e Backtest | Phí HNX/VSDC/môi giới, trượt giá 1 tick mỗi chiều, thuế; so với EMA9/21, Buy&Hold trong ngày, NoTrade; kiểm định hoán vị | Test 06–12/2026 |
 | 2.5.f Đóng gói | Trọng số 5 seed, chuẩn hóa, danh sách đặc trưng, calibration, z → `models/m2_5_bilstm_vn30_5m/` | — |
 
-Kết quả: dự báo VN30 **tốt hơn Naive có ý nghĩa** (MAE −2,8%, Diebold–Mariano p < 0,0001, 5/5 seed); chiến lược
-**chưa có lãi** sau phí + trượt giá + thuế (công thức thuế đang chờ xác nhận). Chi tiết: `reports/ket_qua/5_giao_dich_f1m/`.
+Kết quả: dự báo VN30 **tốt hơn Naive có ý nghĩa** (MAE 1,5969 so với 1,6430, tức −2,8%; Diebold–Mariano p < 0,0001;
+5/5 seed); chiến lược **chưa có lãi** sau phí + trượt giá + thuế: −759.511đ (−0,76%) với 2 lệnh trên Test, vì lợi suất dự
+báo hiếm khi vượt chi phí khứ hồi (công thức thuế đang chờ xác nhận). Chi tiết: `reports/ket_qua/5_giao_dich_f1m/`.
+
+**Bước 5b – lookback 200** (`configs/5b_giao_dich_f1m_lookback200.yaml`): như bước 5, chỉ đổi hai điểm: cửa sổ 200 nến
+và cửa sổ được lấy qua các phiên trước (`cross_day_window: true`). Mọi thứ khác giữ nguyên để so được với bước 5. Gói
+mô hình lưu riêng ở `models/m2_5_bilstm_vn30_5m_lookback200/`, không ghi đè gói của bước 5.
 
 Code: `m2_5_giao_dich/` (`strategy`, `trading_pipeline`, `bundle`), `m2_4_du_bao/feature_selection.py`.
 
@@ -117,15 +130,22 @@ powershell -ExecutionPolicy Bypass -File .\setup.ps1          # tạo .venv, cà
 
 # Môđun 2.5: tín hiệu giao dịch + backtest + gói mô hình
 .venv\Scripts\python.exe scripts\run_experiment.py --config configs\5_giao_dich_f1m.yaml
+.venv\Scripts\python.exe scripts\run_experiment.py --config configs\5b_giao_dich_f1m_lookback200.yaml
 ```
 
-Bước đã chạy xong được bỏ qua (chỉ lập lại bảng). Sau mỗi lần chạy thật, bảng kết quả tự chép vào `reports/ket_qua/`,
-gói mô hình vào `models/`.
+Bước đã chạy xong được bỏ qua (chỉ lập lại bảng); lần chạy bị ngắt thì chạy lại đúng lệnh cũ để chạy tiếp phần còn
+thiếu (**không** thêm `--force-rerun-test`: cờ này xóa dự báo Test đã có). Sau mỗi lần chạy thật, bảng kết quả tự chép
+vào `reports/ket_qua/`, gói mô hình vào `models/`.
+
+**Thời gian chạy (full computational budget, GPU laptop):** chuỗi 1 → 4 khoảng 7 giờ (bước 1 chiếm khoảng 5 giờ), bước 5
+khoảng 30 phút, bước 5b khoảng 1–1,5 giờ. Script giữ Windows không tự ngủ khi máy rảnh, nhưng không chặn được việc gập
+máy hay chuyển sang pin: khi chạy dài, cắm sạc và đặt *Power Options → Choose what closing the lid does → Plugged in:
+Do nothing*.
 
 ## Cấu trúc thư mục
 
 ```
-├── configs/                 base.yaml (giao thức chung) + một file cho mỗi bước (môđun 2.4: 1–4, môđun 2.5: 5)
+├── configs/                 base.yaml (giao thức chung) + một file cho mỗi bước (môđun 2.4: 1–4, môđun 2.5: 5, 5b)
 ├── data/                    raw/ (dữ liệu gốc; tin CafeF lưu bằng Git LFS), processed/ (tạo bằng script)
 ├── docs/                    hình mô tả đặc trưng tình cảm
 ├── models/                  gói mô hình của môđun 2.5 cho Web Demo
