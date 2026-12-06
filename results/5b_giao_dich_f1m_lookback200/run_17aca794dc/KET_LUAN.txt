@@ -1,0 +1,9 @@
+QUY TẮC (chốt trước khi chạy Test, configs/5b_giao_dich_f1m_lookback200.yaml):
+  Dự báo: BiLSTM tốt hơn Naive khi MAE Test thấp hơn VÀ Diebold–Mariano (|e|, Newey–West) p < 0.05.
+  Chiến lược có giá trị khi trên Test, với chi phí cơ sở, đạt CẢ BA: (1) Net PnL > 0 và cao hơn mọi chuẩn (EMA9/21, Buy&Hold trong ngày, NoTrade); (2) lãi/lỗ ngày trung bình khác 0 có ý nghĩa (Newey–West, p < 0.05); (3) kiểm định hoán vị chiều tín hiệu p < 0.05.
+
+Biến thể chọn trên Val-ES: BiLSTM_full (24 đặc trưng). Đạt trên Val-Strategy: KHÔNG (z* = 0.0).
+Dự báo Test: MAE BiLSTM_full 1.5975 vs Naive 1.6430; DM p = 0.0000 -> TỐT HƠN Naive có ý nghĩa.
+Chiến lược Test: (1) Net PnL 0đ (+0.00%), chuẩn tốt nhất 0đ -> KHÔNG; (2) p Newey–West = nan -> KHÔNG; (3) p hoán vị = nan -> KHÔNG.
+KẾT LUẬN: Chưa đủ bằng chứng chiến lược có giá trị trên Test (không đạt đủ ba điều kiện).
+Lưu ý: chiến lược KHÔNG đạt trên Val-Strategy; theo quy tắc, kết quả Test chỉ để tham khảo.

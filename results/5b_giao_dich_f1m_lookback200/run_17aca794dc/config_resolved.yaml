@@ -1,0 +1,159 @@
+data:
+  prices: processed/VN30_Spot_5m_2023_2026_ext.csv
+  futures: processed/VN30F1M_5m_2023_2026_ext.csv
+  news: raw/cafef_financial_news.csv
+  portfolio: raw/VN30_PORTFOLIO.xlsx
+  sentiment: processed/sentiment_index_5m.csv
+split:
+  train_end: '2025-07-01'
+  val_end: '2026-01-01'
+  test_end: '2026-12-05'
+  cal_end: '2026-03-01'
+  strategy_end: '2026-06-01'
+features:
+- ohlcv
+- context
+- technical
+- futures
+models:
+- Naive
+- ARIMA
+- RNN
+- LSTM
+- LSTM_matched
+- BiLSTM
+hyperparams_from: 1_so_sanh_mo_hinh
+compare_with: null
+grid:
+  lookback:
+  - 12
+  - 24
+  - 36
+  hidden:
+  - 32
+  - 64
+  dropout:
+  - 0.1
+  - 0.2
+  lr:
+  - 0.001
+  - 0.0005
+train:
+  batch_size: 128
+  max_epochs: 60
+  patience: 8
+  lr_patience: 3
+  weight_decay: 1.0e-05
+  clip_norm: 1.0
+  huber_delta: 1.0
+arima_orders:
+- - 1
+  - 0
+  - 0
+- - 0
+  - 0
+  - 1
+- - 1
+  - 0
+  - 1
+- - 2
+  - 0
+  - 1
+- - 1
+  - 0
+  - 2
+- - 2
+  - 0
+  - 2
+seeds:
+  tune:
+  - 1001
+  - 1002
+  final:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  walk_forward:
+  - 0
+  - 1
+  - 2
+walk_forward:
+  enabled: true
+  val_months: 3
+  folds:
+  - - '2025-07-01'
+    - '2025-10-01'
+  - - '2025-10-01'
+    - '2026-01-01'
+  - - '2026-01-01'
+    - '2026-04-01'
+  - - '2026-04-01'
+    - '2026-05-30'
+stats:
+  alpha: 0.05
+experiment: 5b_giao_dich_f1m_lookback200
+id: e5b
+label: Bước 5b – Tín hiệu giao dịch VN30F1M, lookback 200 nến
+pipeline: trading
+description: 'Như bước 5, chỉ đổi cửa sổ: 200 nến liền trước, được lấy qua các phiên
+  trước (ý tưởng từ bản BiLSTM H05)'
+xuat_mo_hinh: models/m2_5_bilstm_vn30_5m_lookback200
+exclude_features:
+- futures.oi_change_prevday
+feature_selection:
+  fixed_groups:
+  - ohlcv
+  - context
+  folds:
+  - - '2024-01-01'
+    - '2024-07-01'
+  - - '2024-07-01'
+    - '2025-01-01'
+  - - '2025-01-01'
+    - '2025-07-01'
+  rf:
+    n_estimators: 120
+    max_depth: 6
+    min_samples_leaf: 20
+    max_features: 0.8
+    random_state: 42
+  block: 12
+  repeats: 5
+  min_folds: 2
+  max_per_group: 3
+variants:
+- BiLSTM_sel
+- BiLSTM_full
+trading:
+  initial_capital: 100000000
+  multiplier: 100000
+  tick_size: 0.1
+  hnx_fee_side: 2700
+  vsdc_fee_side: 2550
+  broker_fee_side: 2000
+  slippage_ticks: 1
+  sensitivity_slippage_ticks:
+  - 0
+  - 1
+  - 2
+  tax_rate: 0.001
+  tax_base_factor: 0.5
+  im_rate: 0.17
+  margin_safety_factor: 1.25
+  capital_utilization: 0.8
+  max_contracts: 5
+  safety_buffer_bps: 0.5
+  z_grid:
+  - 0.0
+  - 0.1
+  - 0.25
+  - 0.5
+  min_trades_val: 20
+  n_permutations: 1000
+rules:
+  alpha: 0.05
+hp_override:
+  lookback: 200
+cross_day_window: true

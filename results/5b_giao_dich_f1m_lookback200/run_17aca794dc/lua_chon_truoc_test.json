@@ -1,0 +1,38 @@
+{
+  "chosen_variant": "BiLSTM_full",
+  "val_es_mae": {
+    "BiLSTM_sel": 2.2681394355703524,
+    "BiLSTM_full": 2.2651232936738044
+  },
+  "calibration": {
+    "a": -4.096554492603032e-05,
+    "b": 0.1260128352004333,
+    "resid_std_bps": 13.934429796654037,
+    "n": 1575,
+    "r2": 0.0038302568563762796
+  },
+  "z": 0.0,
+  "qualified_on_validation": false,
+  "selected_features": [
+    "ohlcv.r_open",
+    "ohlcv.r_high",
+    "ohlcv.r_low",
+    "ohlcv.r_close",
+    "ohlcv.log_volume",
+    "context.gap_today",
+    "context.session_frac",
+    "technical.sma10_rel",
+    "technical.sma20_rel",
+    "technical.span_b_rel",
+    "futures.basis",
+    "futures.fut_ret",
+    "futures.fut_log_volume"
+  ],
+  "hp": {
+    "lookback": 200,
+    "hidden": 64,
+    "dropout": 0.2,
+    "lr": 0.001
+  },
+  "written": "2026-12-06 12:35:43"
+}

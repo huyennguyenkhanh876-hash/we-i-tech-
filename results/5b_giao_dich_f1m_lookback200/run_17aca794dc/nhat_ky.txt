@@ -1,0 +1,45 @@
+[11:39:13] ================================================================================
+[11:39:13] Bước 5b – Tín hiệu giao dịch VN30F1M, lookback 200 nến | Như bước 5, chỉ đổi cửa sổ: 200 nến liền trước, được lấy qua các phiên trước (ý tưởng từ bản BiLSTM H05)
+[11:39:13] Thiết bị: cuda | chế độ thử: False | commit: cacc6f6+dirty | kết quả: D:\DOWNLOADS\We, I-tech\GITHUB NEW\results\5b_giao_dich_f1m_lookback200\run_17aca794dc
+[11:39:13] Dữ liệu: 45,466 nến, 974 phiên, 2023-01-03 09:15:00 -> 2026-12-04 14:45:00
+[11:39:13] Tham số BiLSTM khóa từ bước 1: {'lookback': 200, 'hidden': 64, 'dropout': 0.2, 'lr': 0.001}
+[11:39:13] BƯỚC 1: chọn đặc trưng bằng Random Forest trên Train (< 2025-07-01); 24 cột, cố định nhóm ['ohlcv', 'context']
+[11:39:55]   RF fold 1: fit 11,378 nến (< 2024-01-01), đánh giá 5,504 nến (2024-01-01 -> 2024-07-01)
+[11:40:28]   RF fold 2: fit 16,882 nến (< 2024-07-01), đánh giá 5,941 nến (2024-07-01 -> 2025-01-01)
+[11:41:02]   RF fold 3: fit 22,823 nến (< 2025-01-01), đánh giá 5,353 nến (2025-01-01 -> 2025-07-01)
+[11:41:02]   Chọn 13/24 cột: ohlcv.r_open, ohlcv.r_high, ohlcv.r_low, ohlcv.r_close, ohlcv.log_volume, context.gap_today, context.session_frac, technical.sma10_rel, technical.sma20_rel, technical.span_b_rel, futures.basis, futures.fut_ret, futures.fut_log_volume
+[11:41:02] Chia dữ liệu (theo nến cần dự báo): train: 28,176 nến dự báo, 616 phiên, 03/01/2023-30/06/2025 | val: 5,981 nến dự báo, 130 phiên, 01/07/2025-31/12/2025 | test: 10,335 nến dự báo, 228 phiên, 05/01/2026-04/12/2026  [test của SplitData = Val-Cal + Val-Strategy + Test, tách theo ngày ở bước sau]
+[11:46:54]   BiLSTM_sel seed=0: 13 đặc trưng, epoch tốt nhất 8/16, 352s
+[11:52:24]   BiLSTM_sel seed=1: 13 đặc trưng, epoch tốt nhất 10/18, 330s
+[11:58:29]   BiLSTM_sel seed=2: 13 đặc trưng, epoch tốt nhất 12/20, 364s
+[12:03:58]   BiLSTM_sel seed=3: 13 đặc trưng, epoch tốt nhất 10/18, 330s
+[12:08:59]   BiLSTM_sel seed=4: 13 đặc trưng, epoch tốt nhất 9/17, 300s
+[12:13:43]   BiLSTM_full seed=0: 24 đặc trưng, epoch tốt nhất 8/16, 285s
+[12:19:16]   BiLSTM_full seed=1: 24 đặc trưng, epoch tốt nhất 8/16, 333s
+[12:24:28]   BiLSTM_full seed=2: 24 đặc trưng, epoch tốt nhất 9/17, 311s
+[12:30:06]   BiLSTM_full seed=3: 24 đặc trưng, epoch tốt nhất 10/18, 338s
+[12:35:42]   BiLSTM_full seed=4: 24 đặc trưng, epoch tốt nhất 11/19, 336s
+[12:35:43] BƯỚC 3: MAE Val-ES (dự báo TB 5 seed): BiLSTM_sel 2.2681, BiLSTM_full 2.2651 -> chọn BiLSTM_full
+[12:35:43]   Bảng khớp lệnh: 16,109/16,316 nến khớp được với F1M
+[12:35:43] BƯỚC 4a: calibration Spot→F1M trên Val-Cal: f = -4.097e-05 + 0.1260·r̂, độ lệch chuẩn phần dư 13.93 bps, R² 0.0038, n=1575
+[12:35:43] BƯỚC 4b: chọn z trên Val-Strategy (chi phí cơ sở):
+[12:35:43] | z | Net_PnL_VND | Net_Return_pct | Closed_Trades | Daily_Sharpe | Max_Drawdown_pct |
+|---|---|---|---|---|---|
+| 0.0 | -5942818.150000066 | -5.942818150000066 | 7.0 | -1.24709996205514 | -11.462093778208578 |
+| 0.1 | 0.0 | 0.0 | 0.0 | nan | 0.0 |
+| 0.25 | 0.0 | 0.0 | 0.0 | nan | 0.0 |
+| 0.5 | 0.0 | 0.0 | 0.0 | nan | 0.0 |
+[12:35:43]   -> z* = 0.0; đạt trên Validation (Net PnL > 0, >= 20 lệnh): False
+[12:35:43]   Đã ghi lua_chon_truoc_test.json. Từ đây mới chấm Test.
+[12:35:43] BƯỚC 5: chấm Test
+[12:35:44]   Kiểm định hoán vị chiều tín hiệu (1000 lần): p = nan
+[12:35:46] QUY TẮC (chốt trước khi chạy Test, configs/5b_giao_dich_f1m_lookback200.yaml):
+[12:35:46]   Dự báo: BiLSTM tốt hơn Naive khi MAE Test thấp hơn VÀ Diebold–Mariano (|e|, Newey–West) p < 0.05.
+[12:35:46]   Chiến lược có giá trị khi trên Test, với chi phí cơ sở, đạt CẢ BA: (1) Net PnL > 0 và cao hơn mọi chuẩn (EMA9/21, Buy&Hold trong ngày, NoTrade); (2) lãi/lỗ ngày trung bình khác 0 có ý nghĩa (Newey–West, p < 0.05); (3) kiểm định hoán vị chiều tín hiệu p < 0.05.
+[12:35:46] 
+[12:35:46] Biến thể chọn trên Val-ES: BiLSTM_full (24 đặc trưng). Đạt trên Val-Strategy: KHÔNG (z* = 0.0).
+[12:35:46] Dự báo Test: MAE BiLSTM_full 1.5975 vs Naive 1.6430; DM p = 0.0000 -> TỐT HƠN Naive có ý nghĩa.
+[12:35:46] Chiến lược Test: (1) Net PnL 0đ (+0.00%), chuẩn tốt nhất 0đ -> KHÔNG; (2) p Newey–West = nan -> KHÔNG; (3) p hoán vị = nan -> KHÔNG.
+[12:35:46] KẾT LUẬN: Chưa đủ bằng chứng chiến lược có giá trị trên Test (không đạt đủ ba điều kiện).
+[12:35:46] Lưu ý: chiến lược KHÔNG đạt trên Val-Strategy; theo quy tắc, kết quả Test chỉ để tham khảo.
+[12:35:46] Hoàn tất. Kết quả nằm trong: D:\DOWNLOADS\We, I-tech\GITHUB NEW\results\5b_giao_dich_f1m_lookback200\run_17aca794dc

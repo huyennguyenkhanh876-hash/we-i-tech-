@@ -1,0 +1,28 @@
+{
+  "fingerprint": "44b05b342c",
+  "design_fingerprint": "17aca794dc",
+  "git_commit": "cacc6f6+dirty",
+  "hp": {
+    "lookback": 200,
+    "hidden": 64,
+    "dropout": 0.2,
+    "lr": 0.001
+  },
+  "selected_features": [
+    "ohlcv.r_open",
+    "ohlcv.r_high",
+    "ohlcv.r_low",
+    "ohlcv.r_close",
+    "ohlcv.log_volume",
+    "context.gap_today",
+    "context.session_frac",
+    "technical.sma10_rel",
+    "technical.sma20_rel",
+    "technical.span_b_rel",
+    "futures.basis",
+    "futures.fut_ret",
+    "futures.fut_log_volume"
+  ],
+  "run_dir": "D:\\DOWNLOADS\\We, I-tech\\GITHUB NEW\\results\\5b_giao_dich_f1m_lookback200\\run_17aca794dc",
+  "started": "2026-12-06 11:41:02"
+}
