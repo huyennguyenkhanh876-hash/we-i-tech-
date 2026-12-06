@@ -90,6 +90,9 @@ def run_trading(cfg: dict, data_dir: Path, results_root: Path, repo_root: Path,
     keep = [i for i, n in enumerate(names_all) if n not in set(cfg.get("exclude_features", []))]
     feats_raw, names = feats_all[:, keep], [names_all[i] for i in keep]
     hp = _locked_hp(Path(results_root), cfg["hyperparams_from"])
+    if cfg.get("hp_override"):                       # biến thể: chỉ đổi đúng các tham số ghi ở đây, còn lại giữ khóa bước 1
+        hp = {**hp, **cfg["hp_override"]}
+    cross_day = bool(cfg.get("cross_day_window", False))
 
     data_fp = {"rows": len(df), "first": str(df["Date"].min()), "last": str(df["Date"].max()),
                "close_sum": round(float(df["Close"].sum()), 2)}
@@ -97,6 +100,8 @@ def run_trading(cfg: dict, data_dir: Path, results_root: Path, repo_root: Path,
                                        "feature_selection", "variants", "train", "seeds", "trading", "rules",
                                        "is_quick")}
     design["experiment"] = cfg.get("id", exp)       # mã cố định: đổi tên bước không đổi dấu vân tay
+    if cross_day:                                    # chỉ thêm khi bật, để dấu vân tay của bước 5 gốc không đổi
+        design["cross_day_window"] = True
     fp = md5({"design": design, "data": data_fp, "features": feature_versions(cfg["features"]), "hp": hp})
     exp_dir = Path(results_root) / exp
     run_dir = exp_dir / (("quick_" if quick else "run_") + fp)
@@ -136,7 +141,7 @@ def run_trading(cfg: dict, data_dir: Path, results_root: Path, repo_root: Path,
     datas, preds, train_info = {}, {}, []
     for vname, cols in variants.items():
         idx = [names.index(c) for c in cols]
-        data = SplitData(df, feats_raw[:, idx], sp["train_end"], sp["val_end"], sp["test_end"])
+        data = SplitData(df, feats_raw[:, idx], sp["train_end"], sp["val_end"], sp["test_end"], cross_day=cross_day)
         datas[vname] = data
         if vname == "BiLSTM_sel":
             log(f"Chia dữ liệu (theo nến cần dự báo): {data.describe()}  [test của SplitData = Val-Cal + "
@@ -371,7 +376,7 @@ def run_trading(cfg: dict, data_dir: Path, results_root: Path, repo_root: Path,
     export_bundle(run_dir / "bundle", nets, datas[chosen], variants[chosen], hp, calib, z_star, tc,
                   {"experiment": exp, "fingerprint": fp, "variant": chosen,
                    "feature_groups": cfg["features"], "exclude_features": cfg.get("exclude_features", []),
-                   "split": sp, "data_last_bar": data_fp["last"]})
+                   "split": sp, "data_last_bar": data_fp["last"], "cross_day_window": cross_day})
 
     _write_report(run_dir, cfg, choice, summ, fc, dm, f1m, bt, sens, seeds_bt, monthly, zdf, p_perm, lines,
                   model_name)

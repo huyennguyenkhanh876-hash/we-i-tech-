@@ -34,7 +34,11 @@ def load_prices(path) -> pd.DataFrame:
 class SplitData:
     """Một cách chia Train/Validation/Test theo ngày của nến cần dự báo."""
 
-    def __init__(self, df: pd.DataFrame, feats_raw: np.ndarray, train_end, val_end, test_end):
+    def __init__(self, df: pd.DataFrame, feats_raw: np.ndarray, train_end, val_end, test_end,
+                 cross_day: bool = False):
+        # cross_day=True: cửa sổ được lấy qua các phiên trước (biến thể lookback dài của bước 5);
+        # mặc định False giữ đúng quy tắc của bước 1–5 (không vượt qua ngày).
+        self.cross_day = bool(cross_day)
         if len(feats_raw) != len(df):
             raise ValueError("Ma trận đặc trưng không cùng số dòng với dữ liệu giá.")
         self.dates = df["Date"]
@@ -70,7 +74,8 @@ class SplitData:
         key = (split, L)
         if key not in self._cache:
             idx = self.idx[split]
-            lengths = np.minimum(self.pos[idx], L).astype(np.int64)
+            avail = idx if self.cross_day else self.pos[idx]   # số nến liền trước được phép dùng
+            lengths = np.minimum(avail, L).astype(np.int64)
             X = np.zeros((len(idx), L, self.n_features), dtype=np.float32)
             for k, (j, ln) in enumerate(zip(idx, lengths)):
                 X[k, :ln] = self.feats[j - ln:j]

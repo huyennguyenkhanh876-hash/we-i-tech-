@@ -1,0 +1,12 @@
+base: 5_giao_dich_f1m.yaml
+experiment: 5b_giao_dich_f1m_lookback200
+id: e5b                     # mã cố định cho dấu vân tay thiết kế (không đổi)
+label: "Bước 5b – Tín hiệu giao dịch VN30F1M, lookback 200 nến"
+description: "Như bước 5, chỉ đổi cửa sổ: 200 nến liền trước, được lấy qua các phiên trước (ý tưởng từ bản BiLSTM H05)"
+
+# Biến thể của bước 5: mọi thứ giữ nguyên (dữ liệu, chia đoạn, đặc trưng, chọn đặc trưng RF, seed, khung train,
+# chi phí, quy tắc kết luận) TRỪ hai điểm dưới đây, để so sánh với bước 5 là công bằng.
+hp_override: {lookback: 200}   # các tham số khác (hidden, dropout, lr) vẫn lấy đúng khóa của bước 1
+cross_day_window: true         # cửa sổ 200 nến vượt qua ngày (≈ 4 phiên); bước 5 gốc không vượt qua ngày
+
+xuat_mo_hinh: models/m2_5_bilstm_vn30_5m_lookback200   # lưu riêng, không ghi đè gói mô hình của bước 5

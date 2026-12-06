@@ -61,6 +61,31 @@ def test_windows_stay_in_same_day_and_before_target(setup):
                 assert (df["day"].iloc[rows] == df["day"].iloc[j]).all()  # không vượt qua ngày
 
 
+def test_cross_day_windows_use_only_past_rows_and_same_targets(setup):
+    """Biến thể lookback dài (bước 5b): cửa sổ được vượt qua ngày nhưng vẫn chỉ dùng nến quá khứ,
+    và tập nến cần dự báo giữ nguyên, nên vẫn so được với bước 5."""
+    df, X, data = setup
+    days = df["day"].drop_duplicates().sort_values().reset_index(drop=True)
+    cross = SplitData(df, X, days[20], days[30], days[39] + pd.Timedelta(days=1), cross_day=True)
+    L = 200
+    for split in ("train", "val", "test"):
+        assert np.array_equal(cross.idx[split], data.idx[split])
+        Xw, lengths, _ = cross.windows(split, L)
+        for k, (j, ln) in enumerate(zip(cross.idx[split], lengths)):
+            assert ln == min(j, L)                                       # đủ 200 nến khi có đủ lịch sử
+            assert np.array_equal(Xw[k, :ln], cross.feats[j - ln:j])     # đúng các nến liền trước j
+    _, ln_test, _ = cross.windows("test", L)
+    assert (ln_test == L).all() and (df["day"].iloc[cross.idx["test"][0] - L] != df["day"].iloc[cross.idx["test"][0]])
+
+
+def test_step5b_changes_only_lookback_and_window():
+    s5 = load_config(REPO / "configs" / "5_giao_dich_f1m.yaml")
+    s5b = load_config(REPO / "configs" / "5b_giao_dich_f1m_lookback200.yaml")
+    diff = {k for k in set(s5) | set(s5b) if s5.get(k) != s5b.get(k)}
+    assert diff == {"experiment", "id", "label", "description", "hp_override", "cross_day_window", "xuat_mo_hinh"}
+    assert s5b["hp_override"] == {"lookback": 200} and s5b["xuat_mo_hinh"] != s5["xuat_mo_hinh"]
+
+
 def test_first_candle_of_day_is_never_a_target(setup):
     df, _, data = setup
     for split in ("train", "val", "test"):
@@ -252,7 +277,7 @@ def test_renaming_steps_keeps_design_fingerprint():
     reg = experiment_registry(REPO / "configs")
     v = design_view(load_config(REPO / "configs" / "3_them_phai_sinh.yaml"), reg)
     assert v["experiment"] == "e3" and v["hyperparams_from"] == "e1"
-    assert {r["id"] for r in reg.values()} == {"e1", "e2", "e3", "e4", "e5"}
+    assert {r["id"] for r in reg.values()} == {"e1", "e2", "e3", "e4", "e5", "e5b"}
 
 
 def test_protocol_diff_detects_changed_seeds():

@@ -10,6 +10,8 @@ Cách dùng:
     b = load_bundle("models/m2_5_bilstm_vn30_5m")
     r_hat = predict_logret(b, feats_raw_window)       # feats_raw_window: (L', n_features) đặc trưng CHƯA chuẩn hóa
                                                       # của tối đa L nến gần nhất TRONG NGÀY, theo b["features"]
+                                                      # (nếu b.get("cross_day_window") là True: L nến gần nhất,
+                                                      #  được lấy qua các phiên trước)
     sig = signal_from_logret(b, r_hat, ref_price)     # +1 BUY / −1 SELL / 0 HOLD
 """
 from __future__ import annotations

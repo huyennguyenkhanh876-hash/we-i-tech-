@@ -18,6 +18,7 @@ dấu vân tay thiết kế (chỉ tính lại bảng). Thêm bước mới: t�
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -34,9 +35,14 @@ from vn30.m2_4_du_bao.report import DISPLAY, df_to_md, wf_wins  # noqa: E402
 OUT = REPO / "reports" / "ket_qua" / "tong_hop_ablation.md"
 
 
+def _step_no(p: Path) -> int:
+    """Số thứ tự bước từ tên file: '3_them_phai_sinh.yaml' -> 3, '5b_...' -> 5."""
+    return int(re.match(r"\d+", p.name).group())
+
+
 def ablation_chain() -> list[Path]:
     steps = []
-    for p in sorted((REPO / "configs").glob("[0-9]*_*.yaml"), key=lambda p: int(p.name.split("_")[0])):
+    for p in sorted((REPO / "configs").glob("[0-9]*_*.yaml"), key=lambda p: (_step_no(p), p.name)):
         if load_config(p).get("pipeline") != "trading":
             steps.append(p)
     return steps
@@ -115,7 +121,7 @@ def main():
     ap.add_argument("--den", type=int, help="chỉ chạy đến bước số này")
     ap.add_argument("--chi-tong-hop", action="store_true", help="không chạy, chỉ lập lại bảng tổng hợp")
     a = ap.parse_args()
-    steps = [p for p in ablation_chain() if a.den is None or int(p.name.split("_")[0]) <= a.den]
+    steps = [p for p in ablation_chain() if a.den is None or _step_no(p) <= a.den]
     print("Chuỗi ablation:", " -> ".join(p.stem for p in steps))
     if not a.chi_tong_hop:
         for p in steps:
