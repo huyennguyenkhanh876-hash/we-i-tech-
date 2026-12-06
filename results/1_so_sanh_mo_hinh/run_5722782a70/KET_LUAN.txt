@@ -1,0 +1,10 @@
+QUY TẮC (chốt trước khi chạy Test): BiLSTM mạnh hơn LSTM khi đạt CẢ BA điều kiện, so với cả LSTM và LSTM tương đương tham số:
+  (1) MAE trung bình trên Test thấp hơn;
+  (2) Diebold-Mariano (sai số tuyệt đối, Newey-West) có p < 0.05 và mô hình mới có sai số nhỏ hơn;
+  (3) MAE thấp hơn ở đa số (> một nửa) cửa sổ walk-forward.
+
+BiLSTM so với LSTM: (1) MAE 2.2648 vs 2.2624 -> KHÔNG; (2) DM p = 0.4192 -> KHÔNG; (3) thắng 3/4 cửa sổ walk-forward -> ĐẠT.
+BiLSTM so với LSTM tương đương tham số BiLSTM: (1) MAE 2.2648 vs 2.2620 -> KHÔNG; (2) DM p = 0.3615 -> KHÔNG; (3) thắng 2/4 cửa sổ walk-forward -> KHÔNG.
+
+KẾT LUẬN: Không khác biệt có ý nghĩa giữa BiLSTM và LSTM.
+So với Naive: MAE BiLSTM 2.2648 vs Naive 2.2881, DM p = 0.0907 -> BiLSTM chưa tốt hơn Naive một cách có ý nghĩa.

@@ -1,0 +1,328 @@
+[00:33:07] ================================================================================
+[00:33:07] Bước 1 – So sánh mô hình (giá OHLCV) | BiLSTM so với Naive, ARIMA, RNN, LSTM, LSTM tương đương tham số; đặc trưng: OHLCV + ngữ cảnh phiên
+[00:33:07] Thiết bị: cuda | chế độ thử: False | commit: 00fd107+dirty | kết quả: D:\DOWNLOADS\We, I-tech\GITHUB NEW\results\1_so_sanh_mo_hinh\run_5722782a70
+[00:33:07] Dữ liệu: 39,422 nến, 843 phiên, 2023-01-03 09:15:00 -> 2026-05-29 14:45:00
+[00:33:07] Đặc trưng (7): ohlcv.r_open, ohlcv.r_high, ohlcv.r_low, ohlcv.r_close, ohlcv.log_volume, context.gap_today, context.session_frac
+[00:33:07] Chia dữ liệu: train: 28,176 nến dự báo, 616 phiên, 03/01/2023-30/06/2025 | val: 5,981 nến dự báo, 130 phiên, 01/07/2025-31/12/2025 | test: 4,422 nến dự báo, 97 phiên, 05/01/2026-29/05/2026
+[00:33:07] Số tham số: BiLSTM h=32: 10,561 | LSTM h=32: 5,281 | LSTM tương đương h=47: 10,576
+[00:33:07] Số tham số: BiLSTM h=64: 37,505 | LSTM h=64: 18,753 | LSTM tương đương h=92: 37,261
+[00:33:07] BƯỚC 1a: chọn bậc ARIMA trên Validation
+[00:33:11]   ARIMA(1, 0, 0): Val MAE=2.4896, RMSE=3.7614
+[00:33:14]   ARIMA(0, 0, 1): Val MAE=2.4896, RMSE=3.7625
+[00:33:21]   ARIMA(1, 0, 1): Val MAE=2.4868, RMSE=3.7594
+[00:33:26]   ARIMA(2, 0, 1): Val MAE=2.4745, RMSE=3.7522
+[00:33:31]   ARIMA(1, 0, 2): Val MAE=2.4746, RMSE=3.7543
+[00:33:37]   ARIMA(2, 0, 2): Val MAE=2.4752, RMSE=3.7539
+[00:33:37] BƯỚC 1b: chọn tham số trên Validation (24 cấu hình x 2 seed x 4 mô hình)
+[00:34:37]   [1/192] RNN L12_h32_d0.1_lr0.001 seed=1001: Val MAE=2.4087 (epoch tốt nhất 53, 59s)
+[00:35:23]   [2/192] RNN L12_h32_d0.1_lr0.001 seed=1002: Val MAE=2.4069 (epoch tốt nhất 44, 47s)
+[00:36:08]   [3/192] RNN L12_h32_d0.1_lr0.0005 seed=1001: Val MAE=2.4128 (epoch tốt nhất 38, 45s)
+[00:37:04]   [4/192] RNN L12_h32_d0.1_lr0.0005 seed=1002: Val MAE=2.4070 (epoch tốt nhất 60, 56s)
+[00:37:58]   [5/192] RNN L12_h32_d0.2_lr0.001 seed=1001: Val MAE=2.4207 (epoch tốt nhất 58, 54s)
+[00:38:46]   [6/192] RNN L12_h32_d0.2_lr0.001 seed=1002: Val MAE=2.4171 (epoch tốt nhất 45, 48s)
+[00:39:25]   [7/192] RNN L12_h32_d0.2_lr0.0005 seed=1001: Val MAE=2.4217 (epoch tốt nhất 36, 39s)
+[00:40:14]   [8/192] RNN L12_h32_d0.2_lr0.0005 seed=1002: Val MAE=2.4174 (epoch tốt nhất 49, 49s)
+[00:40:41]   [9/192] RNN L12_h64_d0.1_lr0.001 seed=1001: Val MAE=2.4011 (epoch tốt nhất 24, 28s)
+[00:41:24]   [10/192] RNN L12_h64_d0.1_lr0.001 seed=1002: Val MAE=2.4006 (epoch tốt nhất 37, 43s)
+[00:41:24]   Ước tính còn khoảng 2.4 giờ cho bước chọn tham số (182 lần train)
+[00:42:02]   [11/192] RNN L12_h64_d0.1_lr0.0005 seed=1001: Val MAE=2.3989 (epoch tốt nhất 32, 37s)
+[00:42:42]   [12/192] RNN L12_h64_d0.1_lr0.0005 seed=1002: Val MAE=2.3960 (epoch tốt nhất 37, 40s)
+[00:43:19]   [13/192] RNN L12_h64_d0.2_lr0.001 seed=1001: Val MAE=2.4098 (epoch tốt nhất 34, 37s)
+[00:43:59]   [14/192] RNN L12_h64_d0.2_lr0.001 seed=1002: Val MAE=2.4036 (epoch tốt nhất 37, 39s)
+[00:44:53]   [15/192] RNN L12_h64_d0.2_lr0.0005 seed=1001: Val MAE=2.4127 (epoch tốt nhất 58, 54s)
+[00:45:46]   [16/192] RNN L12_h64_d0.2_lr0.0005 seed=1002: Val MAE=2.4056 (epoch tốt nhất 53, 53s)
+[00:46:30]   [17/192] RNN L24_h32_d0.1_lr0.001 seed=1001: Val MAE=2.4084 (epoch tốt nhất 32, 44s)
+[00:47:37]   [18/192] RNN L24_h32_d0.1_lr0.001 seed=1002: Val MAE=2.4050 (epoch tốt nhất 54, 67s)
+[00:48:27]   [19/192] RNN L24_h32_d0.1_lr0.0005 seed=1001: Val MAE=2.4121 (epoch tốt nhất 38, 51s)
+[00:49:33]   [20/192] RNN L24_h32_d0.1_lr0.0005 seed=1002: Val MAE=2.4062 (epoch tốt nhất 51, 65s)
+[00:49:33]   Ước tính còn khoảng 2.3 giờ cho bước chọn tham số (172 lần train)
+[00:50:39]   [21/192] RNN L24_h32_d0.2_lr0.001 seed=1001: Val MAE=2.4185 (epoch tốt nhất 58, 66s)
+[00:51:38]   [22/192] RNN L24_h32_d0.2_lr0.001 seed=1002: Val MAE=2.4164 (epoch tốt nhất 45, 59s)
+[00:52:26]   [23/192] RNN L24_h32_d0.2_lr0.0005 seed=1001: Val MAE=2.4216 (epoch tốt nhất 36, 48s)
+[00:53:23]   [24/192] RNN L24_h32_d0.2_lr0.0005 seed=1002: Val MAE=2.4153 (epoch tốt nhất 45, 57s)
+[00:54:02]   [25/192] RNN L24_h64_d0.1_lr0.001 seed=1001: Val MAE=2.4018 (epoch tốt nhất 28, 40s)
+[00:54:42]   [26/192] RNN L24_h64_d0.1_lr0.001 seed=1002: Val MAE=2.4020 (epoch tốt nhất 26, 39s)
+[00:55:27]   [27/192] RNN L24_h64_d0.1_lr0.0005 seed=1001: Val MAE=2.3997 (epoch tốt nhất 32, 46s)
+[00:56:19]   [28/192] RNN L24_h64_d0.1_lr0.0005 seed=1002: Val MAE=2.3977 (epoch tốt nhất 37, 51s)
+[00:57:04]   [29/192] RNN L24_h64_d0.2_lr0.001 seed=1001: Val MAE=2.4081 (epoch tốt nhất 32, 45s)
+[00:57:54]   [30/192] RNN L24_h64_d0.2_lr0.001 seed=1002: Val MAE=2.4046 (epoch tốt nhất 37, 50s)
+[00:57:54]   Ước tính còn khoảng 2.2 giờ cho bước chọn tham số (162 lần train)
+[00:58:47]   [31/192] RNN L24_h64_d0.2_lr0.0005 seed=1001: Val MAE=2.4128 (epoch tốt nhất 38, 53s)
+[00:59:54]   [32/192] RNN L24_h64_d0.2_lr0.0005 seed=1002: Val MAE=2.4069 (epoch tốt nhất 58, 67s)
+[01:00:46]   [33/192] RNN L36_h32_d0.1_lr0.001 seed=1001: Val MAE=2.4085 (epoch tốt nhất 32, 52s)
+[01:01:55]   [34/192] RNN L36_h32_d0.1_lr0.001 seed=1002: Val MAE=2.4064 (epoch tốt nhất 44, 69s)
+[01:03:00]   [35/192] RNN L36_h32_d0.1_lr0.0005 seed=1001: Val MAE=2.4121 (epoch tốt nhất 38, 65s)
+[01:04:20]   [36/192] RNN L36_h32_d0.1_lr0.0005 seed=1002: Val MAE=2.4062 (epoch tốt nhất 51, 81s)
+[01:05:40]   [37/192] RNN L36_h32_d0.2_lr0.001 seed=1001: Val MAE=2.4189 (epoch tốt nhất 58, 79s)
+[01:06:53]   [38/192] RNN L36_h32_d0.2_lr0.001 seed=1002: Val MAE=2.4166 (epoch tốt nhất 45, 74s)
+[01:07:53]   [39/192] RNN L36_h32_d0.2_lr0.0005 seed=1001: Val MAE=2.4216 (epoch tốt nhất 36, 59s)
+[01:09:02]   [40/192] RNN L36_h32_d0.2_lr0.0005 seed=1002: Val MAE=2.4153 (epoch tốt nhất 45, 70s)
+[01:09:02]   Ước tính còn khoảng 2.2 giờ cho bước chọn tham số (152 lần train)
+[01:09:45]   [41/192] RNN L36_h64_d0.1_lr0.001 seed=1001: Val MAE=2.4011 (epoch tốt nhất 24, 43s)
+[01:10:47]   [42/192] RNN L36_h64_d0.1_lr0.001 seed=1002: Val MAE=2.4030 (epoch tốt nhất 37, 62s)
+[01:11:44]   [43/192] RNN L36_h64_d0.1_lr0.0005 seed=1001: Val MAE=2.3997 (epoch tốt nhất 32, 56s)
+[01:12:43]   [44/192] RNN L36_h64_d0.1_lr0.0005 seed=1002: Val MAE=2.3975 (epoch tốt nhất 37, 59s)
+[01:13:35]   [45/192] RNN L36_h64_d0.2_lr0.001 seed=1001: Val MAE=2.4083 (epoch tốt nhất 32, 52s)
+[01:14:37]   [46/192] RNN L36_h64_d0.2_lr0.001 seed=1002: Val MAE=2.4045 (epoch tốt nhất 37, 62s)
+[01:15:41]   [47/192] RNN L36_h64_d0.2_lr0.0005 seed=1001: Val MAE=2.4128 (epoch tốt nhất 38, 64s)
+[01:17:01]   [48/192] RNN L36_h64_d0.2_lr0.0005 seed=1002: Val MAE=2.4066 (epoch tốt nhất 58, 80s)
+[01:17:19]   [49/192] LSTM L12_h32_d0.1_lr0.001 seed=1001: Val MAE=2.3884 (epoch tốt nhất 11, 18s)
+[01:17:42]   [50/192] LSTM L12_h32_d0.1_lr0.001 seed=1002: Val MAE=2.3872 (epoch tốt nhất 16, 23s)
+[01:17:42]   Ước tính còn khoảng 2.1 giờ cho bước chọn tham số (142 lần train)
+[01:18:08]   [51/192] LSTM L12_h32_d0.1_lr0.0005 seed=1001: Val MAE=2.3899 (epoch tốt nhất 19, 26s)
+[01:18:32]   [52/192] LSTM L12_h32_d0.1_lr0.0005 seed=1002: Val MAE=2.3903 (epoch tốt nhất 16, 24s)
+[01:18:51]   [53/192] LSTM L12_h32_d0.2_lr0.001 seed=1001: Val MAE=2.3895 (epoch tốt nhất 11, 20s)
+[01:19:15]   [54/192] LSTM L12_h32_d0.2_lr0.001 seed=1002: Val MAE=2.3903 (epoch tốt nhất 16, 23s)
+[01:19:45]   [55/192] LSTM L12_h32_d0.2_lr0.0005 seed=1001: Val MAE=2.3903 (epoch tốt nhất 23, 30s)
+[01:20:08]   [56/192] LSTM L12_h32_d0.2_lr0.0005 seed=1002: Val MAE=2.3940 (epoch tốt nhất 16, 23s)
+[01:20:26]   [57/192] LSTM L12_h64_d0.1_lr0.001 seed=1001: Val MAE=2.3777 (epoch tốt nhất 11, 18s)
+[01:20:40]   [58/192] LSTM L12_h64_d0.1_lr0.001 seed=1002: Val MAE=2.3825 (epoch tốt nhất 7, 14s)
+[01:21:10]   [59/192] LSTM L12_h64_d0.1_lr0.0005 seed=1001: Val MAE=2.3780 (epoch tốt nhất 23, 30s)
+[01:21:35]   [60/192] LSTM L12_h64_d0.1_lr0.0005 seed=1002: Val MAE=2.3821 (epoch tốt nhất 16, 25s)
+[01:21:35]   Ước tính còn khoảng 1.8 giờ cho bước chọn tham số (132 lần train)
+[01:21:54]   [61/192] LSTM L12_h64_d0.2_lr0.001 seed=1001: Val MAE=2.3807 (epoch tốt nhất 11, 19s)
+[01:22:08]   [62/192] LSTM L12_h64_d0.2_lr0.001 seed=1002: Val MAE=2.3832 (epoch tốt nhất 7, 14s)
+[01:22:39]   [63/192] LSTM L12_h64_d0.2_lr0.0005 seed=1001: Val MAE=2.3830 (epoch tốt nhất 23, 31s)
+[01:23:04]   [64/192] LSTM L12_h64_d0.2_lr0.0005 seed=1002: Val MAE=2.3832 (epoch tốt nhất 16, 25s)
+[01:23:25]   [65/192] LSTM L24_h32_d0.1_lr0.001 seed=1001: Val MAE=2.3875 (epoch tốt nhất 9, 21s)
+[01:23:58]   [66/192] LSTM L24_h32_d0.1_lr0.001 seed=1002: Val MAE=2.3858 (epoch tốt nhất 19, 33s)
+[01:24:36]   [67/192] LSTM L24_h32_d0.1_lr0.0005 seed=1001: Val MAE=2.3887 (epoch tốt nhất 23, 38s)
+[01:25:07]   [68/192] LSTM L24_h32_d0.1_lr0.0005 seed=1002: Val MAE=2.3895 (epoch tốt nhất 16, 31s)
+[01:25:32]   [69/192] LSTM L24_h32_d0.2_lr0.001 seed=1001: Val MAE=2.3886 (epoch tốt nhất 11, 25s)
+[01:26:13]   [70/192] LSTM L24_h32_d0.2_lr0.001 seed=1002: Val MAE=2.3883 (epoch tốt nhất 23, 41s)
+[01:26:13]   Ước tính còn khoảng 1.5 giờ cho bước chọn tham số (122 lần train)
+[01:26:54]   [71/192] LSTM L24_h32_d0.2_lr0.0005 seed=1001: Val MAE=2.3897 (epoch tốt nhất 23, 41s)
+[01:27:24]   [72/192] LSTM L24_h32_d0.2_lr0.0005 seed=1002: Val MAE=2.3934 (epoch tốt nhất 16, 30s)
+[01:27:48]   [73/192] LSTM L24_h64_d0.1_lr0.001 seed=1001: Val MAE=2.3751 (epoch tốt nhất 11, 24s)
+[01:28:13]   [74/192] LSTM L24_h64_d0.1_lr0.001 seed=1002: Val MAE=2.3790 (epoch tốt nhất 12, 25s)
+[01:28:50]   [75/192] LSTM L24_h64_d0.1_lr0.0005 seed=1001: Val MAE=2.3769 (epoch tốt nhất 23, 37s)
+[01:29:25]   [76/192] LSTM L24_h64_d0.1_lr0.0005 seed=1002: Val MAE=2.3761 (epoch tốt nhất 21, 35s)
+[01:29:48]   [77/192] LSTM L24_h64_d0.2_lr0.001 seed=1001: Val MAE=2.3771 (epoch tốt nhất 11, 23s)
+[01:30:12]   [78/192] LSTM L24_h64_d0.2_lr0.001 seed=1002: Val MAE=2.3813 (epoch tốt nhất 11, 24s)
+[01:30:51]   [79/192] LSTM L24_h64_d0.2_lr0.0005 seed=1001: Val MAE=2.3835 (epoch tốt nhất 23, 39s)
+[01:31:32]   [80/192] LSTM L24_h64_d0.2_lr0.0005 seed=1002: Val MAE=2.3786 (epoch tốt nhất 25, 41s)
+[01:31:32]   Ước tính còn khoảng 1.4 giờ cho bước chọn tham số (112 lần train)
+[01:31:58]   [81/192] LSTM L36_h32_d0.1_lr0.001 seed=1001: Val MAE=2.3874 (epoch tốt nhất 9, 26s)
+[01:32:43]   [82/192] LSTM L36_h32_d0.1_lr0.001 seed=1002: Val MAE=2.3844 (epoch tốt nhất 23, 45s)
+[01:33:27]   [83/192] LSTM L36_h32_d0.1_lr0.0005 seed=1001: Val MAE=2.3875 (epoch tốt nhất 23, 45s)
+[01:34:02]   [84/192] LSTM L36_h32_d0.1_lr0.0005 seed=1002: Val MAE=2.3898 (epoch tốt nhất 16, 35s)
+[01:34:32]   [85/192] LSTM L36_h32_d0.2_lr0.001 seed=1001: Val MAE=2.3886 (epoch tốt nhất 11, 30s)
+[01:35:23]   [86/192] LSTM L36_h32_d0.2_lr0.001 seed=1002: Val MAE=2.3873 (epoch tốt nhất 25, 51s)
+[01:36:10]   [87/192] LSTM L36_h32_d0.2_lr0.0005 seed=1001: Val MAE=2.3888 (epoch tốt nhất 23, 47s)
+[01:36:46]   [88/192] LSTM L36_h32_d0.2_lr0.0005 seed=1002: Val MAE=2.3938 (epoch tốt nhất 16, 36s)
+[01:37:14]   [89/192] LSTM L36_h64_d0.1_lr0.001 seed=1001: Val MAE=2.3761 (epoch tốt nhất 11, 28s)
+[01:37:50]   [90/192] LSTM L36_h64_d0.1_lr0.001 seed=1002: Val MAE=2.3814 (epoch tốt nhất 16, 36s)
+[01:37:50]   Ước tính còn khoảng 1.2 giờ cho bước chọn tham số (102 lần train)
+[01:38:39]   [91/192] LSTM L36_h64_d0.1_lr0.0005 seed=1001: Val MAE=2.3768 (epoch tốt nhất 23, 49s)
+[01:39:40]   [92/192] LSTM L36_h64_d0.1_lr0.0005 seed=1002: Val MAE=2.3766 (epoch tốt nhất 31, 61s)
+[01:40:08]   [93/192] LSTM L36_h64_d0.2_lr0.001 seed=1001: Val MAE=2.3780 (epoch tốt nhất 11, 29s)
+[01:40:38]   [94/192] LSTM L36_h64_d0.2_lr0.001 seed=1002: Val MAE=2.3789 (epoch tốt nhất 12, 30s)
+[01:41:25]   [95/192] LSTM L36_h64_d0.2_lr0.0005 seed=1001: Val MAE=2.3834 (epoch tốt nhất 23, 47s)
+[01:42:15]   [96/192] LSTM L36_h64_d0.2_lr0.0005 seed=1002: Val MAE=2.3762 (epoch tốt nhất 25, 49s)
+[01:42:34]   [97/192] LSTM_matched L12_h32_d0.1_lr0.001 seed=1001: Val MAE=2.3852 (epoch tốt nhất 11, 19s)
+[01:42:54]   [98/192] LSTM_matched L12_h32_d0.1_lr0.001 seed=1002: Val MAE=2.3846 (epoch tốt nhất 12, 20s)
+[01:43:17]   [99/192] LSTM_matched L12_h32_d0.1_lr0.0005 seed=1001: Val MAE=2.3888 (epoch tốt nhất 16, 24s)
+[01:43:43]   [100/192] LSTM_matched L12_h32_d0.1_lr0.0005 seed=1002: Val MAE=2.3827 (epoch tốt nhất 19, 26s)
+[01:43:43]   Ước tính còn khoảng 1.1 giờ cho bước chọn tham số (92 lần train)
+[01:44:02]   [101/192] LSTM_matched L12_h32_d0.2_lr0.001 seed=1001: Val MAE=2.3880 (epoch tốt nhất 11, 18s)
+[01:44:20]   [102/192] LSTM_matched L12_h32_d0.2_lr0.001 seed=1002: Val MAE=2.3836 (epoch tốt nhất 12, 19s)
+[01:44:45]   [103/192] LSTM_matched L12_h32_d0.2_lr0.0005 seed=1001: Val MAE=2.3919 (epoch tốt nhất 18, 24s)
+[01:45:10]   [104/192] LSTM_matched L12_h32_d0.2_lr0.0005 seed=1002: Val MAE=2.3848 (epoch tốt nhất 19, 26s)
+[01:45:29]   [105/192] LSTM_matched L12_h64_d0.1_lr0.001 seed=1001: Val MAE=2.3868 (epoch tốt nhất 11, 19s)
+[01:45:45]   [106/192] LSTM_matched L12_h64_d0.1_lr0.001 seed=1002: Val MAE=2.3830 (epoch tốt nhất 7, 16s)
+[01:46:04]   [107/192] LSTM_matched L12_h64_d0.1_lr0.0005 seed=1001: Val MAE=2.3906 (epoch tốt nhất 11, 19s)
+[01:46:22]   [108/192] LSTM_matched L12_h64_d0.1_lr0.0005 seed=1002: Val MAE=2.3905 (epoch tốt nhất 9, 17s)
+[01:46:42]   [109/192] LSTM_matched L12_h64_d0.2_lr0.001 seed=1001: Val MAE=2.3864 (epoch tốt nhất 11, 20s)
+[01:46:58]   [110/192] LSTM_matched L12_h64_d0.2_lr0.001 seed=1002: Val MAE=2.3874 (epoch tốt nhất 7, 16s)
+[01:46:58]   Ước tính còn khoảng 0.9 giờ cho bước chọn tham số (82 lần train)
+[01:47:18]   [111/192] LSTM_matched L12_h64_d0.2_lr0.0005 seed=1001: Val MAE=2.3894 (epoch tốt nhất 11, 20s)
+[01:47:40]   [112/192] LSTM_matched L12_h64_d0.2_lr0.0005 seed=1002: Val MAE=2.3904 (epoch tốt nhất 14, 22s)
+[01:48:12]   [113/192] LSTM_matched L24_h32_d0.1_lr0.001 seed=1001: Val MAE=2.3826 (epoch tốt nhất 18, 32s)
+[01:48:46]   [114/192] LSTM_matched L24_h32_d0.1_lr0.001 seed=1002: Val MAE=2.3852 (epoch tốt nhất 19, 34s)
+[01:49:24]   [115/192] LSTM_matched L24_h32_d0.1_lr0.0005 seed=1001: Val MAE=2.3875 (epoch tốt nhất 23, 37s)
+[01:49:57]   [116/192] LSTM_matched L24_h32_d0.1_lr0.0005 seed=1002: Val MAE=2.3811 (epoch tốt nhất 19, 33s)
+[01:50:31]   [117/192] LSTM_matched L24_h32_d0.2_lr0.001 seed=1001: Val MAE=2.3835 (epoch tốt nhất 19, 35s)
+[01:51:03]   [118/192] LSTM_matched L24_h32_d0.2_lr0.001 seed=1002: Val MAE=2.3844 (epoch tốt nhất 16, 32s)
+[01:51:29]   [119/192] LSTM_matched L24_h32_d0.2_lr0.0005 seed=1001: Val MAE=2.3930 (epoch tốt nhất 12, 26s)
+[01:52:02]   [120/192] LSTM_matched L24_h32_d0.2_lr0.0005 seed=1002: Val MAE=2.3834 (epoch tốt nhất 19, 34s)
+[01:52:02]   Ước tính còn khoảng 0.8 giờ cho bước chọn tham số (72 lần train)
+[01:52:27]   [121/192] LSTM_matched L24_h64_d0.1_lr0.001 seed=1001: Val MAE=2.3855 (epoch tốt nhất 11, 25s)
+[01:52:47]   [122/192] LSTM_matched L24_h64_d0.1_lr0.001 seed=1002: Val MAE=2.3826 (epoch tốt nhất 7, 20s)
+[01:53:13]   [123/192] LSTM_matched L24_h64_d0.1_lr0.0005 seed=1001: Val MAE=2.3877 (epoch tốt nhất 11, 26s)
+[01:53:39]   [124/192] LSTM_matched L24_h64_d0.1_lr0.0005 seed=1002: Val MAE=2.3867 (epoch tốt nhất 12, 26s)
+[01:54:04]   [125/192] LSTM_matched L24_h64_d0.2_lr0.001 seed=1001: Val MAE=2.3841 (epoch tốt nhất 11, 25s)
+[01:54:25]   [126/192] LSTM_matched L24_h64_d0.2_lr0.001 seed=1002: Val MAE=2.3845 (epoch tốt nhất 7, 21s)
+[01:54:52]   [127/192] LSTM_matched L24_h64_d0.2_lr0.0005 seed=1001: Val MAE=2.3874 (epoch tốt nhất 11, 27s)
+[01:55:22]   [128/192] LSTM_matched L24_h64_d0.2_lr0.0005 seed=1002: Val MAE=2.3852 (epoch tốt nhất 14, 30s)
+[01:55:52]   [129/192] LSTM_matched L36_h32_d0.1_lr0.001 seed=1001: Val MAE=2.3831 (epoch tốt nhất 11, 31s)
+[01:56:33]   [130/192] LSTM_matched L36_h32_d0.1_lr0.001 seed=1002: Val MAE=2.3851 (epoch tốt nhất 19, 41s)
+[01:56:33]   Ước tính còn khoảng 0.7 giờ cho bước chọn tham số (62 lần train)
+[01:57:14]   [131/192] LSTM_matched L36_h32_d0.1_lr0.0005 seed=1001: Val MAE=2.3867 (epoch tốt nhất 19, 42s)
+[01:57:55]   [132/192] LSTM_matched L36_h32_d0.1_lr0.0005 seed=1002: Val MAE=2.3810 (epoch tốt nhất 19, 41s)
+[01:58:37]   [133/192] LSTM_matched L36_h32_d0.2_lr0.001 seed=1001: Val MAE=2.3831 (epoch tốt nhất 19, 42s)
+[01:59:20]   [134/192] LSTM_matched L36_h32_d0.2_lr0.001 seed=1002: Val MAE=2.3847 (epoch tốt nhất 19, 43s)
+[02:00:01]   [135/192] LSTM_matched L36_h32_d0.2_lr0.0005 seed=1001: Val MAE=2.3913 (epoch tốt nhất 19, 40s)
+[02:00:41]   [136/192] LSTM_matched L36_h32_d0.2_lr0.0005 seed=1002: Val MAE=2.3833 (epoch tốt nhất 19, 40s)
+[02:01:07]   [137/192] LSTM_matched L36_h64_d0.1_lr0.001 seed=1001: Val MAE=2.3846 (epoch tốt nhất 9, 27s)
+[02:01:31]   [138/192] LSTM_matched L36_h64_d0.1_lr0.001 seed=1002: Val MAE=2.3826 (epoch tốt nhất 7, 24s)
+[02:02:01]   [139/192] LSTM_matched L36_h64_d0.1_lr0.0005 seed=1001: Val MAE=2.3883 (epoch tốt nhất 11, 30s)
+[02:02:35]   [140/192] LSTM_matched L36_h64_d0.1_lr0.0005 seed=1002: Val MAE=2.3878 (epoch tốt nhất 12, 33s)
+[02:02:35]   Ước tính còn khoảng 0.6 giờ cho bước chọn tham số (52 lần train)
+[02:03:07]   [141/192] LSTM_matched L36_h64_d0.2_lr0.001 seed=1001: Val MAE=2.3844 (epoch tốt nhất 11, 32s)
+[02:03:31]   [142/192] LSTM_matched L36_h64_d0.2_lr0.001 seed=1002: Val MAE=2.3848 (epoch tốt nhất 7, 25s)
+[02:04:01]   [143/192] LSTM_matched L36_h64_d0.2_lr0.0005 seed=1001: Val MAE=2.3874 (epoch tốt nhất 11, 30s)
+[02:04:36]   [144/192] LSTM_matched L36_h64_d0.2_lr0.0005 seed=1002: Val MAE=2.3847 (epoch tốt nhất 14, 34s)
+[02:05:13]   [145/192] BiLSTM L12_h32_d0.1_lr0.001 seed=1001: Val MAE=2.3851 (epoch tốt nhất 19, 37s)
+[02:05:41]   [146/192] BiLSTM L12_h32_d0.1_lr0.001 seed=1002: Val MAE=2.3942 (epoch tốt nhất 12, 28s)
+[02:06:30]   [147/192] BiLSTM L12_h32_d0.1_lr0.0005 seed=1001: Val MAE=2.3857 (epoch tốt nhất 27, 49s)
+[02:07:23]   [148/192] BiLSTM L12_h32_d0.1_lr0.0005 seed=1002: Val MAE=2.3944 (epoch tốt nhất 29, 53s)
+[02:08:05]   [149/192] BiLSTM L12_h32_d0.2_lr0.001 seed=1001: Val MAE=2.3890 (epoch tốt nhất 22, 42s)
+[02:08:31]   [150/192] BiLSTM L12_h32_d0.2_lr0.001 seed=1002: Val MAE=2.3959 (epoch tốt nhất 12, 27s)
+[02:08:31]   Ước tính còn khoảng 0.4 giờ cho bước chọn tham số (42 lần train)
+[02:09:19]   [151/192] BiLSTM L12_h32_d0.2_lr0.0005 seed=1001: Val MAE=2.3870 (epoch tốt nhất 27, 47s)
+[02:10:09]   [152/192] BiLSTM L12_h32_d0.2_lr0.0005 seed=1002: Val MAE=2.3949 (epoch tốt nhất 29, 50s)
+[02:10:37]   [153/192] BiLSTM L12_h64_d0.1_lr0.001 seed=1001: Val MAE=2.3861 (epoch tốt nhất 11, 28s)
+[02:11:01]   [154/192] BiLSTM L12_h64_d0.1_lr0.001 seed=1002: Val MAE=2.3859 (epoch tốt nhất 7, 23s)
+[02:11:39]   [155/192] BiLSTM L12_h64_d0.1_lr0.0005 seed=1001: Val MAE=2.3891 (epoch tốt nhất 19, 39s)
+[02:12:07]   [156/192] BiLSTM L12_h64_d0.1_lr0.0005 seed=1002: Val MAE=2.3844 (epoch tốt nhất 12, 28s)
+[02:12:35]   [157/192] BiLSTM L12_h64_d0.2_lr0.001 seed=1001: Val MAE=2.3827 (epoch tốt nhất 11, 27s)
+[02:13:03]   [158/192] BiLSTM L12_h64_d0.2_lr0.001 seed=1002: Val MAE=2.3861 (epoch tốt nhất 12, 28s)
+[02:13:42]   [159/192] BiLSTM L12_h64_d0.2_lr0.0005 seed=1001: Val MAE=2.3894 (epoch tốt nhất 19, 39s)
+[02:15:12]   [160/192] BiLSTM L12_h64_d0.2_lr0.0005 seed=1002: Val MAE=2.3881 (epoch tốt nhất 12, 90s)
+[02:15:12]   Ước tính còn khoảng 0.3 giờ cho bước chọn tham số (32 lần train)
+[02:16:41]   [161/192] BiLSTM L24_h32_d0.1_lr0.001 seed=1001: Val MAE=2.3894 (epoch tốt nhất 11, 89s)
+[02:17:11]   [162/192] BiLSTM L24_h32_d0.1_lr0.001 seed=1002: Val MAE=2.3952 (epoch tốt nhất 7, 30s)
+[02:18:30]   [163/192] BiLSTM L24_h32_d0.1_lr0.0005 seed=1001: Val MAE=2.3950 (epoch tốt nhất 27, 78s)
+[02:19:34]   [164/192] BiLSTM L24_h32_d0.1_lr0.0005 seed=1002: Val MAE=2.3995 (epoch tốt nhất 23, 64s)
+[02:20:13]   [165/192] BiLSTM L24_h32_d0.2_lr0.001 seed=1001: Val MAE=2.3942 (epoch tốt nhất 11, 39s)
+[02:20:53]   [166/192] BiLSTM L24_h32_d0.2_lr0.001 seed=1002: Val MAE=2.3971 (epoch tốt nhất 12, 40s)
+[02:22:04]   [167/192] BiLSTM L24_h32_d0.2_lr0.0005 seed=1001: Val MAE=2.3927 (epoch tốt nhất 27, 71s)
+[02:23:53]   [168/192] BiLSTM L24_h32_d0.2_lr0.0005 seed=1002: Val MAE=2.3955 (epoch tốt nhất 25, 110s)
+[02:26:16]   [169/192] BiLSTM L24_h64_d0.1_lr0.001 seed=1001: Val MAE=2.3875 (epoch tốt nhất 11, 143s)
+[02:28:54]   [170/192] BiLSTM L24_h64_d0.1_lr0.001 seed=1002: Val MAE=2.3833 (epoch tốt nhất 7, 157s)
+[02:28:54]   Ước tính còn khoảng 0.2 giờ cho bước chọn tham số (22 lần train)
+[02:32:26]   [171/192] BiLSTM L24_h64_d0.1_lr0.0005 seed=1001: Val MAE=2.3882 (epoch tốt nhất 11, 212s)
+[02:36:23]   [172/192] BiLSTM L24_h64_d0.1_lr0.0005 seed=1002: Val MAE=2.3874 (epoch tốt nhất 12, 238s)
+[02:38:43]   [173/192] BiLSTM L24_h64_d0.2_lr0.001 seed=1001: Val MAE=2.3816 (epoch tốt nhất 11, 139s)
+[02:39:44]   [174/192] BiLSTM L24_h64_d0.2_lr0.001 seed=1002: Val MAE=2.3848 (epoch tốt nhất 7, 61s)
+[02:41:31]   [175/192] BiLSTM L24_h64_d0.2_lr0.0005 seed=1001: Val MAE=2.3899 (epoch tốt nhất 11, 108s)
+[02:43:10]   [176/192] BiLSTM L24_h64_d0.2_lr0.0005 seed=1002: Val MAE=2.3891 (epoch tốt nhất 12, 99s)
+[02:44:59]   [177/192] BiLSTM L36_h32_d0.1_lr0.001 seed=1001: Val MAE=2.3917 (epoch tốt nhất 19, 109s)
+[02:46:37]   [178/192] BiLSTM L36_h32_d0.1_lr0.001 seed=1002: Val MAE=2.3958 (epoch tốt nhất 7, 98s)
+[02:52:26]   [179/192] BiLSTM L36_h32_d0.1_lr0.0005 seed=1001: Val MAE=2.3967 (epoch tốt nhất 27, 349s)
+[02:57:39]   [180/192] BiLSTM L36_h32_d0.1_lr0.0005 seed=1002: Val MAE=2.3989 (epoch tốt nhất 16, 312s)
+[02:57:39]   Ước tính còn khoảng 0.2 giờ cho bước chọn tham số (12 lần train)
+[03:02:46]   [181/192] BiLSTM L36_h32_d0.2_lr0.001 seed=1001: Val MAE=2.3950 (epoch tốt nhất 19, 308s)
+[03:06:14]   [182/192] BiLSTM L36_h32_d0.2_lr0.001 seed=1002: Val MAE=2.3958 (epoch tốt nhất 12, 207s)
+[03:11:55]   [183/192] BiLSTM L36_h32_d0.2_lr0.0005 seed=1001: Val MAE=2.3932 (epoch tốt nhất 27, 341s)
+[03:16:30]   [184/192] BiLSTM L36_h32_d0.2_lr0.0005 seed=1002: Val MAE=2.3953 (epoch tốt nhất 25, 275s)
+[03:19:11]   [185/192] BiLSTM L36_h64_d0.1_lr0.001 seed=1001: Val MAE=2.3886 (epoch tốt nhất 11, 161s)
+[03:21:17]   [186/192] BiLSTM L36_h64_d0.1_lr0.001 seed=1002: Val MAE=2.3848 (epoch tốt nhất 7, 126s)
+[03:24:10]   [187/192] BiLSTM L36_h64_d0.1_lr0.0005 seed=1001: Val MAE=2.3906 (epoch tốt nhất 11, 173s)
+[03:27:04]   [188/192] BiLSTM L36_h64_d0.1_lr0.0005 seed=1002: Val MAE=2.3880 (epoch tốt nhất 12, 174s)
+[03:29:44]   [189/192] BiLSTM L36_h64_d0.2_lr0.001 seed=1001: Val MAE=2.3819 (epoch tốt nhất 11, 160s)
+[03:31:54]   [190/192] BiLSTM L36_h64_d0.2_lr0.001 seed=1002: Val MAE=2.3859 (epoch tốt nhất 7, 131s)
+[03:31:54]   Ước tính còn khoảng 0.0 giờ cho bước chọn tham số (2 lần train)
+[03:35:43]   [191/192] BiLSTM L36_h64_d0.2_lr0.0005 seed=1001: Val MAE=2.3924 (epoch tốt nhất 19, 228s)
+[03:38:30]   [192/192] BiLSTM L36_h64_d0.2_lr0.0005 seed=1002: Val MAE=2.3894 (epoch tốt nhất 12, 168s)
+[03:38:31]   -> RNN: chọn L12_h64_d0.1_lr0.0005 (hidden thực tế 64, 4,737 tham số), Val MAE TB=2.3974
+[03:38:31]   -> LSTM: chọn L24_h64_d0.1_lr0.0005 (hidden thực tế 64, 18,753 tham số), Val MAE TB=2.3765
+[03:38:31]   -> LSTM_matched: chọn L36_h64_d0.1_lr0.001 (hidden thực tế 92, 37,261 tham số), Val MAE TB=2.3836
+[03:38:31]   -> BiLSTM: chọn L24_h64_d0.2_lr0.001 (hidden thực tế 64, 37,505 tham số), Val MAE TB=2.3832
+[03:38:31] CẢNH BÁO: --force-rerun-test: chạy lại Test. Việc này phải được ghi rõ trong paper.
+[03:38:31] BƯỚC 2: train cuối với 5 seed và chấm Test một lần
+[03:38:31] ARIMA(2, 0, 1): dự báo Validation + Test...
+[03:40:15]   RNN seed=0: xong (4,737 tham số, epoch tốt nhất 23, 88s)
+[03:42:29]   RNN seed=1: xong (4,737 tham số, epoch tốt nhất 39, 135s)
+[03:45:17]   RNN seed=2: xong (4,737 tham số, epoch tốt nhất 55, 168s)
+[03:47:37]   RNN seed=3: xong (4,737 tham số, epoch tốt nhất 41, 140s)
+[03:49:37]   RNN seed=4: xong (4,737 tham số, epoch tốt nhất 34, 120s)
+[03:51:39]   LSTM seed=0: xong (18,753 tham số, epoch tốt nhất 22, 122s)
+[03:53:17]   LSTM seed=1: xong (18,753 tham số, epoch tốt nhất 16, 98s)
+[03:55:06]   LSTM seed=2: xong (18,753 tham số, epoch tốt nhất 17, 110s)
+[03:57:24]   LSTM seed=3: xong (18,753 tham số, epoch tốt nhất 23, 138s)
+[03:58:56]   LSTM seed=4: xong (18,753 tham số, epoch tốt nhất 14, 92s)
+[04:00:31]   LSTM_matched seed=0: xong (37,261 tham số, epoch tốt nhất 9, 94s)
+[04:02:17]   LSTM_matched seed=1: xong (37,261 tham số, epoch tốt nhất 12, 106s)
+[04:03:31]   LSTM_matched seed=2: xong (37,261 tham số, epoch tốt nhất 6, 74s)
+[04:04:56]   LSTM_matched seed=3: xong (37,261 tham số, epoch tốt nhất 8, 85s)
+[04:07:00]   LSTM_matched seed=4: xong (37,261 tham số, epoch tốt nhất 15, 124s)
+[04:09:07]   BiLSTM seed=0: xong (37,505 tham số, epoch tốt nhất 9, 127s)
+[04:10:43]   BiLSTM seed=1: xong (37,505 tham số, epoch tốt nhất 6, 96s)
+[04:13:13]   BiLSTM seed=2: xong (37,505 tham số, epoch tốt nhất 17, 149s)
+[04:15:09]   BiLSTM seed=3: xong (37,505 tham số, epoch tốt nhất 11, 116s)
+[04:17:26]   BiLSTM seed=4: xong (37,505 tham số, epoch tốt nhất 13, 137s)
+[04:17:38] BƯỚC 3: walk-forward 4 cửa sổ x 3 seed (tham số giữ nguyên)
+[04:17:38]   Fold 2025-07-01 -> 2025-10-01 (Train < 2025-04-01, Val 2025-04-01 -> 2025-07-01): train: 25,479 nến dự báo, 557 phiên, 03/01/2023-31/03/2025 | val: 2,697 nến dự báo, 59 phiên, 01/04/2025-30/06/2025 | test: 2,943 nến dự báo, 64 phiên, 01/07/2025-30/09/2025
+[04:18:25]     RNN seed=0 xong
+[04:18:59]     RNN seed=1 xong
+[04:19:41]     RNN seed=2 xong
+[04:21:06]     LSTM seed=0 xong
+[04:22:12]     LSTM seed=1 xong
+[04:23:12]     LSTM seed=2 xong
+[04:24:24]     LSTM_matched seed=0 xong
+[04:26:01]     LSTM_matched seed=1 xong
+[04:27:09]     LSTM_matched seed=2 xong
+[04:28:51]     BiLSTM seed=0 xong
+[04:30:55]     BiLSTM seed=1 xong
+[04:32:34]     BiLSTM seed=2 xong
+[04:32:34]   Fold 2025-10-01 -> 2026-01-01 (Train < 2025-07-01, Val 2025-07-01 -> 2025-10-01): train: 28,176 nến dự báo, 616 phiên, 03/01/2023-30/06/2025 | val: 2,943 nến dự báo, 64 phiên, 01/07/2025-30/09/2025 | test: 3,038 nến dự báo, 66 phiên, 01/10/2025-31/12/2025
+[04:35:10]     RNN seed=0 xong
+[04:37:48]     RNN seed=1 xong
+[04:40:25]     RNN seed=2 xong
+[04:42:59]     LSTM seed=0 xong
+[04:44:35]     LSTM seed=1 xong
+[04:45:46]     LSTM seed=2 xong
+[04:47:12]     LSTM_matched seed=0 xong
+[04:48:56]     LSTM_matched seed=1 xong
+[04:50:50]     LSTM_matched seed=2 xong
+[04:53:23]     BiLSTM seed=0 xong
+[04:54:57]     BiLSTM seed=1 xong
+[04:58:24]     BiLSTM seed=2 xong
+[04:58:24]   Fold 2026-01-01 -> 2026-04-01 (Train < 2025-10-01, Val 2025-10-01 -> 2026-01-01): train: 31,119 nến dự báo, 680 phiên, 03/01/2023-30/09/2025 | val: 3,038 nến dự báo, 66 phiên, 01/10/2025-31/12/2025 | test: 2,622 nến dự báo, 57 phiên, 05/01/2026-31/03/2026
+[05:00:03]     RNN seed=0 xong
+[05:02:04]     RNN seed=1 xong
+[05:04:24]     RNN seed=2 xong
+[05:06:14]     LSTM seed=0 xong
+[05:07:51]     LSTM seed=1 xong
+[05:09:25]     LSTM seed=2 xong
+[05:11:06]     LSTM_matched seed=0 xong
+[05:12:20]     LSTM_matched seed=1 xong
+[05:14:05]     LSTM_matched seed=2 xong
+[05:16:09]     BiLSTM seed=0 xong
+[05:18:18]     BiLSTM seed=1 xong
+[05:20:03]     BiLSTM seed=2 xong
+[05:20:03]   Fold 2026-04-01 -> 2026-05-30 (Train < 2026-01-01, Val 2026-01-01 -> 2026-04-01): train: 34,157 nến dự báo, 746 phiên, 03/01/2023-31/12/2025 | val: 2,622 nến dự báo, 57 phiên, 05/01/2026-31/03/2026 | test: 1,800 nến dự báo, 40 phiên, 01/04/2026-29/05/2026
+[05:21:36]     RNN seed=0 xong
+[05:22:52]     RNN seed=1 xong
+[05:24:22]     RNN seed=2 xong
+[05:25:56]     LSTM seed=0 xong
+[05:27:33]     LSTM seed=1 xong
+[05:29:14]     LSTM seed=2 xong
+[05:31:26]     LSTM_matched seed=0 xong
+[05:33:20]     LSTM_matched seed=1 xong
+[09:47:54]     LSTM_matched seed=2 xong
+[09:51:20]     BiLSTM seed=0 xong
+[09:54:11]     BiLSTM seed=1 xong
+[09:56:59]     BiLSTM seed=2 xong
+[09:57:03] Đã xuất D:\DOWNLOADS\We, I-tech\GITHUB NEW\results\1_so_sanh_mo_hinh\run_5722782a70\BANG_KET_QUA.docx
+[09:57:03] 
+[09:57:03] | Mô hình | Số seed | MAE | RMSE | MAPE (%) | DA (%) | Δ MAE so với Naive (%) | Ghi chú |
+|---|---|---|---|---|---|---|---|
+| Naive (giữ nguyên giá) | — (tất định) | 2.2881 | 3.2777 | 0.1160 | — | — | Mốc tham chiếu |
+| ARIMA(2, 0, 1) | — (tất định) | 2.2900 | 3.2901 | 0.1161 | 52.27 | -0.08 | Baseline thống kê |
+| RNN | 5 | 2.2589 ± 0.0062 | 3.2588 ± 0.0058 | 0.1146 ± 0.0003 | 55.63 ± 0.33 | +1.28 | Baseline học sâu; L12_h64_d0.1_lr0.0005 |
+| LSTM | 5 | 2.2624 ± 0.0092 | 3.2553 ± 0.0115 | 0.1147 ± 0.0005 | 56.87 ± 0.22 | +1.12 | Baseline học sâu; L24_h64_d0.1_lr0.0005 |
+| LSTM tương đương tham số BiLSTM | 5 | 2.2620 ± 0.0057 | 3.2612 ± 0.0125 | 0.1147 ± 0.0003 | 56.55 ± 0.36 | +1.14 | Kiểm soát số tham số; L36_h64_d0.1_lr0.001 |
+| BiLSTM (Bước 1 – So sánh mô hình (giá OHLCV)) | 5 | 2.2648 ± 0.0032 | 3.2617 ± 0.0092 | 0.1148 ± 0.0002 | 56.71 ± 0.32 | +1.02 | Mô hình chính; L24_h64_d0.2_lr0.001 |
+[09:57:03] QUY TẮC (chốt trước khi chạy Test): BiLSTM mạnh hơn LSTM khi đạt CẢ BA điều kiện, so với cả LSTM và LSTM tương đương tham số:
+[09:57:03]   (1) MAE trung bình trên Test thấp hơn;
+[09:57:03]   (2) Diebold-Mariano (sai số tuyệt đối, Newey-West) có p < 0.05 và mô hình mới có sai số nhỏ hơn;
+[09:57:03]   (3) MAE thấp hơn ở đa số (> một nửa) cửa sổ walk-forward.
+[09:57:03] 
+[09:57:03] BiLSTM so với LSTM: (1) MAE 2.2648 vs 2.2624 -> KHÔNG; (2) DM p = 0.4192 -> KHÔNG; (3) thắng 3/4 cửa sổ walk-forward -> ĐẠT.
+[09:57:03] BiLSTM so với LSTM tương đương tham số BiLSTM: (1) MAE 2.2648 vs 2.2620 -> KHÔNG; (2) DM p = 0.3615 -> KHÔNG; (3) thắng 2/4 cửa sổ walk-forward -> KHÔNG.
+[09:57:03] 
+[09:57:03] KẾT LUẬN: Không khác biệt có ý nghĩa giữa BiLSTM và LSTM.
+[09:57:03] So với Naive: MAE BiLSTM 2.2648 vs Naive 2.2881, DM p = 0.0907 -> BiLSTM chưa tốt hơn Naive một cách có ý nghĩa.
+[09:57:03] Hoàn tất. Kết quả nằm trong: D:\DOWNLOADS\We, I-tech\GITHUB NEW\results\1_so_sanh_mo_hinh\run_5722782a70

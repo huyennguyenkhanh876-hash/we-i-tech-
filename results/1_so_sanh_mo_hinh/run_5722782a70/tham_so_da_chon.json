@@ -1,0 +1,31 @@
+{
+  "ARIMA": [
+    2,
+    0,
+    1
+  ],
+  "RNN": {
+    "lookback": 12,
+    "hidden": 64,
+    "dropout": 0.1,
+    "lr": 0.0005
+  },
+  "LSTM": {
+    "lookback": 24,
+    "hidden": 64,
+    "dropout": 0.1,
+    "lr": 0.0005
+  },
+  "LSTM_matched": {
+    "lookback": 36,
+    "hidden": 64,
+    "dropout": 0.1,
+    "lr": 0.001
+  },
+  "BiLSTM": {
+    "lookback": 24,
+    "hidden": 64,
+    "dropout": 0.2,
+    "lr": 0.001
+  }
+}

@@ -99,11 +99,11 @@
     "head": "linear"
   },
   "calibration": {
-    "a": -3.7894070990894695e-05,
-    "b": 0.15845400727104306,
-    "resid_std_bps": 13.919618794900956,
+    "a": -3.847844447196114e-05,
+    "b": 0.15860381539754148,
+    "resid_std_bps": 13.919553194969433,
     "n": 1575,
-    "r2": 0.005946802824674191
+    "r2": 0.005956172286433858
   },
   "z": 0.0,
   "trading": {
@@ -136,7 +136,7 @@
     "n_permutations": 1000
   },
   "experiment": "5_giao_dich_f1m",
-  "fingerprint": "085515f516",
+  "fingerprint": "a819f54161",
   "variant": "BiLSTM_full",
   "feature_groups": [
     "ohlcv",
@@ -154,5 +154,6 @@
     "cal_end": "2026-03-01",
     "strategy_end": "2026-06-01"
   },
-  "data_last_bar": "2026-12-04 14:45:00"
+  "data_last_bar": "2026-12-04 14:45:00",
+  "cross_day_window": false
 }

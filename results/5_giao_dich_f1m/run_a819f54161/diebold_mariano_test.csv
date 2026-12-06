@@ -1,0 +1,3 @@
+﻿A,B,loss,DM_stat,p_value,mean_diff,lag,A_tot_hon_co_y_nghia,so_seed_A_tot_hon_p<alpha
+BiLSTM_sel,Naive,|e|,-4.772679444579903,1.861651301729821e-06,-0.049055870432398944,9,True,5/5
+BiLSTM_full,Naive,|e|,-4.422206996820222,9.944817773294923e-06,-0.0460583413651534,9,True,5/5

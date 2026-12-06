@@ -1,0 +1,96 @@
+data:
+  prices: raw/VN30_Spot_5m_Phase2_2023_2026.csv
+  futures: raw/VN30F1M_5m_Phase2_2023_2026.csv
+  news: raw/cafef_financial_news.csv
+  portfolio: raw/VN30_PORTFOLIO.xlsx
+  sentiment: processed/sentiment_index_5m.csv
+split:
+  train_end: '2025-07-01'
+  val_end: '2026-01-01'
+  test_end: '2026-05-30'
+features:
+- ohlcv
+- context
+models:
+- Naive
+- ARIMA
+- RNN
+- LSTM
+- LSTM_matched
+- BiLSTM
+hyperparams_from: null
+compare_with: null
+grid:
+  lookback:
+  - 12
+  - 24
+  - 36
+  hidden:
+  - 32
+  - 64
+  dropout:
+  - 0.1
+  - 0.2
+  lr:
+  - 0.001
+  - 0.0005
+train:
+  batch_size: 128
+  max_epochs: 60
+  patience: 8
+  lr_patience: 3
+  weight_decay: 1.0e-05
+  clip_norm: 1.0
+  huber_delta: 1.0
+arima_orders:
+- - 1
+  - 0
+  - 0
+- - 0
+  - 0
+  - 1
+- - 1
+  - 0
+  - 1
+- - 2
+  - 0
+  - 1
+- - 1
+  - 0
+  - 2
+- - 2
+  - 0
+  - 2
+seeds:
+  tune:
+  - 1001
+  - 1002
+  final:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  walk_forward:
+  - 0
+  - 1
+  - 2
+walk_forward:
+  enabled: true
+  val_months: 3
+  folds:
+  - - '2025-07-01'
+    - '2025-10-01'
+  - - '2025-10-01'
+    - '2026-01-01'
+  - - '2026-01-01'
+    - '2026-04-01'
+  - - '2026-04-01'
+    - '2026-05-30'
+stats:
+  alpha: 0.05
+experiment: 1_so_sanh_mo_hinh
+id: e1
+label: Bước 1 – So sánh mô hình (giá OHLCV)
+description: 'BiLSTM so với Naive, ARIMA, RNN, LSTM, LSTM tương đương tham số; đặc
+  trưng: OHLCV + ngữ cảnh phiên'

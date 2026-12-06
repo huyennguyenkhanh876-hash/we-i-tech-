@@ -1,7 +1,7 @@
 {
-  "fingerprint": "294653bfc6",
-  "design_fingerprint": "085515f516",
-  "git_commit": "no-git",
+  "fingerprint": "501d3c981d",
+  "design_fingerprint": "a819f54161",
+  "git_commit": "00fd107+dirty",
   "hp": {
     "lookback": 24,
     "hidden": 64,
@@ -23,6 +23,6 @@
     "futures.fut_ret",
     "futures.fut_log_volume"
   ],
-  "run_dir": "D:\\DOWNLOADS\\We, I-tech\\GITHUB NEW\\results\\5_giao_dich_f1m\\run_085515f516",
-  "started": "2026-12-05 21:58:41"
+  "run_dir": "D:\\DOWNLOADS\\We, I-tech\\GITHUB NEW\\results\\5_giao_dich_f1m\\run_a819f54161",
+  "started": "2026-12-06 09:59:27"
 }
