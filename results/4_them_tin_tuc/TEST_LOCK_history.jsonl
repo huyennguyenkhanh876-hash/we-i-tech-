@@ -1,0 +1,1 @@
+{   "fingerprint": "4f2f90970d",   "design_fingerprint": "095111c093",   "git_commit": "no-git",   "best_hp": {     "BiLSTM": {       "lookback": 24,       "hidden": 64,       "dropout": 0.2,       "lr": 0.001     }   },   "arima_order": null,   "run_dir": "D:\\DOWNLOADS\\We, I-tech\\GITHUB NEW\\results\\4_them_tin_tuc\\run_095111c093",   "started": "2026-10-30 18:58:31" }

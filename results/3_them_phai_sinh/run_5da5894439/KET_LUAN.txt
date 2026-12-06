@@ -1,0 +1,9 @@
+QUY TẮC ABLATION (chốt trước khi chạy Test): nhóm đặc trưng mới của [Bước 3 – + Phái sinh VN30F1M] có đóng góp khi BiLSTM [Bước 3 – + Phái sinh VN30F1M] đạt CẢ BA điều kiện so với BiLSTM [Bước 2 – + Chỉ báo kỹ thuật] (cùng tham số, cùng seed, cùng tập nến):
+  (1) MAE trung bình trên Test thấp hơn;
+  (2) Diebold-Mariano (sai số tuyệt đối, Newey-West) có p < 0.05 và mô hình mới có sai số nhỏ hơn;
+  (3) MAE thấp hơn ở đa số (> một nửa) cửa sổ walk-forward.
+
+BiLSTM (Bước 3 – + Phái sinh VN30F1M) so với BiLSTM (Bước 2 – + Chỉ báo kỹ thuật): (1) MAE 2.1935 vs 2.2710 -> ĐẠT; (2) DM p = 0.0000 -> ĐẠT; (3) thắng 4/4 cửa sổ walk-forward -> ĐẠT.
+
+KẾT LUẬN: Nhóm đặc trưng mới của [Bước 3 – + Phái sinh VN30F1M] có đóng góp (đạt cả ba điều kiện).
+So với Naive: MAE BiLSTM 2.1935 vs Naive 2.2881, DM p = 0.0000 -> BiLSTM tốt hơn Naive có ý nghĩa.

@@ -8,16 +8,16 @@ Mọi bước dùng chung giao thức (configs/base.yaml): cùng tập nến Tes
 |---|---|---|---|---|
 | Naive (giữ nguyên giá) | 2.2881 | — | — | — |
 | ARIMA | 2.2900 | 52.27 | -0.08 | 0.7334 |
-| RNN | 2.2630 ± 0.0019 | 55.71 | +1.10 | 0.0072 |
-| LSTM | 2.2591 ± 0.0078 | 56.36 | +1.27 | 0.0228 |
-| LSTM tương đương tham số BiLSTM | 2.2584 ± 0.0025 | 56.78 | +1.30 | 0.0209 |
-| BiLSTM | 2.2646 ± 0.0048 | 56.56 | +1.03 | 0.0866 |
+| RNN | 2.2589 ± 0.0062 | 55.63 | +1.28 | 0.0056 |
+| LSTM | 2.2624 ± 0.0092 | 56.87 | +1.12 | 0.0699 |
+| LSTM tương đương tham số BiLSTM | 2.2620 ± 0.0057 | 56.55 | +1.14 | 0.0653 |
+| BiLSTM | 2.2648 ± 0.0032 | 56.71 | +1.02 | 0.0907 |
 
 ## 2. Thêm lần lượt từng nhóm đặc trưng (BiLSTM)
 
 | Bước | Đặc trưng | MAE BiLSTM | DA (%) | Δ MAE so với bước trước (%) | DM p so với bước trước | Thắng walk-forward | Kết luận |
 |---|---|---|---|---|---|---|---|
-| Bước 1 – So sánh mô hình (giá OHLCV) | ohlcv + context (7 cột) | 2.2646 ± 0.0048 | 56.56 | — | — | — | Không khác biệt có ý nghĩa giữa BiLSTM và LSTM. |
-| Bước 2 – + Chỉ báo kỹ thuật | ohlcv + context + technical (19 cột) | 2.2779 ± 0.0080 | 55.82 | -0.59 | 0.0298 | 0/4 | Thêm nhóm đặc trưng mới làm sai số TĂNG có ý nghĩa so với [Bước 1 – So sánh mô hình (giá OHLCV)]. |
-| Bước 3 – + Phái sinh VN30F1M | ohlcv + context + technical + futures (25 cột) | 2.1958 ± 0.0039 | 60.78 | +3.60 | 0.0000 | 4/4 | Nhóm đặc trưng mới của [Bước 3 – + Phái sinh VN30F1M] có đóng góp (đạt cả ba điều kiện). |
-| Bước 4 – + Tin tức (sentiment) | ohlcv + context + technical + futures + sentiment (31 cột) | 2.1863 ± 0.0087 | 61.30 | +0.43 | 0.0645 | 2/4 | Không khác biệt có ý nghĩa giữa [Bước 4 – + Tin tức (sentiment)] và [Bước 3 – + Phái sinh VN30F1M]. |
+| Bước 1 – So sánh mô hình (giá OHLCV) | ohlcv + context (7 cột) | 2.2648 ± 0.0032 | 56.71 | — | — | — | Không khác biệt có ý nghĩa giữa BiLSTM và LSTM. |
+| Bước 2 – + Chỉ báo kỹ thuật | ohlcv + context + technical (19 cột) | 2.2710 ± 0.0105 | 55.76 | -0.27 | 0.2707 | 0/4 | Không khác biệt có ý nghĩa giữa [Bước 2 – + Chỉ báo kỹ thuật] và [Bước 1 – So sánh mô hình (giá OHLCV)]. |
+| Bước 3 – + Phái sinh VN30F1M | ohlcv + context + technical + futures (25 cột) | 2.1935 ± 0.0054 | 60.86 | +3.41 | 0.0000 | 4/4 | Nhóm đặc trưng mới của [Bước 3 – + Phái sinh VN30F1M] có đóng góp (đạt cả ba điều kiện). |
+| Bước 4 – + Tin tức (sentiment) | ohlcv + context + technical + futures + sentiment (31 cột) | 2.1939 ± 0.0122 | 61.03 | -0.02 | 0.9173 | 3/4 | Không khác biệt có ý nghĩa giữa [Bước 4 – + Tin tức (sentiment)] và [Bước 3 – + Phái sinh VN30F1M]. |

@@ -1,7 +1,7 @@
 {
-  "fingerprint": "196d25d21d",
-  "design_fingerprint": "75c6c91e40",
-  "git_commit": "no-git",
+  "fingerprint": "79c80ff721",
+  "design_fingerprint": "e4b6284127",
+  "git_commit": "00fd107+dirty",
   "best_hp": {
     "BiLSTM": {
       "lookback": 24,
@@ -11,6 +11,6 @@
     }
   },
   "arima_order": null,
-  "run_dir": "D:\\DOWNLOADS\\We, I-tech\\GITHUB NEW\\results\\2_them_chi_bao_ky_thuat\\run_75c6c91e40",
-  "started": "2026-10-30 18:41:41"
+  "run_dir": "D:\\DOWNLOADS\\We, I-tech\\GITHUB NEW\\results\\2_them_chi_bao_ky_thuat\\run_e4b6284127",
+  "started": "2026-12-06 09:57:06"
 }

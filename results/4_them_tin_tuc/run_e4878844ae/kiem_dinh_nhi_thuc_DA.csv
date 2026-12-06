@@ -1,0 +1,3 @@
+﻿model,so_seed,DA_TB,p_nhi_thuc_trung_vi,so_seed_p<alpha,so_seed_DA>50
+BASE,5,60.857142857142854,7.239483868504063e-47,5,5
+BiLSTM,5,61.029478458049894,1.3885544671540771e-49,5,5

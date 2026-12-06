@@ -1,7 +1,7 @@
 {
-  "fingerprint": "4f2f90970d",
-  "design_fingerprint": "095111c093",
-  "git_commit": "no-git",
+  "fingerprint": "b79133e37d",
+  "design_fingerprint": "e4878844ae",
+  "git_commit": "00fd107+dirty",
   "best_hp": {
     "BiLSTM": {
       "lookback": 24,
@@ -11,6 +11,6 @@
     }
   },
   "arima_order": null,
-  "run_dir": "D:\\DOWNLOADS\\We, I-tech\\GITHUB NEW\\results\\4_them_tin_tuc\\run_095111c093",
-  "started": "2026-10-30 18:58:31"
+  "run_dir": "D:\\DOWNLOADS\\We, I-tech\\GITHUB NEW\\results\\4_them_tin_tuc\\run_e4878844ae",
+  "started": "2026-12-06 11:07:09"
 }
