@@ -1,19 +1,19 @@
 Tham số BiLSTM (của E1): {'lookback': 24, 'hidden': 64, 'dropout': 0.2, 'lr': 0.001} | thiết bị: cuda
-  E1 seed 0: Val MAE 2.3898 (77s, 7 đặc trưng)
-  E1 seed 1: Val MAE 2.3916 (56s, 7 đặc trưng)
-  E1 seed 2: Val MAE 2.3860 (81s, 7 đặc trưng)
-  E2_full seed 0: Val MAE 2.3986 (25s, 19 đặc trưng)
-  E2_full seed 1: Val MAE 2.3929 (44s, 19 đặc trưng)
-  E2_full seed 2: Val MAE 2.3909 (42s, 19 đặc trưng)
-  E2_pca3 seed 0: Val MAE 2.3865 (38s, 10 đặc trưng)
-  E2_pca3 seed 1: Val MAE 2.3861 (30s, 10 đặc trưng)
-  E2_pca3 seed 2: Val MAE 2.3832 (44s, 10 đặc trưng)
-  E2_sub4 seed 0: Val MAE 2.3850 (51s, 11 đặc trưng)
-  E2_sub4 seed 1: Val MAE 2.3847 (29s, 11 đặc trưng)
-  E2_sub4 seed 2: Val MAE 2.3867 (69s, 11 đặc trưng)
+  bước 1 seed 0: Val MAE 2.3898 (77s, 7 đặc trưng)
+  bước 1 seed 1: Val MAE 2.3916 (56s, 7 đặc trưng)
+  bước 1 seed 2: Val MAE 2.3860 (81s, 7 đặc trưng)
+  bước 2 – đủ 12 chỉ báo seed 0: Val MAE 2.3986 (25s, 19 đặc trưng)
+  bước 2 – đủ 12 chỉ báo seed 1: Val MAE 2.3929 (44s, 19 đặc trưng)
+  bước 2 – đủ 12 chỉ báo seed 2: Val MAE 2.3909 (42s, 19 đặc trưng)
+  bước 2 – PCA 3 seed 0: Val MAE 2.3865 (38s, 10 đặc trưng)
+  bước 2 – PCA 3 seed 1: Val MAE 2.3861 (30s, 10 đặc trưng)
+  bước 2 – PCA 3 seed 2: Val MAE 2.3832 (44s, 10 đặc trưng)
+  bước 2 – 4 đại diện seed 0: Val MAE 2.3850 (51s, 11 đặc trưng)
+  bước 2 – 4 đại diện seed 1: Val MAE 2.3847 (29s, 11 đặc trưng)
+  bước 2 – 4 đại diện seed 2: Val MAE 2.3867 (69s, 11 đặc trưng)
 
-bien_the  so_dac_trung  val_MAE_TB  val_MAE_sd                tung_seed  delta_vs_E1_%
-      E1             7      2.3892      0.0028  [2.3898, 2.3916, 2.386]         0.0000
- E2_full            19      2.3941      0.0040 [2.3986, 2.3929, 2.3909]        -0.2090
- E2_pca3            10      2.3853      0.0018 [2.3865, 2.3861, 2.3832]         0.1622
- E2_sub4            11      2.3855      0.0011  [2.385, 2.3847, 2.3867]         0.1537
+bien_the  so_dac_trung  val_MAE_TB  val_MAE_sd                tung_seed  delta_so_voi_buoc1_%
+      bước 1             7      2.3892      0.0028  [2.3898, 2.3916, 2.386]         0.0000
+ bước 2 – đủ 12 chỉ báo            19      2.3941      0.0040 [2.3986, 2.3929, 2.3909]        -0.2090
+ bước 2 – PCA 3            10      2.3853      0.0018 [2.3865, 2.3861, 2.3832]         0.1622
+ bước 2 – 4 đại diện            11      2.3855      0.0011  [2.385, 2.3847, 2.3867]         0.1537

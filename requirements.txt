@@ -9,7 +9,7 @@ scipy>=1.10
 pyyaml>=6.0
 python-docx>=1.1
 openpyxl>=3.1
-scikit-learn>=1.4   # E5: chọn đặc trưng bằng Random Forest
+scikit-learn>=1.4   # Bước 5: chọn đặc trưng bằng Random Forest
 pytest>=7.0
 # Notebook kết quả (notebooks/ket_qua.ipynb) và biểu đồ
 matplotlib>=3.7

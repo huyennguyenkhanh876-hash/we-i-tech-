@@ -1,11 +1,11 @@
 """Phân tích bổ sung cho bước 2, CHỈ chấm trên Validation (không đụng Test):
 liệu bước 2 tệ hơn bước 1 có phải do 12 chỉ báo trùng lặp không?
 
-Biến thể (tham số BiLSTM của bước 1, seed 0–2, train trên Train, dừng sớm trên Validation như mọi lần chạy):
-  bước 1        : 7 đặc trưng
-  E2_full   : bước 1 + 12 chỉ báo (như bước 2 chính thức)
-  E2_pca3   : bước 1 + 3 thành phần chính của 12 chỉ báo (PCA fit trên Train)
-  E2_sub4   : bước 1 + sma10_rel, span_b_rel, rsi14, macd_hist_rel (mỗi cụm tương quan một đại diện)
+Biến thể (tham số BiLSTM của bước 1, seed như lần chạy cuối, train trên Train, dừng sớm trên Validation như mọi lần chạy):
+  bước 1                : 7 đặc trưng
+  bước 2 – đủ 12 chỉ báo : bước 1 + 12 chỉ báo (như bước 2 chính thức)
+  bước 2 – PCA 3         : bước 1 + 3 thành phần chính của 12 chỉ báo (PCA fit trên Train)
+  bước 2 – 4 đại diện   : bước 1 + sma10_rel, span_b_rel, rsi14, macd_hist_rel (mỗi cụm tương quan một đại diện)
 """
 import json
 import sys
@@ -40,8 +40,8 @@ Z = (T - mu) / sd
 evals, evecs = np.linalg.eigh(np.cov(Z[train_rows].T))
 pcs = Z @ evecs[:, ::-1][:, :3]
 sub = [names.index(f"technical.{c}") for c in ("sma10_rel", "span_b_rel", "rsi14", "macd_hist_rel")]
-variants = {"bước 1": X[:, base_idx], "E2_full": X, "E2_pca3": np.column_stack([X[:, base_idx], pcs]),
-            "E2_sub4": np.column_stack([X[:, base_idx], X[:, sub]])}
+variants = {"bước 1": X[:, base_idx], "bước 2 – đủ 12 chỉ báo": X, "bước 2 – PCA 3": np.column_stack([X[:, base_idx], pcs]),
+            "bước 2 – 4 đại diện": np.column_stack([X[:, base_idx], X[:, sub]])}
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 torch.backends.cudnn.deterministic = True
 p(f"Tham số BiLSTM (của bước 1): {hp} | thiết bị: {device}")
@@ -58,7 +58,7 @@ for name, feats in variants.items():
     rows.append({"bien_the": name, "so_dac_trung": feats.shape[1], "val_MAE_TB": np.mean(maes),
                  "val_MAE_sd": np.std(maes, ddof=1), "tung_seed": [round(m, 4) for m in maes]})
 R = pd.DataFrame(rows)
-e1 = R.loc[R["bien_the"] == "bước 1", "val_MAE_TB"].iloc[0]
-R["delta_vs_E1_%"] = (e1 - R["val_MAE_TB"]) / e1 * 100
+mae_buoc1 = R.loc[R["bien_the"] == "bước 1", "val_MAE_TB"].iloc[0]
+R["delta_so_voi_buoc1_%"] = (mae_buoc1 - R["val_MAE_TB"]) / mae_buoc1 * 100
 p("\n" + R.round(4).to_string(index=False))
 out.close()
