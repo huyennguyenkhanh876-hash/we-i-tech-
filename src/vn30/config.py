@@ -33,12 +33,21 @@ def _read(path: Path) -> dict:
         return yaml.safe_load(f) or {}
 
 
-def load_config(path: str | Path) -> dict:
+BUDGETS = ("full", "reduced")   # full = configs/base.yaml (chính thức); reduced = configs/budget/reduced.yaml
+
+
+def load_config(path: str | Path, budget: str = "full") -> dict:
+    """Đọc cấu hình một bước. budget="reduced": ghi đè configs/budget/reduced.yaml lên base.yaml TRƯỚC khi áp
+    phần riêng của bước, nên khóa bước tự đặt (ví dụ seed cuối của bước 5) vẫn giữ nguyên."""
+    if budget not in BUDGETS:
+        raise ValueError(f"budget phải là một trong {BUDGETS}")
     path = Path(path)
     cfg = _read(path)
     base = cfg.pop("base", None)
     if base:
-        cfg = deep_merge(load_config(path.parent / base), cfg)
+        cfg = deep_merge(load_config(path.parent / base, budget), cfg)
+    elif budget != "full":
+        cfg = deep_merge(cfg, _read(path.parent / "budget" / f"{budget}.yaml"))
     return cfg
 
 

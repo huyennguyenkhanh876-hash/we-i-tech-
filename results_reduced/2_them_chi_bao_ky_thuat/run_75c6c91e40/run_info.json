@@ -1,0 +1,45 @@
+{
+  "runs": [
+    {
+      "started": "2026-10-30 18:41:41",
+      "git_commit": "no-git",
+      "device": "cuda",
+      "data_dir": "D:\\DOWNLOADS\\We, I-tech\\VN30-FORECAST\\data"
+    },
+    {
+      "started": "2026-12-05 22:41:24",
+      "git_commit": "no-git",
+      "device": "cuda",
+      "data_dir": "D:\\DOWNLOADS\\We, I-tech\\GITHUB NEW\\data"
+    }
+  ],
+  "experiment": "2_them_chi_bao_ky_thuat",
+  "fingerprint": "75c6c91e40",
+  "data": {
+    "rows": 39422,
+    "first": "2023-01-03 09:15:00",
+    "last": "2026-05-29 14:45:00",
+    "close_sum": 55521626.13
+  },
+  "feature_names": [
+    "ohlcv.r_open",
+    "ohlcv.r_high",
+    "ohlcv.r_low",
+    "ohlcv.r_close",
+    "ohlcv.log_volume",
+    "context.gap_today",
+    "context.session_frac",
+    "technical.sma10_rel",
+    "technical.sma20_rel",
+    "technical.sma50_rel",
+    "technical.macd_rel",
+    "technical.macd_signal_rel",
+    "technical.macd_hist_rel",
+    "technical.rsi14",
+    "technical.tenkan_rel",
+    "technical.kijun_rel",
+    "technical.span_a_rel",
+    "technical.span_b_rel",
+    "technical.chikou_mom"
+  ]
+}

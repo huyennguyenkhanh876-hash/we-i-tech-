@@ -14,6 +14,7 @@ dấu vân tay thiết kế (chỉ tính lại bảng). Thêm bước mới: t�
     .venv\\Scripts\\python.exe scripts\\run_ablation.py                  # chạy cả chuỗi + bảng tổng hợp
     .venv\\Scripts\\python.exe scripts\\run_ablation.py --den 2          # chỉ bước 1–2
     .venv\\Scripts\\python.exe scripts\\run_ablation.py --chi-tong-hop   # không chạy, chỉ lập lại bảng tổng hợp
+    .venv\\Scripts\\python.exe scripts\\run_ablation.py --budget reduced # mức reduced -> results_reduced/, tong_hop_ablation_reduced.md
 """
 from __future__ import annotations
 
@@ -28,7 +29,7 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "src"))
 sys.path.insert(0, str(REPO / "scripts"))
 
-from run_experiment import _utf8_console, build_parser, run_one, update_notebook  # noqa: E402
+from run_experiment import _utf8_console, build_parser, resolve_results_dir, run_one, update_notebook  # noqa: E402
 from vn30.config import load_config  # noqa: E402
 from vn30.m2_4_du_bao.report import DISPLAY, df_to_md, wf_wins  # noqa: E402
 
@@ -69,9 +70,10 @@ def _dm(rd: Path, a: str, b: str):
     return float(r["p_value"].iloc[0]) if len(r) else float("nan")
 
 
-def summarize(results: Path, steps: list[Path]) -> str:
-    md = ["# Tổng hợp ablation study", "",
-          "Mọi bước dùng chung giao thức (configs/base.yaml): cùng tập nến Test 01/01–29/05/2026, cùng Validation, "
+def summarize(results: Path, steps: list[Path], budget: str = "full") -> str:
+    md = ["# Tổng hợp ablation study" + ("" if budget == "full" else f" – mức {budget} computational budget"), "",
+          "Mọi bước dùng chung giao thức (configs/base.yaml"
+          + ("" if budget == "full" else f" + configs/budget/{budget}.yaml") + "): cùng tập nến Test 01/01–29/05/2026, cùng Validation, "
           "cùng khung train, cùng seed, cùng 4 cửa sổ walk-forward. Bước 2–4 dùng đúng tham số BiLSTM đã khóa ở bước 1 "
           "và chỉ thêm MỘT nhóm đặc trưng so với bước liền trước. Kết luận theo quy tắc chốt trước: MAE thấp hơn + "
           "Diebold–Mariano p < 0,05 + thắng đa số cửa sổ walk-forward.", ""]
@@ -149,6 +151,8 @@ def main():
     ap.add_argument("--den", type=int, help="chỉ chạy đến bước số này")
     ap.add_argument("--chi-tong-hop", action="store_true", help="không chạy, chỉ lập lại bảng tổng hợp")
     a = ap.parse_args()
+    resolve_results_dir(a)
+    out = OUT if a.budget == "full" else OUT.with_name(f"tong_hop_ablation_{a.budget}.md")
     steps = [p for p in ablation_chain() if a.den is None or _step_no(p) <= a.den]
     print("Chuỗi ablation:", " -> ".join(p.stem for p in steps))
     if not a.chi_tong_hop:
@@ -158,10 +162,10 @@ def main():
     if a.quick:
         print("Chế độ thử: không lập bảng tổng hợp.")
         return
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(summarize(Path(a.results_dir), steps), encoding="utf-8")
-    print(f"Đã lập bảng tổng hợp: {OUT}")
-    if not a.chi_tong_hop and not a.no_notebook:
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(summarize(Path(a.results_dir), steps, a.budget), encoding="utf-8")
+    print(f"Đã lập bảng tổng hợp: {out}")
+    if not a.chi_tong_hop and not a.no_notebook and a.budget == "full":
         update_notebook()
 
 

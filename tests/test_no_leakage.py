@@ -298,6 +298,21 @@ def test_tree_lags_use_only_past_rows_of_same_day(setup):
                     assert np.isnan(block).all()
 
 
+def test_reduced_budget_only_changes_budget_keys():
+    """--budget reduced chỉ đổi lưới, khung train, bậc ARIMA, seed; dữ liệu, cách chia, đặc trưng, mô hình,
+    walk-forward và kiểm định giữ nguyên. Bước 5 giữ seed cuối riêng của nó."""
+    budget_keys = {"grid", "train", "arima_orders", "seeds"}
+    for name in ["1_so_sanh_mo_hinh", "3_them_phai_sinh", "5_giao_dich_f1m"]:
+        full = load_config(REPO / "configs" / f"{name}.yaml")
+        red = load_config(REPO / "configs" / f"{name}.yaml", "reduced")
+        changed = {k for k in set(full) | set(red) if full.get(k) != red.get(k)}
+        assert changed <= budget_keys, (name, changed)
+        assert red["train"]["max_epochs"] < full["train"]["max_epochs"]
+    s5_full = load_config(REPO / "configs" / "5_giao_dich_f1m.yaml")
+    s5_red = load_config(REPO / "configs" / "5_giao_dich_f1m.yaml", "reduced")
+    assert s5_red["seeds"]["final"] == s5_full["seeds"]["final"]
+
+
 def test_hp_key_of_neural_models_unchanged():
     from vn30.utils import hp_key
     assert hp_key({"lookback": 24, "hidden": 64, "dropout": 0.2, "lr": 0.001}) == "L24_h64_d0.2_lr0.001"

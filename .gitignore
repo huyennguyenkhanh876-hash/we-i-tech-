@@ -2,6 +2,7 @@
 
 # Lần chạy thử (--quick): không đưa lên
 results/*/quick_*/
+results_reduced/*/quick_*/
 # Log màn hình khi chạy nền (nhật ký chính thức nằm trong results/<bước>/run_*/nhat_ky.txt)
 results/*_console.txt
 

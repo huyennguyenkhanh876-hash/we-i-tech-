@@ -1,0 +1,1 @@
+{   "fingerprint": "55c430894c",   "design_fingerprint": "b653ce4800",   "git_commit": "no-git",   "best_hp": {     "BiLSTM": {       "lookback": 24,       "hidden": 64,       "dropout": 0.2,       "lr": 0.001     }   },   "arima_order": null,   "run_dir": "D:\\DOWNLOADS\\We, I-tech\\GITHUB NEW\\results\\3_them_phai_sinh\\run_b653ce4800",   "started": "2026-10-30 18:47:00" }

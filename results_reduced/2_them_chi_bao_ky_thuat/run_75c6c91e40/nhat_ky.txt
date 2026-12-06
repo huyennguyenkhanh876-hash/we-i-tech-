@@ -1,0 +1,82 @@
+[18:41:41] ================================================================================
+[18:41:41] E2 | E2: E1 + chỉ báo kỹ thuật (SMA, MACD, RSI, Ichimoku, tính liên tục qua các phiên). So với E1.
+[18:41:41] Thiết bị: cuda | chế độ thử: False | commit: no-git | kết quả: D:\DOWNLOADS\We, I-tech\VN30-FORECAST\results\e2\run_75c6c91e40
+[18:41:41] Dữ liệu: 39,422 nến, 843 phiên, 2023-01-03 09:15:00 -> 2026-05-29 14:45:00
+[18:41:41] Đặc trưng (19): ohlcv.r_open, ohlcv.r_high, ohlcv.r_low, ohlcv.r_close, ohlcv.log_volume, context.gap_today, context.session_frac, technical.sma10_rel, technical.sma20_rel, technical.sma50_rel, technical.macd_rel, technical.macd_signal_rel, technical.macd_hist_rel, technical.rsi14, technical.tenkan_rel, technical.kijun_rel, technical.span_a_rel, technical.span_b_rel, technical.chikou_mom
+[18:41:41] Chia dữ liệu: train: 28,176 nến dự báo, 616 phiên, 03/01/2023-30/06/2025 | val: 5,981 nến dự báo, 130 phiên, 01/07/2025-31/12/2025 | test: 4,422 nến dự báo, 97 phiên, 05/01/2026-29/05/2026
+[18:41:41] Số tham số: BiLSTM h=32: 13,633 | LSTM h=32: 6,817 | LSTM tương đương h=49: 13,770
+[18:41:41] Số tham số: BiLSTM h=64: 43,649 | LSTM h=64: 21,825 | LSTM tương đương h=94: 43,335
+[18:41:41] BƯỚC 1b: không chọn lại tham số; dùng tham số đã chốt của e1 (D:\DOWNLOADS\We, I-tech\VN30-FORECAST\results\e1\TEST_LOCK.json)
+[18:41:41]   -> BiLSTM: L24_h64_d0.2_lr0.001
+[18:41:41] BƯỚC 2: train cuối với 3 seed và chấm Test một lần
+[18:42:09]   BiLSTM seed=0: xong (43,649 tham số, epoch tốt nhất 7, 28s)
+[18:42:43]   BiLSTM seed=1: xong (43,649 tham số, epoch tốt nhất 12, 35s)
+[18:43:28]   BiLSTM seed=2: xong (43,649 tham số, epoch tốt nhất 11, 44s)
+[18:43:28] Ablation: so BiLSTM E2 với BiLSTM E1 (D:\DOWNLOADS\We, I-tech\VN30-FORECAST\results\e1\run_c07ea65f26)
+[18:43:30] BƯỚC 3: walk-forward 4 cửa sổ x 2 seed (tham số giữ nguyên)
+[18:43:30]   Fold 2025-07-01 -> 2025-10-01 (Train < 2025-04-01, Val 2025-04-01 -> 2025-07-01): train: 25,479 nến dự báo, 557 phiên, 03/01/2023-31/03/2025 | val: 2,697 nến dự báo, 59 phiên, 01/04/2025-30/06/2025 | test: 2,943 nến dự báo, 64 phiên, 01/07/2025-30/09/2025
+[18:43:55]     BiLSTM seed=0 xong
+[18:44:13]     BiLSTM seed=1 xong
+[18:44:13]   Fold 2025-10-01 -> 2026-01-01 (Train < 2025-07-01, Val 2025-07-01 -> 2025-10-01): train: 28,176 nến dự báo, 616 phiên, 03/01/2023-30/06/2025 | val: 2,943 nến dự báo, 64 phiên, 01/07/2025-30/09/2025 | test: 3,038 nến dự báo, 66 phiên, 01/10/2025-31/12/2025
+[18:44:48]     BiLSTM seed=0 xong
+[18:45:25]     BiLSTM seed=1 xong
+[18:45:25]   Fold 2026-01-01 -> 2026-04-01 (Train < 2025-10-01, Val 2025-10-01 -> 2026-01-01): train: 31,119 nến dự báo, 680 phiên, 03/01/2023-30/09/2025 | val: 3,038 nến dự báo, 66 phiên, 01/10/2025-31/12/2025 | test: 2,622 nến dự báo, 57 phiên, 05/01/2026-31/03/2026
+[18:45:57]     BiLSTM seed=0 xong
+[18:46:17]     BiLSTM seed=1 xong
+[18:46:17]   Fold 2026-04-01 -> 2026-05-30 (Train < 2026-01-01, Val 2026-01-01 -> 2026-04-01): train: 34,157 nến dự báo, 746 phiên, 03/01/2023-31/12/2025 | val: 2,622 nến dự báo, 57 phiên, 05/01/2026-31/03/2026 | test: 1,800 nến dự báo, 40 phiên, 01/04/2026-29/05/2026
+[18:46:39]     BiLSTM seed=0 xong
+[18:46:56]     BiLSTM seed=1 xong
+[18:46:56] Đã xuất D:\DOWNLOADS\We, I-tech\VN30-FORECAST\results\e2\run_75c6c91e40\BANG_KET_QUA.docx
+[18:46:56] 
+[18:46:56] | Mô hình | Số seed | MAE | RMSE | MAPE (%) | DA (%) | Δ MAE so với Naive (%) | Ghi chú |
+|---|---|---|---|---|---|---|---|
+| Naive (giữ nguyên giá) | — (tất định) | 2.2881 | 3.2777 | 0.1160 | — | — | Mốc tham chiếu |
+| E1: BiLSTM cơ bản | 3 | 2.2646 ± 0.0048 | 3.2638 ± 0.0123 | 0.1148 ± 0.0003 | 56.56 ± 0.27 | +1.03 | Thí nghiệm liền trước (mốc ablation) |
+| E2: + chỉ báo kỹ thuật | 3 | 2.2779 ± 0.0080 | 3.2841 ± 0.0167 | 0.1155 ± 0.0004 | 55.82 ± 0.42 | +0.45 | Đóng góp chỉ báo; L24_h64_d0.2_lr0.001; Δ MAE so với E1: -0.59% |
+[18:46:56] QUY TẮC ABLATION (chốt trước khi chạy Test): nhóm đặc trưng mới của E2 có đóng góp khi BiLSTM E2 đạt CẢ BA điều kiện so với BiLSTM E1 (cùng tham số, cùng seed, cùng tập nến):
+[18:46:56]   (1) MAE trung bình trên Test thấp hơn;
+[18:46:56]   (2) Diebold-Mariano (sai số tuyệt đối, Newey-West) có p < 0.05 và mô hình mới có sai số nhỏ hơn;
+[18:46:56]   (3) MAE thấp hơn ở đa số (> một nửa) cửa sổ walk-forward.
+[18:46:56] 
+[18:46:56] E2: + chỉ báo kỹ thuật so với E1: BiLSTM cơ bản: (1) MAE 2.2779 vs 2.2646 -> KHÔNG; (2) DM p = 0.0298 -> KHÔNG; (3) thắng 0/4 cửa sổ walk-forward -> KHÔNG.
+[18:46:56] 
+[18:46:56] KẾT LUẬN: Thêm nhóm đặc trưng mới làm sai số TĂNG có ý nghĩa so với E1.
+[18:46:56] So với Naive: MAE BiLSTM 2.2779 vs Naive 2.2881, DM p = 0.4686 -> BiLSTM chưa tốt hơn Naive một cách có ý nghĩa.
+[18:46:56] Hoàn tất. Kết quả nằm trong: D:\DOWNLOADS\We, I-tech\VN30-FORECAST\results\e2\run_75c6c91e40
+[22:41:24] ================================================================================
+[22:41:24] Bước 2 – + Chỉ báo kỹ thuật | Bước 1 + chỉ báo kỹ thuật (SMA, MACD, RSI, Ichimoku, tính liên tục qua các phiên)
+[22:41:24]   Giao thức của 1_so_sanh_mo_hinh (nguồn tham số) khớp: split, train, seeds, walk_forward, stats, data.prices
+[22:41:24]   Giao thức của 1_so_sanh_mo_hinh (mốc so sánh) khớp: split, train, seeds, walk_forward, stats, data.prices
+[22:41:24] Thiết bị: cuda | chế độ thử: False | commit: no-git | kết quả: D:\DOWNLOADS\We, I-tech\GITHUB NEW\results\2_them_chi_bao_ky_thuat\run_75c6c91e40
+[22:41:24] Dữ liệu: 39,422 nến, 843 phiên, 2023-01-03 09:15:00 -> 2026-05-29 14:45:00
+[22:41:24] Đặc trưng (19): ohlcv.r_open, ohlcv.r_high, ohlcv.r_low, ohlcv.r_close, ohlcv.log_volume, context.gap_today, context.session_frac, technical.sma10_rel, technical.sma20_rel, technical.sma50_rel, technical.macd_rel, technical.macd_signal_rel, technical.macd_hist_rel, technical.rsi14, technical.tenkan_rel, technical.kijun_rel, technical.span_a_rel, technical.span_b_rel, technical.chikou_mom
+[22:41:24] Chia dữ liệu: train: 28,176 nến dự báo, 616 phiên, 03/01/2023-30/06/2025 | val: 5,981 nến dự báo, 130 phiên, 01/07/2025-31/12/2025 | test: 4,422 nến dự báo, 97 phiên, 05/01/2026-29/05/2026
+[22:41:24] Số tham số: BiLSTM h=32: 13,633 | LSTM h=32: 6,817 | LSTM tương đương h=49: 13,770
+[22:41:25] Số tham số: BiLSTM h=64: 43,649 | LSTM h=64: 21,825 | LSTM tương đương h=94: 43,335
+[22:41:25] BƯỚC 1b: không chọn lại tham số; dùng tham số đã chốt của 1_so_sanh_mo_hinh (D:\DOWNLOADS\We, I-tech\GITHUB NEW\results\1_so_sanh_mo_hinh\TEST_LOCK.json)
+[22:41:25]   -> BiLSTM: L24_h64_d0.2_lr0.001
+[22:41:25] Test đã bắt đầu trước đó với cùng thiết kế: chỉ chạy tiếp các seed còn thiếu, không ghi đè.
+[22:41:25] BƯỚC 2: train cuối với 3 seed và chấm Test một lần
+[22:41:27] Ablation: so BiLSTM [Bước 2 – + Chỉ báo kỹ thuật] với BiLSTM [Bước 1 – So sánh mô hình (giá OHLCV)] (D:\DOWNLOADS\We, I-tech\GITHUB NEW\results\1_so_sanh_mo_hinh\run_c07ea65f26)
+[22:41:27] BƯỚC 3: walk-forward 4 cửa sổ x 2 seed (tham số giữ nguyên)
+[22:41:27]   Fold 2025-07-01 -> 2025-10-01 (Train < 2025-04-01, Val 2025-04-01 -> 2025-07-01): train: 25,479 nến dự báo, 557 phiên, 03/01/2023-31/03/2025 | val: 2,697 nến dự báo, 59 phiên, 01/04/2025-30/06/2025 | test: 2,943 nến dự báo, 64 phiên, 01/07/2025-30/09/2025
+[22:41:27]   Fold 2025-10-01 -> 2026-01-01 (Train < 2025-07-01, Val 2025-07-01 -> 2025-10-01): train: 28,176 nến dự báo, 616 phiên, 03/01/2023-30/06/2025 | val: 2,943 nến dự báo, 64 phiên, 01/07/2025-30/09/2025 | test: 3,038 nến dự báo, 66 phiên, 01/10/2025-31/12/2025
+[22:41:27]   Fold 2026-01-01 -> 2026-04-01 (Train < 2025-10-01, Val 2025-10-01 -> 2026-01-01): train: 31,119 nến dự báo, 680 phiên, 03/01/2023-30/09/2025 | val: 3,038 nến dự báo, 66 phiên, 01/10/2025-31/12/2025 | test: 2,622 nến dự báo, 57 phiên, 05/01/2026-31/03/2026
+[22:41:27]   Fold 2026-04-01 -> 2026-05-30 (Train < 2026-01-01, Val 2026-01-01 -> 2026-04-01): train: 34,157 nến dự báo, 746 phiên, 03/01/2023-31/12/2025 | val: 2,622 nến dự báo, 57 phiên, 05/01/2026-31/03/2026 | test: 1,800 nến dự báo, 40 phiên, 01/04/2026-29/05/2026
+[22:41:27] Đã xuất D:\DOWNLOADS\We, I-tech\GITHUB NEW\results\2_them_chi_bao_ky_thuat\run_75c6c91e40\BANG_KET_QUA.docx
+[22:41:27] 
+[22:41:27] | Mô hình | Số seed | MAE | RMSE | MAPE (%) | DA (%) | Δ MAE so với Naive (%) | Ghi chú |
+|---|---|---|---|---|---|---|---|
+| Naive (giữ nguyên giá) | — (tất định) | 2.2881 | 3.2777 | 0.1160 | — | — | Mốc tham chiếu |
+| BiLSTM (Bước 1 – So sánh mô hình (giá OHLCV)) | 3 | 2.2646 ± 0.0048 | 3.2638 ± 0.0123 | 0.1148 ± 0.0003 | 56.56 ± 0.27 | +1.03 | Thí nghiệm liền trước (mốc ablation) |
+| BiLSTM (Bước 2 – + Chỉ báo kỹ thuật) | 3 | 2.2779 ± 0.0080 | 3.2841 ± 0.0167 | 0.1155 ± 0.0004 | 55.82 ± 0.42 | +0.45 | Bước đang xét; L24_h64_d0.2_lr0.001; Δ MAE so với bước trước: -0.59% |
+[22:41:27] QUY TẮC ABLATION (chốt trước khi chạy Test): nhóm đặc trưng mới của [Bước 2 – + Chỉ báo kỹ thuật] có đóng góp khi BiLSTM [Bước 2 – + Chỉ báo kỹ thuật] đạt CẢ BA điều kiện so với BiLSTM [Bước 1 – So sánh mô hình (giá OHLCV)] (cùng tham số, cùng seed, cùng tập nến):
+[22:41:27]   (1) MAE trung bình trên Test thấp hơn;
+[22:41:27]   (2) Diebold-Mariano (sai số tuyệt đối, Newey-West) có p < 0.05 và mô hình mới có sai số nhỏ hơn;
+[22:41:27]   (3) MAE thấp hơn ở đa số (> một nửa) cửa sổ walk-forward.
+[22:41:27] 
+[22:41:27] BiLSTM (Bước 2 – + Chỉ báo kỹ thuật) so với BiLSTM (Bước 1 – So sánh mô hình (giá OHLCV)): (1) MAE 2.2779 vs 2.2646 -> KHÔNG; (2) DM p = 0.0298 -> KHÔNG; (3) thắng 0/4 cửa sổ walk-forward -> KHÔNG.
+[22:41:27] 
+[22:41:27] KẾT LUẬN: Thêm nhóm đặc trưng mới làm sai số TĂNG có ý nghĩa so với [Bước 1 – So sánh mô hình (giá OHLCV)].
+[22:41:27] So với Naive: MAE BiLSTM 2.2779 vs Naive 2.2881, DM p = 0.4686 -> BiLSTM chưa tốt hơn Naive một cách có ý nghĩa.
+[22:41:27] Hoàn tất. Kết quả nằm trong: D:\DOWNLOADS\We, I-tech\GITHUB NEW\results\2_them_chi_bao_ky_thuat\run_75c6c91e40

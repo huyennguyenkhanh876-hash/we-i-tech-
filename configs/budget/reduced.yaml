@@ -1,0 +1,26 @@
+# Mức REDUCED computational budget (lần chạy đầu, 30/10–05/12/2026), dùng để kiểm tra độ vững của kết luận.
+# Ghi đè lên configs/base.yaml (mức FULL, chính thức). Chỉ đổi các khóa budget; dữ liệu, cách chia tập, đặc trưng,
+# mô hình, walk-forward và quy tắc kết luận giữ nguyên.
+#
+#   .venv\Scripts\python.exe scripts\run_ablation.py --budget reduced
+#   .venv\Scripts\python.exe scripts\run_experiment.py --config configs\5_giao_dich_f1m.yaml --budget reduced
+#
+# Kết quả ghi vào results_reduced/ (không đụng results/, reports/ket_qua/, models/).
+
+grid:                       # 4 cấu hình (full: 24)
+  lookback: [12, 24]
+  hidden: [32, 64]
+  dropout: [0.2]
+  lr: [0.001]
+
+train:
+  max_epochs: 30            # full: 60
+  patience: 5               # full: 8
+  lr_patience: 2            # full: 3
+
+arima_orders: [[1, 0, 0], [0, 0, 1], [1, 0, 1], [2, 0, 1]]   # full: thêm (1,0,2), (2,0,2)
+
+seeds:
+  tune: [1001]              # full: [1001, 1002]
+  final: [0, 1, 2]          # full: [0, 1, 2, 3, 4] (bước 5 tự đặt seed cuối riêng)
+  walk_forward: [0, 1]      # full: [0, 1, 2]

@@ -3,8 +3,8 @@
 Mỗi bước (một file trong `configs/`) cho ra **đúng một** kết quả chính thức: thư mục `run_<dấu vân tay>` mà
 `TEST_LOCK.json` của bước đó trỏ tới. Tất cả chạy ở mức full computational budget.
 
-Các lần chạy ở mức reduced (bước 1–5, trước 06/12/2026) đã được xóa khỏi repo. `TEST_LOCK_history.jsonl` vẫn ghi lại
-lần khóa Test đó để minh bạch; muốn xem lại đầy đủ thì checkout commit `35d47da`.
+Các lần chạy ở mức reduced (bước 1–5, kiểm tra độ vững) nằm riêng ở `results_reduced/` (xem README ở đó).
+`TEST_LOCK_history.jsonl` trong từng bước ghi lại lần khóa Test ở mức reduced để minh bạch.
 
 | Bước | Trả lời câu hỏi | Kết quả chính thức | Bảng đã chép sang |
 |---|---|---|---|
@@ -23,7 +23,7 @@ Bảng tổng hợp mọi bước: `reports/ket_qua/tong_hop_ablation.md`.
 results/
 └── <bước>/
     ├── TEST_LOCK.json            # khóa: Test của bước đã chạy với thiết kế nào (trỏ tới run chính thức)
-    ├── TEST_LOCK_history.jsonl   # lần khóa trước (mức reduced, thư mục run đã xóa)
+    ├── TEST_LOCK_history.jsonl   # lần khóa trước (mức reduced, kết quả ở results_reduced/)
     └── run_<dấu vân tay>/        # lần chạy thật: cấu hình, nhật ký, dự báo từng nến, bảng kết quả, kết luận
 ```
 

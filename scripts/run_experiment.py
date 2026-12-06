@@ -65,7 +65,9 @@ def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description="Chạy một bước nghiên cứu theo file cấu hình YAML.")
     ap.add_argument("--config", required=True, help="ví dụ configs/1_so_sanh_mo_hinh.yaml")
     ap.add_argument("--data-dir", default=str(REPO / "data"), help="thư mục chứa raw/ và processed/")
-    ap.add_argument("--results-dir", default=str(REPO / "results"))
+    ap.add_argument("--budget", default="full", choices=["full", "reduced"],
+                    help="full (mặc định, chính thức) | reduced: lưới nhỏ hơn, ghi vào results_reduced/")
+    ap.add_argument("--results-dir", default=None, help="mặc định: results/ (full) hoặc results_reduced/ (reduced)")
     ap.add_argument("--quick", action="store_true", help="chạy thử: lưới nhỏ, ít epoch, Test giả trong 2025")
     ap.add_argument("--force-rerun-test", action="store_true",
                     help="bỏ khóa Test; chỉ dùng khi bắt buộc và phải ghi rõ trong báo cáo")
@@ -76,8 +78,17 @@ def build_parser() -> argparse.ArgumentParser:
     return ap
 
 
+def resolve_results_dir(a) -> None:
+    """Mỗi mức budget một thư mục kết quả riêng, để không lẫn kết quả reduced với kết quả chính thức."""
+    if a.results_dir is None:
+        a.results_dir = str(REPO / ("results" if a.budget == "full" else f"results_{a.budget}"))
+    elif a.budget != "full" and Path(a.results_dir).resolve() == (REPO / "results").resolve():
+        raise SystemExit("Không ghi kết quả reduced vào results/ (thư mục của kết quả chính thức).")
+
+
 def run_one(config: str, a) -> Path:
-    cfg = load_config(config)
+    resolve_results_dir(a)
+    cfg = load_config(config, a.budget)
     if a.quick:
         cfg = apply_quick(cfg)
     cfg.pop("quick", None)
