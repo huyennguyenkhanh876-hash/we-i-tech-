@@ -162,8 +162,9 @@ Kết luận: với cùng đặc trưng, mô hình cây và BiLSTM cho sai số 
 đóng góp, tin tức không giúp thêm, BiLSTM không hơn LSTM. Hai kết luận phụ nằm sát ngưỡng p = 0,05 thì đổi: ở mức
 reduced, LSTM tốt hơn Naive có ý nghĩa và chỉ báo kỹ thuật làm sai số tăng có ý nghĩa; ở mức full thì cả hai đều không
 còn ý nghĩa. Ở mức full, LSTM và BiLSTM dừng sớm trước epoch 60 (đã hội tụ); RNN học chậm hơn, một số lần
-train đạt tốt nhất gần epoch 60 nên có thể còn cải thiện nhẹ. Kết quả mức reduced vẫn giữ trong
-`results/<bước>/run_*` cũ, lần khóa Test ghi trong `TEST_LOCK_history.jsonl`.
+train đạt tốt nhất gần epoch 60 nên có thể còn cải thiện nhẹ. Thư mục kết quả mức reduced đã xóa khỏi repo
+(xem lại ở commit `35d47da`); lần khóa Test đó vẫn ghi trong `TEST_LOCK_history.jsonl`. Danh mục kết quả chính thức:
+[`results/README.md`](results/README.md).
 
 Mỗi bước chỉ khác ở `features` (thêm đúng một nhóm) và `models`. Pipeline tự dừng nếu bước làm mốc (`compare_with`)
 hoặc bước cung cấp tham số (`hyperparams_from`) chạy với giao thức khác; `tests/` kiểm tra chuỗi cấu hình luôn đúng

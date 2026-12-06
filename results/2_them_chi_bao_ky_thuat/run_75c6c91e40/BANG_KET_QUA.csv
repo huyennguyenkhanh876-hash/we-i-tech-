@@ -1,4 +1,0 @@
-﻿Mô hình,Số seed,MAE,RMSE,MAPE (%),DA (%),Δ MAE so với Naive (%),Ghi chú
-Naive (giữ nguyên giá),— (tất định),2.2881,3.2777,0.1160,—,—,Mốc tham chiếu
-BiLSTM (Bước 1 – So sánh mô hình (giá OHLCV)),3,2.2646 ± 0.0048,3.2638 ± 0.0123,0.1148 ± 0.0003,56.56 ± 0.27,+1.03,Thí nghiệm liền trước (mốc ablation)
-BiLSTM (Bước 2 – + Chỉ báo kỹ thuật),3,2.2779 ± 0.0080,3.2841 ± 0.0167,0.1155 ± 0.0004,55.82 ± 0.42,+0.45,Bước đang xét; L24_h64_d0.2_lr0.001; Δ MAE so với bước trước: -0.59%
