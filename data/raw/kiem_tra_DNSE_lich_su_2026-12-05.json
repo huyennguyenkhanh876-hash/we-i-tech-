@@ -1,0 +1,51 @@
+{
+  "nguon": "DNSE chart-api công khai, resolution=5",
+  "tai_luc": "2026-12-07 08:59",
+  "VN30F1M": {
+    "file": "data/raw/VN30F1M_5m_DNSE_2018-08-13_2026-12-05.csv",
+    "so_nen": 104781,
+    "tu": "2018-08-13 09:00:00",
+    "den": "2026-12-04 14:45:00",
+    "so_ngay": 2072,
+    "nen_moi_ngay_trung_vi": 51.0,
+    "ngay_it_nen_duoi_30": [
+      "2019-03-12"
+    ],
+    "dong_gia_khong_hop_le": 0,
+    "doi_chieu_processed": {
+      "so_nen_trung": 48958,
+      "ty_le_Close_khop": 1.0
+    },
+    "gap_qua_dem_bps": {
+      "trung_vi_tuyet_doi_moi_ngay": 21.84,
+      "trung_vi_tuyet_doi_ngay_sau_dao_han": 56.33,
+      "so_ngay_sau_dao_han": 97
+    }
+  },
+  "VN30": {
+    "file": "data/raw/VN30_5m_DNSE_2020-05-11_2026-12-05.csv",
+    "so_nen": 75495,
+    "tu": "2020-05-11 11:25:00",
+    "den": "2026-12-04 14:45:00",
+    "so_ngay": 1618,
+    "nen_moi_ngay_trung_vi": 47.0,
+    "ngay_it_nen_duoi_30": [
+      "2020-05-11",
+      "2020-09-11",
+      "2020-09-17",
+      "2020-09-21",
+      "2020-10-08",
+      "2020-10-29",
+      "2021-02-05",
+      "2021-06-01",
+      "2021-07-05",
+      "2023-01-09",
+      "2024-12-25"
+    ],
+    "dong_gia_khong_hop_le": 22,
+    "doi_chieu_processed": {
+      "so_nen_trung": 45466,
+      "ty_le_Close_khop": 1.0
+    }
+  }
+}
