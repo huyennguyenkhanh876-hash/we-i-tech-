@@ -1,0 +1,9 @@
+# Chỉ dùng cho Web Demo (Streamlit Community Cloud đọc file này vì nằm cùng thư mục với streamlit_app.py).
+# torch bản CPU cho nhẹ; không cần lightgbm, statsmodels, notebook.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch>=2.1
+numpy>=1.24
+pandas>=2.0
+pyyaml>=6.0
+streamlit>=1.40
+plotly>=5.20

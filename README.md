@@ -97,7 +97,7 @@ flowchart LR
 | 2.3 Phân tích tình cảm tin tức | `src/vn30/m2_3_tinh_cam/` | Tin CafeF → 6 cột tình cảm theo nến 5 phút | Xong phần đặc trưng; đang bổ sung code chấm điểm FiNTA |
 | 2.4 Dự báo chỉ số VN30 | `src/vn30/m2_4_du_bao/` | Đặc trưng → dự báo giá đóng cửa nến kế tiếp | Xong |
 | 2.5 Chuyển dự báo thành tín hiệu giao dịch | `src/vn30/m2_5_giao_dich/` | Dự báo → BUY/HOLD/SELL, backtest, gói mô hình | Xong; đang bổ sung Stop-loss/Take-profit |
-| 2.6 Web Demo | `src/vn30/m2_6_web_demo/` | Gói mô hình → giao diện dự báo, tín hiệu, backtest | Đang làm |
+| 2.6 Web Demo | `src/vn30/m2_6_web_demo/`, `web_demo/` | Gói mô hình → giao diện dự báo, tín hiệu, backtest | Có bản đầu tiên (Streamlit, 5 trang); xem `web_demo/README.md` |
 
 ---
 
