@@ -41,7 +41,7 @@ def render():
     st.markdown("**Nếu có 100 triệu đồng từ 01/06/2026 và làm theo tín hiệu, đến 04/12/2026 bạn còn bao nhiêu?** "
                 "So sánh với ba cách khác trên cùng giai đoạn Test (6 tháng dữ liệu mô hình chưa từng thấy).")
 
-    version = st.session_state.get("data_version", "")
+    version = ui.data_version()
     base = _run(version, True, 1, int(d.tc["broker_fee_side"]), True)
     df = _summary_df(base, 0.0).sort_values("Lãi/lỗ ròng (đ)")
     fig = go.Figure(go.Bar(x=df["Lãi/lỗ ròng (đ)"] / 1e6, y=df["Chiến lược"], orientation="h",

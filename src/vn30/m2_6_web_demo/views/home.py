@@ -53,7 +53,7 @@ def render():
                          "in_test": False})
         prior = int(d.table["position"].iloc[-1]) if d.table["day"].iloc[-1] == d.last_bar.normalize() else 0
         st.caption(f"Dữ liệu live · quyết định lúc {ui.hhmm(nxt['dec_ts'])} cho nến VN30 {ui.hhmm(nxt['Date'])}. "
-                   "Trang tự cập nhật mỗi 5 phút.")
+                   "Trang tự cập nhật khi có nến mới.")
     else:
         st.caption("Ngoài giờ giao dịch: chọn một phiên và thời điểm để phát lại đúng những gì mô hình đã thấy lúc đó.")
         row, prior = _replay_row(d)
@@ -129,11 +129,12 @@ def render():
                        "Xem trang Hiệu quả chiến lược để thử các giả định chi phí khác.")
 
     if live:
-        @st.fragment(run_every=300)
+        v0 = ui.data_version()
+
+        @st.fragment(run_every=60)
         def _auto():
-            if ui.now_vn() - d.last_bar > pd.Timedelta(minutes=10):
-                ok, _ = ui.update_data()
-                if ok:
-                    st.rerun(scope="app")
+            ui.maybe_update()
+            if ui.data_version() != v0:
+                st.rerun(scope="app")
         _auto()
     ui.footer()

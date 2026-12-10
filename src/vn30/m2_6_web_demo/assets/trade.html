@@ -208,6 +208,18 @@ function unreal(a) { return a.pos ? a.pos * (markPx() - a.avg) * MULT : 0; }
 function equity(a) { return C.initial_capital + a.realized - a.fees + unreal(a); }
 function clock() { return STEPS[k]; }
 function nextBar(after) { return F.find(b => b.s >= after); }
+function nextLabel(after) {               // giờ bắt đầu của nến VN30F1M sẽ khớp lệnh đặt lúc `after`
+  const nb = nextBar(after); if (nb) return nb.t;
+  if (after >= 11 * 60 + 30 && after < 13 * 60) return '13:00';
+  if (after >= 14 * 60 + 30 && after < 14 * 60 + 45) return '14:45';
+  return hhmm(after);
+}
+const ATC_END = 14 * 60 + 50;
+function canTrade() { return !ended && (D.live ? clock() < 14 * 60 + 45 : !!nextBar(clock())); }
+// lệnh của phiên LIVE được lưu trong trình duyệt để tải lại trang vẫn còn
+const LKEY = 'vf_live_' + D.iso;
+function loadLive() { try { return JSON.parse(localStorage.getItem(LKEY) || '{"orders":[],"autoFrom":null}'); } catch (e) { return {orders: [], autoFrom: null}; } }
+function saveLive(st) { try { localStorage.setItem(LKEY, JSON.stringify(st)); } catch (e) {} }
 
 function fill(a, side, n, rawPx, when, who) {
   const px = +(rawPx + side * TICK * C.slippage_ticks).toFixed(1);   // trượt giá 1 bước giá, bất lợi cho người đặt
@@ -256,18 +268,18 @@ function aiAct(d) {          // quy tắc của nghiên cứu: tín hiệu mới
   if (!d || d.signal === 0) return;
   const want = d.signal, cur = Math.sign(ai.pos);
   if (cur === want) return;
-  const nb = nextBar(d.dm); if (!nb) return;
+  const nb = nextBar(d.dm); if (!nb && !D.live) return;
   const n = aiContracts(markPx());
   const orders = [];
   if (cur !== 0) orders.push({side: want, n: Math.abs(ai.pos), at: d.dm});
   if (n > 0) orders.push({side: want, n, at: d.dm});
   ai.pending.push(...orders);
-  if ($('auto').checked && !D.live) {
+  if ($('auto').checked && (!D.live || (LIVE_ST.autoFrom !== null && d.dm >= LIVE_ST.autoFrom))) {
     const curMe = Math.sign(me.pos);
     if (curMe !== want) {
       if (curMe !== 0) me.pending.push({side: want, n: Math.abs(me.pos), at: d.dm});
       if (n > 0) me.pending.push({side: want, n, at: d.dm, auto: true});
-      toast(`Tự động theo AI: đặt lệnh ${want > 0 ? 'MUA' : 'BÁN'} ${n} HĐ, khớp ở giá mở nến ${nb.t}.`);
+      if (!REPLAYING) toast(`Tự động theo AI: đặt lệnh ${want > 0 ? 'MUA' : 'BÁN'} ${n} HĐ, khớp ở giá mở nến ${nextLabel(d.dm)}.`);
     }
   }
 }
@@ -369,9 +381,9 @@ function renderAccount() {
   $('feeNote').textContent = px ? `Phí + thuế mỗi lần mua hoặc bán: ~${vnd(feePerContract(px))}/HĐ, cộng trượt giá 1 bước giá (${vnd(TICK * MULT)}/HĐ).` : '';
   const pend = me.pending;
   if (pend.length) {
-    const nb = nextBar(pend[0].at);
     $('pending').style.display = 'block';
-    $('pending').textContent = `Lệnh chờ khớp: ${pend.map(o => (o.side > 0 ? 'MUA ' : 'BÁN ') + o.n + ' HĐ').join(', ')} ở giá mở nến ${nb ? nb.t : '–'}. ` + (timer ? '' : 'Bấm ▶ Phát hoặc +5 phút để lệnh khớp.');
+    $('pending').textContent = `Lệnh chờ khớp: ${pend.map(o => (o.side > 0 ? 'MUA ' : 'BÁN ') + o.n + ' HĐ').join(', ')} ở giá mở nến ${nextLabel(pend[0].at)}. ` +
+      (D.live ? 'Lệnh sẽ khớp khi nến đó xuất hiện (trang tự cập nhật mỗi phút).' : timer ? '' : 'Bấm ▶ Phát hoặc +5 phút để lệnh khớp.');
   } else $('pending').style.display = 'none';
   const rows = me.log.slice().reverse().map(o => `<tr><td>${o.t}</td><td class="${o.side > 0 ? 'up' : 'down'}"><b>${o.side > 0 ? 'MUA' : 'BÁN'}</b></td><td>${o.n}</td><td>${nf1.format(o.px)}</td><td>${vnd(o.fee)}</td><td class="${o.realized > 0 ? 'up' : o.realized < 0 ? 'down' : ''}">${o.realized ? sgn(o.realized) + vnd(o.realized) : '–'}</td></tr>`);
   $('orders').innerHTML = rows.length ? rows.join('') : '<tr><td colspan="6" class="muted">Chưa có lệnh nào.</td></tr>';
@@ -387,7 +399,7 @@ function renderTop() {
     $('chg').textContent = `${sgn(ch)}${nf1.format(ch)} (${sgn(ch)}${nf2.format(100 * ch / first)}%)`;
     $('chg').className = 'chg ' + (ch >= 0 ? 'up' : 'down');
   } else { $('lastPx').textContent = '–'; $('chg').textContent = ''; }
-  const tradeOff = D.live || ended || !nextBar(clock());
+  const tradeOff = !canTrade();
   ['bBuy', 'bSell'].forEach(id => $(id).disabled = tradeOff);
   $('bClose').disabled = tradeOff || me.pos === 0;
   $('bPlay').disabled = D.live || ended; $('bStep').disabled = D.live || ended; $('bEnd').disabled = D.live || ended;
@@ -512,16 +524,28 @@ $('vSess').onclick = () => showView('sess');
 $('vAll').onclick = () => showView('all');
 
 // ------------------------------------------------------------------ tiến thời gian
-function advance() {
-  if (k >= LAST) return;
+function advanceCore() {
   const prev = clock();
   k++;
   const c = clock();
   for (const bar of F.filter(b => b.e > prev && b.e <= c)) { processFills(me, bar, 'me'); processFills(ai, bar, 'ai'); }
   for (const d of DEC.filter(x => x.dm > prev && x.dm <= c)) aiAct(d);
   me.eq.push(equity(me)); ai.eq.push(equity(ai));
-  if (k === LAST) endSession();
+}
+function advance() {
+  if (k >= LAST) return;
+  advanceCore();
+  if (k === LAST && !D.live) endSession();
   render();
+}
+let REPLAYING = false, LIVE_ST = {orders: [], autoFrom: null};
+function replayLive() {                    // dựng lại phiên live từ đầu ngày với các lệnh đã lưu
+  REPLAYING = true;
+  me = newAcct(); ai = newAcct(); markers = []; k = 0;
+  const add = c => LIVE_ST.orders.filter(o => o.at === c).forEach(o => me.pending.push({side: o.side, n: o.n, at: o.at}));
+  add(clock());
+  while (k < LAST) { advanceCore(); add(clock()); }
+  REPLAYING = false;
 }
 
 function endSession() {
@@ -542,17 +566,24 @@ function reset() { stop(); k = 0; me = newAcct(); ai = newAcct(); markers = []; 
 
 // ------------------------------------------------------------------ đặt lệnh
 function order(side) {
+  if (!canTrade()) { toast('Không còn nến để khớp lệnh trong phiên này.'); return; }
   const nb = nextBar(clock());
-  if (!nb) { toast('Không còn nến để khớp lệnh trong phiên này.'); return; }
-  const px = markPx() || nb.o;
+  const px = markPx() || (nb ? nb.o : 0);
   const after = me.pos + side * qty + me.pending.reduce((s, o) => s + o.side * o.n, 0);
   const need = Math.abs(after) * px * MULT * C.im_rate;
   if (need > equity(me)) { toast(`Không đủ ký quỹ: mỗi hợp đồng cần khoảng ${nf1.format(px * MULT * C.im_rate / 1e6)} triệu.`); return; }
   me.pending.push({side, n: qty, at: clock()});
-  toast(`Đã đặt lệnh ${side > 0 ? 'MUA' : 'BÁN'} ${qty} HĐ. Lệnh sẽ khớp ở giá mở nến ${nb.t}.`);
-  renderAccount();
+  if (D.live) { LIVE_ST.orders.push({side, n: qty, at: clock()}); saveLive(LIVE_ST); }
+  toast(`Đã đặt lệnh ${side > 0 ? 'MUA' : 'BÁN'} ${qty} HĐ. Lệnh sẽ khớp ở giá mở nến ${nextLabel(clock())}.`);
+  renderAccount(); renderTop();
 }
-function closePos() { if (me.pos === 0) return; const side = -Math.sign(me.pos), n = Math.abs(me.pos); me.pending.push({side, n, at: clock()}); toast('Đã đặt lệnh đóng vị thế, khớp ở giá mở nến kế tiếp.'); renderAccount(); }
+function closePos() {
+  if (me.pos === 0) return;
+  const side = -Math.sign(me.pos), n = Math.abs(me.pos);
+  me.pending.push({side, n, at: clock()});
+  if (D.live) { LIVE_ST.orders.push({side, n, at: clock()}); saveLive(LIVE_ST); }
+  toast(`Đã đặt lệnh đóng vị thế, khớp ở giá mở nến ${nextLabel(clock())}.`); renderAccount();
+}
 
 // ------------------------------------------------------------------ hộp thoại
 function openModal(html) { $('modal').innerHTML = html; $('overlay').style.display = 'flex'; }
@@ -609,11 +640,15 @@ $('bBuy').onclick = () => order(1);
 $('bSell').onclick = () => order(-1);
 $('bClose').onclick = closePos;
 if (D.live) {
-  k = LAST; render();
-  document.querySelector('.trade').insertAdjacentHTML('beforebegin', '<div class="muted" style="margin-bottom:8px">Đang trong giờ giao dịch: màn hình hiện gợi ý AI theo thời gian thực. Muốn thử đặt lệnh, hãy chọn một phiên đã qua để phát lại.</div>');
+  LIVE_ST = loadLive();
+  $('auto').checked = LIVE_ST.autoFrom !== null;
+  $('auto').onchange = () => { LIVE_ST.autoFrom = $('auto').checked ? clock() : null; saveLive(LIVE_ST); };
+  replayLive(); render();
+  $('clock').title = 'Giờ đóng của nến mới nhất đã có';
+  document.querySelector('.trade').insertAdjacentHTML('beforebegin', '<div class="muted" style="margin-bottom:8px">Phiên LIVE: lệnh khớp ở giá mở của nến VN30F1M kế tiếp khi nến đó xuất hiện. Lệnh được lưu trong trình duyệt, tải lại trang vẫn còn.</div>');
 } else render();
 let seen = false; try { seen = localStorage.getItem('vf_onboard_v1') === '1'; } catch (e) {}
-if (!seen && !D.live) onboarding();
+if (!seen) onboarding();
 </script>
 </body>
 </html>

@@ -79,13 +79,17 @@ def feature_matrix(spot: pd.DataFrame, cfg: dict, data_dir: Path, names: list) -
 
 
 def load_demo(live: bool = True, data_dir: Path | None = None, cfg: dict | None = None,
-              show_from: pd.Timestamp | None = SHOW_FROM) -> Demo:
+              show_from: pd.Timestamp | None = SHOW_FROM, until: pd.Timestamp | None = None) -> Demo:
     cfg = cfg or load_config(CONFIG)
     if live and cfg["data"]["prices"].startswith("processed/"):
         cfg = live_config(cfg)
     data_dir = Path(data_dir or ROOT / "data")
     bundle = load_bundle(BUNDLE)
     spot, fut = _read_frames(cfg, data_dir)
+    if until is not None:                       # giả lập "bây giờ": chỉ giữ các nến đã đóng trước thời điểm until
+        bar = pd.Timedelta(minutes=5)
+        spot = spot[spot["Date"] + bar <= until].reset_index(drop=True)
+        fut = fut[fut["Date"] + bar <= until].reset_index(drop=True)
     feats = feature_matrix(spot, cfg, data_dir, bundle["features"])
     times = spot["Date"].dt.strftime("%H:%M")
     counts = times.value_counts()

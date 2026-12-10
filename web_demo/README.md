@@ -25,7 +25,13 @@ Trang mặc định là một sàn giao dịch thử hợp đồng tương lai V
   - "Tất cả phiên đã chơi" là sổ giao dịch lưu trong trình duyệt (localStorage), cộng dồn kết quả các phiên đã chơi xong;
     kèm dòng tham chiếu chỉ số của AI trên toàn bộ Test (Bảng 4 của paper).
 - Các phiên có dấu ★ là lúc AI ra tín hiệu MUA/BÁN (02/11/2026 và 03/12/2026 trên tập Test).
-- Trong giờ giao dịch, phiên hôm nay ở chế độ LIVE: hiện gợi ý AI theo thời gian thực (tự tải nến mới mỗi 5 phút), không đặt lệnh.
+- **Dữ liệu thời gian thực:** app tự tải nến 5 phút mới của VN30 và VN30F1M từ API công khai của DNSE
+  (`vn30.m2_2_du_lieu.live.update_live`): trong giờ giao dịch kiểm tra mỗi phút, ngoài giờ tối đa 15 phút một lần, chỉ khi
+  dữ liệu đang thiếu nến. Lỗi mạng thì giữ dữ liệu đã lưu và báo trạng thái ở sidebar / đầu trang.
+- **Phiên LIVE** (9:00–14:45, thứ Hai–thứ Sáu): đặt lệnh thử được ngay; lệnh khớp ở giá mở của nến VN30F1M kế tiếp khi
+  nến đó xuất hiện. Lệnh lưu trong trình duyệt (localStorage), tải lại trang vẫn còn.
+- Thử chế độ live ngoài giờ: đặt biến môi trường `VN30_DEMO_NOW="2026-12-04 10:32"` trước khi chạy Streamlit (giả lập
+  thời điểm, chỉ dùng dữ liệu đã có, không gọi DNSE).
 
 Kiểm tra: phiên 02/11/2026 bật "Tự động làm theo AI" cho −620.569 đ, đúng bằng lệnh trong paper (−630.769 đ) trừ đi
 10.200 đ phí VSDC mà màn hình giao dịch thử không tính.

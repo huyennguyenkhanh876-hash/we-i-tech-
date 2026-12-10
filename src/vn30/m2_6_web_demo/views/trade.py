@@ -28,6 +28,13 @@ def _payload(version: str, day: str, live: bool) -> dict:
     return E.day_payload(d, day, live_next=nxt)
 
 
+def _embed(html: str, height: int = 1330) -> None:
+    if hasattr(st, "iframe"):                     # Streamlit mới: st.iframe thay cho components.html
+        st.iframe(html, height=height)
+    else:
+        components.html(html, height=height, scrolling=True)
+
+
 def _html(payload: dict) -> str:
     data = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
     return _template().replace("/*__DATA__*/", data, 1)
@@ -38,32 +45,31 @@ def render():
     d = ui.demo()
     live = ui.is_live(d)
     days = d.table["day"].drop_duplicates().sort_values(ascending=False).tolist()
+    today = d.last_bar.normalize()
+    if live and today not in days:                 # đầu phiên: chưa có nến VN30 nào được dự báo
+        days = [today] + days
     sig_days = set(d.table.loc[d.table["signal"] != 0, "day"])
 
     c1, c2 = st.columns([2, 3], vertical_alignment="bottom")
-    label = lambda x: ui.dmy(x) + ("  ★ AI có tín hiệu" if x in sig_days else "") + \
-        ("  · LIVE" if live and x == d.last_bar.normalize() else "")
+    label = lambda x: ui.dmy(x) + ("  ● LIVE" if live and x == today else "") + \
+        ("  ★ AI có tín hiệu" if x in sig_days else "")
     day = c1.selectbox("Chọn phiên để giao dịch thử", days, index=0, format_func=label, key="trade_day")
-    if sig_days:
+    is_live_day = live and pd.Timestamp(day) == today
+    if is_live_day:
+        c2.caption("Phiên đang diễn ra: nến mới được tải từ DNSE mỗi phút. Lệnh của bạn khớp ở giá mở của nến kế "
+                   "tiếp khi nến đó xuất hiện. " + ui.live_status())
+    elif sig_days:
         c2.caption("Mẹo: AI hiếm khi vào lệnh vì lợi thế dự báo thường nhỏ hơn phí. Các phiên có dấu ★ là lúc AI "
                    "ra tín hiệu MUA/BÁN, nên thử trước để xem AI hành động.")
-    is_live_day = live and pd.Timestamp(day) == d.last_bar.normalize()
-    version = st.session_state.get("data_version", "")
-
-    def _show():
-        p = _payload(version, str(pd.Timestamp(day).date()), is_live_day)
-        components.html(_html(p), height=1330, scrolling=True)
 
     if is_live_day:
-        st.fragment(run_every=300)(_live_refresh(_show))()
+        @st.fragment(run_every=60)
+        def _live():
+            ui.maybe_update()
+            p = _payload(ui.data_version(), str(today.date()), True)
+            _embed(_html(p))
+        _live()
     else:
-        _show()
+        p = _payload(ui.data_version(), str(pd.Timestamp(day).date()), False)
+        _embed(_html(p))
     st.caption(ui.DISCLAIMER)
-
-
-def _live_refresh(show):
-    def inner():
-        if ui.now_vn() - ui.demo().last_bar > pd.Timedelta(minutes=10):
-            ui.update_data()
-        show()
-    return inner

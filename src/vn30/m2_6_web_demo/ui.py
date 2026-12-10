@@ -45,13 +45,25 @@ CSS = """
 
 
 # ----------------------------------------------------------------------------- dữ liệu
-@st.cache_resource(show_spinner="Đang nạp mô hình và dữ liệu…")
+# Trạng thái dùng chung cho mọi người đang mở app (một tiến trình server): phiên bản dữ liệu và lần tải gần nhất.
+import os
+import threading
+import time
+
+_LOCK = threading.Lock()
+_LIVE = {"version": "", "last_try": 0.0, "ok": None, "msg": "", "at": None}
+FAKE_NOW = os.environ.get("VN30_DEMO_NOW")      # chỉ để thử chế độ live ngoài giờ, vd "2026-12-04 10:32"
+
+
+@st.cache_resource(show_spinner="Đang nạp mô hình và dữ liệu…", max_entries=2)
 def get_demo(version: str = "") -> E.Demo:
-    return E.load_demo(live=True)
+    until = pd.Timestamp(FAKE_NOW) if FAKE_NOW else None
+    return E.load_demo(live=True, until=until)
 
 
 def demo() -> E.Demo:
-    return get_demo(st.session_state.get("data_version", ""))
+    maybe_update()
+    return get_demo(_LIVE["version"])
 
 
 @st.cache_data(show_spinner=False)
@@ -60,7 +72,7 @@ def paper_tables():
 
 
 def now_vn() -> pd.Timestamp:
-    return pd.Timestamp.now(tz=TZ).tz_localize(None)
+    return pd.Timestamp(FAKE_NOW) if FAKE_NOW else pd.Timestamp.now(tz=TZ).tz_localize(None)
 
 
 def market_open(ts: pd.Timestamp | None = None) -> bool:
@@ -74,17 +86,72 @@ def is_live(d: E.Demo) -> bool:
     return market_open(n) and d.last_bar.normalize() == n.normalize()
 
 
-def update_data() -> tuple[bool, str]:
-    """Tải nến mới từ DNSE vào data/live/. Lỗi mạng thì giữ dữ liệu cũ."""
-    from vn30.m2_2_du_lieu.live import update_live
+def _last_trading_day(n: pd.Timestamp) -> pd.Timestamp:
+    d = n.normalize()
+    if n.dayofweek >= 5 or n.strftime("%H:%M") < "14:50":
+        d -= pd.Timedelta(days=1)
+    while d.dayofweek >= 5:
+        d -= pd.Timedelta(days=1)
+    return d
+
+
+def data_stale(last_bar: pd.Timestamp) -> bool:
+    """Có nến mới đáng lẽ đã đóng mà dữ liệu chưa có không."""
+    n = now_vn()
+    if market_open(n):
+        return n - (last_bar + pd.Timedelta(minutes=5)) > pd.Timedelta(minutes=1)
+    return last_bar.normalize() < _last_trading_day(n)
+
+
+def maybe_update(force: bool = False) -> None:
+    """Tự tải nến mới từ DNSE khi dữ liệu cũ (tối đa 1 lần/phút trong giờ giao dịch, 15 phút ngoài giờ)."""
+    if FAKE_NOW:
+        return
+    gap = 60 if market_open() else 900
+    if not force and time.time() - _LIVE["last_try"] < gap:
+        return
     try:
-        info = update_live(E.ROOT / "data")
-    except Exception as e:  # noqa: BLE001
-        return False, f"Không cập nhật được từ DNSE ({type(e).__name__}). Đang dùng dữ liệu đã lưu."
-    new = sum(v["nen_moi_lan_nay"] for v in info["chuoi"].values())
-    st.session_state["data_version"] = info["cap_nhat_luc"]
-    st.cache_resource.clear()
-    return True, f"Đã cập nhật: thêm {new} nến mới." if new else "Dữ liệu đã mới nhất."
+        last = get_demo(_LIVE["version"]).last_bar
+    except Exception:  # noqa: BLE001
+        return
+    if not force and not data_stale(last):
+        return
+    if not _LOCK.acquire(blocking=False):
+        return
+    try:
+        _LIVE["last_try"] = time.time()
+        from vn30.m2_2_du_lieu.live import update_live
+        try:
+            info = update_live(E.ROOT / "data")
+            new = sum(v["nen_moi_lan_nay"] for v in info["chuoi"].values())
+            _LIVE.update(ok=True, at=now_vn(), msg=f"thêm {new} nến mới" if new else "đã mới nhất")
+            if new:
+                _LIVE["version"] = info["cap_nhat_luc"]
+        except Exception as e:  # noqa: BLE001
+            _LIVE.update(ok=False, at=now_vn(), msg=f"không kết nối được DNSE ({type(e).__name__})")
+    finally:
+        _LOCK.release()
+
+
+def data_version() -> str:
+    return _LIVE["version"]
+
+
+def update_data() -> tuple[bool, str]:
+    """Nút bấm tải nến mới ngay."""
+    _LIVE["last_try"] = 0.0
+    maybe_update(force=True)
+    return bool(_LIVE["ok"]), ("Đã cập nhật: " if _LIVE["ok"] else "") + _LIVE["msg"]
+
+
+def live_status() -> str:
+    if FAKE_NOW:
+        return f"Chế độ thử: giả lập thời điểm {FAKE_NOW}"
+    if _LIVE["at"] is None:
+        return "Chưa tải dữ liệu mới trong lần chạy này"
+    t = pd.Timestamp(_LIVE["at"]).strftime("%H:%M:%S")
+    return (f"DNSE · lần tải gần nhất {t}: {_LIVE['msg']}" if _LIVE["ok"]
+            else f"Lần tải {t}: {_LIVE['msg']}. Đang dùng dữ liệu đã lưu.")
 
 
 # ----------------------------------------------------------------------------- định dạng
@@ -170,6 +237,7 @@ def sidebar(d: E.Demo):
         live = is_live(d)
         st.markdown(("🟢 **Đang giao dịch** · dữ liệu live" if live else "⚪ **Ngoài giờ** · chế độ phát lại"))
         st.caption(f"Nến mới nhất: {hhmm(d.last_bar)} {dmy(d.last_bar)}")
+        st.caption(live_status())
         if st.button("Tải nến mới từ DNSE", use_container_width=True):
             ok, msg = update_data()
             (st.success if ok else st.warning)(msg)
