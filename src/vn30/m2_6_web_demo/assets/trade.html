@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#f6f8fb;--card:#fff;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--up:#16a34a;--down:#dc2626;--flat:#64748b;--acc:#2563eb;--warn:#b45309}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Inter","Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:14px}
+button{font-family:inherit}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px;background:#0f172a;color:#fff;border-radius:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-size:16px}
+.logo{background:#2563eb;padding:3px 8px;border-radius:8px;font-weight:800;letter-spacing:.5px}
+.tag{background:#fbbf24;color:#422006;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.sess{display:flex;align-items:center;gap:10px;font-size:13px;color:#cbd5e1}
+.clock{font-variant-numeric:tabular-nums;background:#1e293b;color:#fff;padding:4px 10px;border-radius:8px;font-size:18px;font-weight:700}
+.badge{padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"chart side" "hist side";grid-template-rows:auto 1fr;gap:0 12px;margin-top:12px;align-items:start}
+.a-chart{grid-area:chart}.a-hist{grid-area:hist}.a-side{grid-area:side;display:flex;flex-direction:column}
+@media (max-width:900px){.grid{grid-template-columns:1fr;grid-template-rows:auto;grid-template-areas:"chart" "side" "hist"}#chart{height:260px}
+ .c-ai{order:1}.c-ticket{order:2}.c-acct{order:3}.disc{order:4}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.card h3{margin:0 0 8px 0;font-size:14px}
+.charthead{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.px{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.chg{font-weight:700;margin-left:6px}
+.legend{display:flex;gap:12px;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:4px;vertical-align:middle}
+#chart{height:330px;position:relative}
+.empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:15px;text-align:center;padding:20px;z-index:3;pointer-events:none}
+.controls{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.ctl{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;cursor:pointer;font-size:14px;font-weight:600}
+.ctl:hover{background:#f1f5f9}
+.ctl.primary{background:var(--acc);color:#fff;border-color:var(--acc);min-width:110px}
+.ctl:disabled{opacity:.45;cursor:not-allowed}
+.progress{flex:1;min-width:120px;height:6px;background:#e2e8f0;border-radius:4px;overflow:hidden}
+.progress>div{height:100%;background:var(--acc);width:0}
+select{border:1px solid var(--line);border-radius:10px;padding:7px 8px;font-size:13px;background:#fff}
+.kv{display:flex;justify-content:space-between;padding:4px 0;font-size:13px}
+.kv b{font-variant-numeric:tabular-nums}
+.big{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+.muted{color:var(--muted);font-size:12px}
+.pos{padding:8px 10px;border-radius:10px;background:#f8fafc;margin-top:6px;font-size:13px}
+.ai .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.ai .verdict{font-size:22px;font-weight:800;padding:4px 12px;border-radius:10px;display:inline-block}
+.ai p{margin:6px 0;line-height:1.45}
+.mbar{margin:6px 0}
+.mbar .lab{display:flex;justify-content:space-between;font-size:12px;color:#334155}
+.mbar .track{height:9px;background:#eef2f7;border-radius:5px;overflow:hidden;margin-top:3px}
+.mbar .fill{height:100%;border-radius:5px}
+details{margin-top:6px} summary{cursor:pointer;color:var(--acc);font-size:13px}
+details ul{margin:6px 0 0 18px;padding:0;color:#334155;line-height:1.45}
+.qty{display:flex;align-items:center;gap:8px;margin:6px 0 10px}
+.qty button{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:18px;cursor:pointer}
+#qty{min-width:30px;text-align:center;font-size:18px;font-weight:800}
+#marginNote{margin-left:auto}
+.trade{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.buy,.sell{border:none;border-radius:12px;padding:12px 6px;color:#fff;font-size:16px;font-weight:800;cursor:pointer}
+.buy{background:var(--up)} .sell{background:var(--down)}
+.buy:hover{filter:brightness(1.08)} .sell:hover{filter:brightness(1.08)}
+.buy:disabled,.sell:disabled{opacity:.45;cursor:not-allowed}
+.closebtn{width:100%;margin-top:8px;border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px;font-weight:700;cursor:pointer}
+.pending{margin-top:8px;padding:8px 10px;border-radius:10px;background:#eff6ff;color:#1e3a8a;font-size:12.5px;display:none}
+.switch{display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:13px}
+.switch input{width:40px;height:22px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+th{color:var(--muted);font-weight:600}
+.up{color:var(--up)} .down{color:var(--down)}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90%;z-index:50}
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;z-index:40;padding:16px}
+.modal{background:#fff;border-radius:18px;max-width:520px;width:100%;padding:22px 22px 18px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.modal h2{margin:0 0 6px;font-size:20px}
+.steps{margin:12px 0;padding:0;list-style:none}
+.steps li{display:flex;gap:10px;margin:10px 0;line-height:1.45}
+.steps .n{flex:0 0 26px;height:26px;border-radius:50%;background:#dbeafe;color:#1d4ed8;font-weight:800;display:flex;align-items:center;justify-content:center}
+.sumgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.sumgrid div{border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.sumgrid b{display:block;font-size:18px;margin-top:4px}
+.mbtn{border:none;background:var(--acc);color:#fff;border-radius:12px;padding:11px 16px;font-weight:700;font-size:15px;cursor:pointer}
+.mbtn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.disc{font-size:11.5px;color:var(--muted);text-align:center;margin:4px 0 0}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="brand"><span class="logo">VN30</span><b>Forecast AI</b><span class="tag">Giao dịch thử · tiền ảo</span></div>
+    <div class="sess"><span id="sessLabel"></span><span id="modeBadge" class="badge"></span><span id="clock" class="clock">--:--</span></div>
+  </header>
+
+  <main class="grid">
+    <section class="a-chart">
+      <div class="card">
+        <div class="charthead">
+          <div><span class="muted">Hợp đồng tương lai VN30F1M</span><br><span id="lastPx" class="px">–</span><span id="chg" class="chg"></span></div>
+          <div class="legend"><span><i style="background:#16a34a"></i>Nến VN30F1M</span><span><i style="background:#94a3b8"></i>Chỉ số VN30</span><span><i style="background:#2563eb"></i>AI dự báo VN30</span></div>
+        </div>
+        <div id="chart"><div id="empty" class="empty">Phiên chưa bắt đầu.<br>Bấm ▶ Phát để thị trường chạy, mỗi bước là 5 phút.</div></div>
+        <div class="controls">
+          <button class="ctl" id="bStart" title="Về đầu phiên">⏮</button>
+          <button class="ctl primary" id="bPlay">▶ Phát</button>
+          <button class="ctl" id="bStep" title="Tiến 5 phút">+5 phút</button>
+          <button class="ctl" id="bEnd" title="Tới cuối phiên">⏭ Cuối phiên</button>
+          <select id="speed" title="Tốc độ phát"><option value="1400">Chậm</option><option value="700" selected>Vừa</option><option value="250">Nhanh</option></select>
+          <div class="progress"><div id="prog"></div></div>
+        </div>
+      </div>
+    </section>
+    <section class="a-hist">
+      <div class="card">
+        <h3>Lịch sử lệnh của bạn</h3>
+        <table><thead><tr><th>Giờ khớp</th><th>Lệnh</th><th>SL</th><th>Giá khớp</th><th>Phí + thuế</th><th>Lãi/lỗ chốt</th></tr></thead><tbody id="orders"><tr><td colspan="6" class="muted">Chưa có lệnh nào.</td></tr></tbody></table>
+      </div>
+    </section>
+
+    <aside class="a-side">
+      <div class="card c-acct">
+        <h3>Tài khoản ảo của bạn</h3>
+        <div class="muted">Tài sản ròng</div>
+        <div class="big" id="equity">100.000.000 đ</div>
+        <div class="kv"><span>Lãi/lỗ hôm nay</span><b id="pnl">0 đ</b></div>
+        <div class="kv"><span>Phí + thuế đã trả</span><b id="fees">0 đ</b></div>
+        <div class="pos" id="posBox">Chưa có vị thế.</div>
+      </div>
+
+      <div class="card ai c-ai" id="aiCard">
+        <div class="head"><h3 style="margin:0">AI gợi ý</h3><span class="muted" id="aiTime"></span></div>
+        <div id="aiBody" class="muted">AI sẽ đưa gợi ý đầu tiên sau khi chỉ số VN30 có nến đầu phiên (09:15–09:20).</div>
+      </div>
+
+      <div class="card c-ticket">
+        <h3>Đặt lệnh</h3>
+        <div class="muted">Số hợp đồng</div>
+        <div class="qty"><button id="qMinus">−</button><span id="qty">1</span><button id="qPlus">+</button><span class="muted" id="marginNote"></span></div>
+        <div class="trade"><button class="buy" id="bBuy">MUA<br><small style="font-weight:600">Long · cược tăng</small></button><button class="sell" id="bSell">BÁN<br><small style="font-weight:600">Short · cược giảm</small></button></div>
+        <button class="closebtn" id="bClose">Đóng vị thế</button>
+        <div class="pending" id="pending"></div>
+        <div class="muted" style="margin-top:8px" id="feeNote"></div>
+        <label class="switch"><span><b>Tự động làm theo AI</b><br><span class="muted">Lệnh của AI cũng được đặt vào tài khoản của bạn</span></span><input type="checkbox" id="auto"></label>
+      </div>
+      <p class="disc">Môi trường giả lập với dữ liệu thật của HOSE/HNX. Kết quả nghiên cứu, không phải khuyến nghị đầu tư.</p>
+    </aside>
+  </main>
+  <div id="toast"></div>
+  <div class="overlay" id="overlay"><div class="modal" id="modal"></div></div>
+</div>
+<script>/*__LWC__*/</script>
+<script>
+const D = /*__DATA__*/;
+const C = D.costs, MULT = C.multiplier, TICK = C.tick_size;
+const nf0 = new Intl.NumberFormat('vi-VN', {maximumFractionDigits: 0});
+const nf1 = new Intl.NumberFormat('vi-VN', {minimumFractionDigits: 1, maximumFractionDigits: 1});
+const nf2 = new Intl.NumberFormat('vi-VN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const vnd = x => nf0.format(Math.round(x)) + ' đ';
+const sgn = x => (x > 0 ? '+' : '') ;
+const mins = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
+const hhmm = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+const BASE = 946684800;  // mốc thời gian giả cho biểu đồ; chỉ hiển thị giờ:phút
+const T = m => BASE + m * 60;
+const $ = id => document.getElementById(id);
+
+// ------------------------------------------------------------------ dữ liệu phiên
+const F = D.f1m.map(b => ({...b, s: mins(b.t), e: mins(b.t) + 5}));
+const V = D.vn30.map(b => ({...b, s: mins(b.t), e: mins(b.t) + 5}));
+const DEC = D.decisions.map(d => ({...d, dm: mins(d.dec), tm: mins(d.target)}));
+const stepSet = new Set([...F.map(b => b.e), ...V.map(b => b.e)]);
+const START = 9 * 60;
+const STEPS = [START, ...[...stepSet].sort((a, b) => a - b)];
+const LAST = STEPS.length - 1;
+
+// ------------------------------------------------------------------ tài khoản (bạn và AI dùng cùng một cách tính)
+const newAcct = () => ({pos: 0, avg: 0, realized: 0, fees: 0, pending: [], log: []});
+let me = newAcct(), ai = newAcct();
+let k = 0, timer = null, ended = false, qty = 1, markers = [];
+
+function taxPerContract(px) { return C.tax_rate * px * MULT * C.im_rate * C.tax_base_factor; }
+function feePerContract(px) { return C.hnx_fee_side + C.broker_fee_side + C.vsdc_fee_side + taxPerContract(px); }
+function lastF() { const c = clock(); let b = null; for (const x of F) if (x.e <= c) b = x; return b; }
+function markPx() { const b = lastF(); return b ? b.c : (F.length ? F[0].o : 0); }
+function unreal(a) { return a.pos ? a.pos * (markPx() - a.avg) * MULT : 0; }
+function equity(a) { return C.initial_capital + a.realized - a.fees + unreal(a); }
+function clock() { return STEPS[k]; }
+function nextBar(after) { return F.find(b => b.s >= after); }
+
+function fill(a, side, n, rawPx, when, who) {
+  const px = +(rawPx + side * TICK * C.slippage_ticks).toFixed(1);   // trượt giá 1 bước giá, bất lợi cho người đặt
+  const fee = feePerContract(px) * n;
+  let realized = 0;
+  if (a.pos === 0 || Math.sign(a.pos) === side) {
+    a.avg = (a.avg * Math.abs(a.pos) + px * n) / (Math.abs(a.pos) + n);
+    a.pos += side * n;
+  } else {
+    const closeN = Math.min(n, Math.abs(a.pos));
+    realized = closeN * (px - a.avg) * Math.sign(a.pos) * MULT;
+    a.realized += realized;
+    const rest = n - closeN;
+    a.pos += side * closeN;
+    if (a.pos === 0) a.avg = 0;
+    if (rest > 0) { a.pos = side * rest; a.avg = px; }
+  }
+  a.fees += fee;
+  a.log.push({t: hhmm(when), side, n, px, fee, realized});
+  if (who) markers.push({time: T(when), position: side > 0 ? 'belowBar' : 'aboveBar', color: who === 'ai' ? '#2563eb' : (side > 0 ? '#16a34a' : '#dc2626'),
+                         shape: side > 0 ? 'arrowUp' : 'arrowDown', text: (who === 'ai' ? 'AI ' : 'Bạn ') + (side > 0 ? 'mua' : 'bán')});
+}
+
+function processFills(a, bar, who) {
+  const keep = [];
+  for (const o of a.pending) {
+    if (o.at <= bar.s) fill(a, o.side, o.n, bar.o, bar.s, who); else keep.push(o);
+  }
+  a.pending = keep;
+}
+
+function closeAll(a, who, px, when) {
+  a.pending = [];
+  if (a.pos !== 0) fill(a, -Math.sign(a.pos), Math.abs(a.pos), px, when, who);
+}
+
+function aiContracts(px) {
+  const k_ = Math.floor(equity(ai) * C.capital_utilization / (px * MULT * C.im_rate * C.margin_safety_factor));
+  return Math.max(0, Math.min(C.max_contracts_ai, k_));
+}
+
+function aiAct(d) {          // quy tắc của nghiên cứu: tín hiệu mới thì đảo/mở vị thế, HOLD thì giữ nguyên
+  if (!d || d.signal === 0) return;
+  const want = d.signal, cur = Math.sign(ai.pos);
+  if (cur === want) return;
+  const nb = nextBar(d.dm); if (!nb) return;
+  const n = aiContracts(markPx());
+  const orders = [];
+  if (cur !== 0) orders.push({side: want, n: Math.abs(ai.pos), at: d.dm});
+  if (n > 0) orders.push({side: want, n, at: d.dm});
+  ai.pending.push(...orders);
+  if ($('auto').checked && !D.live) {
+    const curMe = Math.sign(me.pos);
+    if (curMe !== want) {
+      if (curMe !== 0) me.pending.push({side: want, n: Math.abs(me.pos), at: d.dm});
+      if (n > 0) me.pending.push({side: want, n, at: d.dm, auto: true});
+      toast(`Tự động theo AI: đặt lệnh ${want > 0 ? 'MUA' : 'BÁN'} ${n} HĐ, khớp ở giá mở nến ${nb.t}.`);
+    }
+  }
+}
+
+// ------------------------------------------------------------------ biểu đồ
+const chart = LightweightCharts.createChart($('chart'), {
+  layout: {background: {color: '#ffffff'}, textColor: '#334155', fontFamily: 'Inter, Segoe UI, Roboto, sans-serif'},
+  grid: {vertLines: {color: '#f1f5f9'}, horzLines: {color: '#f1f5f9'}},
+  rightPriceScale: {borderColor: '#e2e8f0'},
+  timeScale: {borderColor: '#e2e8f0', timeVisible: true, secondsVisible: false, rightOffset: 3, barSpacing: 10,
+              tickMarkFormatter: t => hhmm(Math.round((t - BASE) / 60))},
+  localization: {timeFormatter: t => hhmm(Math.round((t - BASE) / 60)), priceFormatter: p => nf1.format(p)},
+  crosshair: {mode: 0}, autoSize: true,
+});
+const sF = chart.addCandlestickSeries({upColor: '#16a34a', downColor: '#dc2626', borderVisible: false, wickUpColor: '#16a34a', wickDownColor: '#dc2626'});
+const sV = chart.addLineSeries({color: '#94a3b8', lineWidth: 2, priceLineVisible: false, lastValueVisible: false});
+const sA = chart.addLineSeries({color: '#2563eb', lineWidth: 2, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, pointMarkersVisible: true, pointMarkersRadius: 3});
+let avgLine = null;
+
+function drawChart() {
+  const c = clock();
+  const fb = F.filter(b => b.e <= c);
+  sF.setData(fb.map(b => ({time: T(b.s), open: b.o, high: b.h, low: b.l, close: b.c})));
+  sV.setData(V.filter(b => b.e <= c).map(b => ({time: T(b.s), value: b.c})));
+  sA.setData(DEC.filter(d => d.dm <= c).map(d => ({time: T(d.tm), value: d.pred})));
+  sF.setMarkers(markers.filter(m => m.time <= T(c)).sort((a, b) => a.time - b.time));
+  if (avgLine) { sF.removePriceLine(avgLine); avgLine = null; }
+  if (me.pos !== 0) avgLine = sF.createPriceLine({price: me.avg, color: me.pos > 0 ? '#16a34a' : '#dc2626', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: 'Giá vốn của bạn'});
+  $('empty').style.display = fb.length ? 'none' : 'flex';
+  if (fb.length) chart.timeScale().fitContent();
+}
+
+// ------------------------------------------------------------------ hiển thị
+function currentDecision() {
+  const c = clock(); let d = null;
+  for (const x of DEC) if (x.dm <= c) d = x;
+  return d && c - d.dm <= 10 ? d : null;
+}
+
+function renderAI() {
+  const d = currentDecision();
+  if (!d) {
+    $('aiTime').textContent = '';
+    $('aiBody').innerHTML = clock() >= 14 * 60 + 40 ? '<span class="muted">Phiên đã kết thúc, AI không đưa thêm gợi ý.</span>'
+      : '<span class="muted">AI sẽ đưa gợi ý đầu tiên sau khi chỉ số VN30 có nến đầu phiên (09:15–09:20).</span>';
+    return;
+  }
+  let label, color;
+  if (d.signal === 1) { label = 'MUA'; color = 'var(--up)'; }
+  else if (d.signal === -1) { label = 'BÁN'; color = 'var(--down)'; }
+  else if (ai.pos > 0) { label = 'GIỮ LONG'; color = 'var(--up)'; }
+  else if (ai.pos < 0) { label = 'GIỮ SHORT'; color = 'var(--down)'; }
+  else { label = 'ĐỨNG NGOÀI'; color = 'var(--flat)'; }
+  const lean = d.f_bps >= 0 ? 'tăng' : 'giảm';
+  const enough = d.cost_vnd !== null && d.gain_vnd > d.cost_vnd;
+  const vmax = Math.max(d.gain_vnd, d.cost_vnd || 0, 1);
+  const diff = d.pred - d.prev;
+  $('aiTime').textContent = 'lúc ' + d.dec;
+  const box = document.createElement('div');
+  box.innerHTML = `
+    <span class="verdict" style="background:${color}1f;color:${color}">${label}</span>
+    <p>AI dự báo hợp đồng tương lai <b>${lean}</b> khoảng <b>${vnd(d.gain_vnd)}</b> mỗi hợp đồng trong 5 phút tới.</p>
+    <div class="mbar"><div class="lab"><span>Lời dự kiến / HĐ</span><span>${vnd(d.gain_vnd)}</span></div><div class="track"><div class="fill" style="width:${100 * d.gain_vnd / vmax}%;background:${enough ? 'var(--up)' : 'var(--acc)'}"></div></div></div>
+    <div class="mbar"><div class="lab"><span>Phí mua + bán và khoảng an toàn / HĐ</span><span>${d.cost_vnd === null ? '–' : vnd(d.cost_vnd)}</span></div><div class="track"><div class="fill" style="width:${100 * (d.cost_vnd || 0) / vmax}%;background:#94a3b8"></div></div></div>
+    <p><b>${enough ? 'Lời dự kiến vượt chi phí, AI vào lệnh.' : 'Lời dự kiến không đủ bù phí, nên AI không vào lệnh.'}</b></p>
+    <p class="muted">VN30 nến ${d.target}: AI dự báo ${nf2.format(d.pred)} (${sgn(diff)}${nf2.format(diff)} điểm)</p>`;
+  const det = document.createElement('details');
+  const sm = document.createElement('summary'); sm.textContent = 'Vì sao AI nghĩ vậy?'; det.appendChild(sm);
+  const ul = document.createElement('ul');
+  d.reasons.forEach(r => { const li = document.createElement('li'); li.textContent = r; ul.appendChild(li); });
+  det.appendChild(ul); box.appendChild(det);
+  const acc = accuracyToday();
+  if (acc.n) { const p = document.createElement('p'); p.className = 'muted'; p.textContent = `Hôm nay AI đoán đúng chiều VN30 ${acc.ok}/${acc.n} lần.`; box.appendChild(p); }
+  $('aiBody').replaceChildren(box);
+}
+
+function accuracyToday() {
+  const c = clock(); let ok = 0, n = 0;
+  for (const d of DEC) {
+    if (d.actual === null || d.tm + 5 > c || d.actual === d.prev) continue;
+    n++; if (Math.sign(d.actual - d.prev) === Math.sign(d.pred - d.prev)) ok++;
+  }
+  return {ok, n};
+}
+
+function renderAccount() {
+  const eq = equity(me), pnl = eq - C.initial_capital;
+  $('equity').textContent = vnd(eq);
+  $('pnl').textContent = sgn(pnl) + vnd(pnl); $('pnl').className = pnl > 0 ? 'up' : pnl < 0 ? 'down' : '';
+  $('fees').textContent = vnd(me.fees);
+  if (me.pos === 0) $('posBox').textContent = 'Chưa có vị thế.';
+  else {
+    const u = unreal(me);
+    $('posBox').innerHTML = `<b class="${me.pos > 0 ? 'up' : 'down'}">${me.pos > 0 ? 'LONG' : 'SHORT'} ${Math.abs(me.pos)} HĐ</b> · giá vốn ${nf1.format(me.avg)}<br>Lãi/lỗ tạm tính: <b class="${u >= 0 ? 'up' : 'down'}">${sgn(u)}${vnd(u)}</b>`;
+  }
+  const px = markPx();
+  const perMargin = px * MULT * C.im_rate;
+  $('marginNote').textContent = px ? `Ký quỹ ~${nf1.format(perMargin / 1e6)} triệu/HĐ` : '';
+  $('feeNote').textContent = px ? `Phí + thuế mỗi lần mua hoặc bán: ~${vnd(feePerContract(px))}/HĐ, cộng trượt giá 1 bước giá (${vnd(TICK * MULT)}/HĐ).` : '';
+  const pend = me.pending;
+  if (pend.length) {
+    const nb = nextBar(pend[0].at);
+    $('pending').style.display = 'block';
+    $('pending').textContent = `Lệnh chờ khớp: ${pend.map(o => (o.side > 0 ? 'MUA ' : 'BÁN ') + o.n + ' HĐ').join(', ')} ở giá mở nến ${nb ? nb.t : '–'}. ` + (timer ? '' : 'Bấm ▶ Phát hoặc +5 phút để lệnh khớp.');
+  } else $('pending').style.display = 'none';
+  const rows = me.log.slice().reverse().map(o => `<tr><td>${o.t}</td><td class="${o.side > 0 ? 'up' : 'down'}"><b>${o.side > 0 ? 'MUA' : 'BÁN'}</b></td><td>${o.n}</td><td>${nf1.format(o.px)}</td><td>${vnd(o.fee)}</td><td class="${o.realized > 0 ? 'up' : o.realized < 0 ? 'down' : ''}">${o.realized ? sgn(o.realized) + vnd(o.realized) : '–'}</td></tr>`);
+  $('orders').innerHTML = rows.length ? rows.join('') : '<tr><td colspan="6" class="muted">Chưa có lệnh nào.</td></tr>';
+}
+
+function renderTop() {
+  $('clock').textContent = hhmm(clock());
+  $('prog').style.width = (100 * k / LAST) + '%';
+  const b = lastF();
+  if (b) {
+    const first = F[0].o, ch = b.c - first;
+    $('lastPx').textContent = nf1.format(b.c);
+    $('chg').textContent = `${sgn(ch)}${nf1.format(ch)} (${sgn(ch)}${nf2.format(100 * ch / first)}%)`;
+    $('chg').className = 'chg ' + (ch >= 0 ? 'up' : 'down');
+  } else { $('lastPx').textContent = '–'; $('chg').textContent = ''; }
+  const tradeOff = D.live || ended || !nextBar(clock());
+  ['bBuy', 'bSell'].forEach(id => $(id).disabled = tradeOff);
+  $('bClose').disabled = tradeOff || me.pos === 0;
+  $('bPlay').disabled = D.live || ended; $('bStep').disabled = D.live || ended; $('bEnd').disabled = D.live || ended;
+  $('bPlay').textContent = timer ? '⏸ Tạm dừng' : '▶ Phát';
+}
+
+function render() { drawChart(); renderTop(); renderAccount(); renderAI(); }
+
+// ------------------------------------------------------------------ tiến thời gian
+function advance() {
+  if (k >= LAST) return;
+  const prev = clock();
+  k++;
+  const c = clock();
+  for (const bar of F.filter(b => b.e > prev && b.e <= c)) { processFills(me, bar, 'me'); processFills(ai, bar, 'ai'); }
+  for (const d of DEC.filter(x => x.dm > prev && x.dm <= c)) aiAct(d);
+  if (k === LAST) endSession();
+  render();
+}
+
+function endSession() {
+  stop();
+  const lb = F[F.length - 1];
+  const hadPos = me.pos !== 0;
+  closeAll(me, 'me', lb.c, lb.s); closeAll(ai, 'ai', lb.c, lb.s);
+  ended = true;
+  if (hadPos) toast('Hết phiên: vị thế của bạn được tự đóng ở giá đóng cửa (ATC).');
+  setTimeout(showSummary, 400);
+}
+
+function play() { if (timer || ended) return; timer = setInterval(() => { advance(); if (k >= LAST) stop(); }, +$('speed').value); render(); }
+function stop() { if (timer) { clearInterval(timer); timer = null; } renderTop(); }
+function reset() { stop(); k = 0; me = newAcct(); ai = newAcct(); markers = []; ended = false; closeModal(); render(); }
+
+// ------------------------------------------------------------------ đặt lệnh
+function order(side) {
+  const nb = nextBar(clock());
+  if (!nb) { toast('Không còn nến để khớp lệnh trong phiên này.'); return; }
+  const px = markPx() || nb.o;
+  const after = me.pos + side * qty + me.pending.reduce((s, o) => s + o.side * o.n, 0);
+  const need = Math.abs(after) * px * MULT * C.im_rate;
+  if (need > equity(me)) { toast(`Không đủ ký quỹ: mỗi hợp đồng cần khoảng ${nf1.format(px * MULT * C.im_rate / 1e6)} triệu.`); return; }
+  me.pending.push({side, n: qty, at: clock()});
+  toast(`Đã đặt lệnh ${side > 0 ? 'MUA' : 'BÁN'} ${qty} HĐ. Lệnh sẽ khớp ở giá mở nến ${nb.t}.`);
+  renderAccount();
+}
+function closePos() { if (me.pos === 0) return; const side = -Math.sign(me.pos), n = Math.abs(me.pos); me.pending.push({side, n, at: clock()}); toast('Đã đặt lệnh đóng vị thế, khớp ở giá mở nến kế tiếp.'); renderAccount(); }
+
+// ------------------------------------------------------------------ hộp thoại
+function openModal(html) { $('modal').innerHTML = html; $('overlay').style.display = 'flex'; }
+function closeModal() { $('overlay').style.display = 'none'; }
+let toastT = null;
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => t.style.opacity = 0, 3200); }
+
+function showSummary() {
+  const mine = equity(me) - C.initial_capital, aip = equity(ai) - C.initial_capital, acc = accuracyToday();
+  const cls = x => x > 0 ? 'up' : x < 0 ? 'down' : '';
+  openModal(`<h2>Kết thúc phiên ${D.day}</h2>
+    <div class="muted">Mọi vị thế đã được đóng ở giá ATC. Kết quả sau phí, thuế và trượt giá:</div>
+    <div class="sumgrid">
+      <div>Bạn<b class="${cls(mine)}">${sgn(mine)}${vnd(mine)}</b><span class="muted">${me.log.length} lần khớp</span></div>
+      <div>Làm theo AI<b class="${cls(aip)}">${sgn(aip)}${vnd(aip)}</b><span class="muted">${ai.log.length} lần khớp</span></div>
+      <div>Đứng ngoài<b>0 đ</b><span class="muted">không giao dịch</span></div>
+    </div>
+    <p style="line-height:1.5">Hôm nay AI đoán đúng chiều VN30 <b>${acc.ok}/${acc.n}</b> lần. Trong nghiên cứu (6 tháng Test), AI đoán VN30 đúng khoảng 59%,
+    nhưng trên hợp đồng tương lai chỉ khoảng 51%, và lợi thế đó nhỏ hơn phí giao dịch, nên phần lớn thời gian AI chọn đứng ngoài.</p>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="mbtn ghost" onclick="closeModal()">Xem lại biểu đồ</button><button class="mbtn" onclick="reset()">Chơi lại phiên này</button></div>`);
+}
+
+function onboarding() {
+  openModal(`<h2>Chào mừng đến sàn giao dịch thử</h2>
+    <div class="muted">Thử giao dịch hợp đồng tương lai VN30 với tiền ảo, có AI gợi ý bên cạnh.</div>
+    <ul class="steps">
+      <li><span class="n">1</span><span>Bạn có <b>100 triệu tiền ảo</b>. Chọn một phiên đã qua ở phía trên, rồi bấm <b>▶ Phát</b>: thị trường chạy lại, mỗi bước là 5 phút.</span></li>
+      <li><span class="n">2</span><span>Bấm <b>MUA</b> nếu nghĩ giá sẽ tăng, <b>BÁN</b> nếu nghĩ giá sẽ giảm. Lệnh khớp ở giá mở của nến kế tiếp, có tính phí, thuế và trượt giá như thật.</span></li>
+      <li><span class="n">3</span><span>Xem thẻ <b>AI gợi ý</b>: AI cho biết dự kiến lời bao nhiêu và có đủ bù phí không. Cuối phiên, bạn so kết quả của mình với AI.</span></li>
+    </ul>
+    <div style="display:flex;justify-content:flex-end"><button class="mbtn" onclick="closeModal(); try{localStorage.setItem('vf_onboard_v1','1')}catch(e){}">Bắt đầu</button></div>`);
+}
+
+// ------------------------------------------------------------------ khởi động
+$('sessLabel').textContent = `${D.dow}, ${D.day}`;
+const badge = $('modeBadge');
+if (D.live) { badge.textContent = 'LIVE'; badge.style.background = '#dc2626'; }
+else if (D.period === 'after') { badge.textContent = 'Phát lại · dữ liệu mới'; badge.style.background = '#b45309'; }
+else { badge.textContent = 'Phát lại'; badge.style.background = '#334155'; }
+$('bPlay').onclick = () => timer ? stop() : play();
+$('bStep').onclick = () => { stop(); advance(); };
+$('bEnd').onclick = () => { stop(); while (k < LAST) advance(); };
+$('bStart').onclick = reset;
+$('speed').onchange = () => { if (timer) { stop(); play(); } };
+$('qMinus').onclick = () => { qty = Math.max(1, qty - 1); $('qty').textContent = qty; };
+$('qPlus').onclick = () => { qty = Math.min(10, qty + 1); $('qty').textContent = qty; };
+$('bBuy').onclick = () => order(1);
+$('bSell').onclick = () => order(-1);
+$('bClose').onclick = closePos;
+if (D.live) {
+  k = LAST; render();
+  document.querySelector('.trade').insertAdjacentHTML('beforebegin', '<div class="muted" style="margin-bottom:8px">Đang trong giờ giao dịch: màn hình hiện gợi ý AI theo thời gian thực. Muốn thử đặt lệnh, hãy chọn một phiên đã qua để phát lại.</div>');
+} else render();
+let seen = false; try { seen = localStorage.getItem('vf_onboard_v1') === '1'; } catch (e) {}
+if (!seen && !D.live) onboarding();
+</script>
+</body>
+</html>

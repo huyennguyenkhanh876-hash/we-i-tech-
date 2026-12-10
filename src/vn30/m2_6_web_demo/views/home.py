@@ -44,7 +44,7 @@ def render():
     ui.sidebar(d)
     tc, cal = d.tc, d.bundle["calibration"]
 
-    st.title("Hôm nay")
+    st.title("Tín hiệu AI theo từng thời điểm")
     live = ui.is_live(d)
     nxt = E.forecast_next(d) if live else None
 

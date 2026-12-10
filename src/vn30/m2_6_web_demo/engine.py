@@ -310,3 +310,51 @@ def markdown_tables(path: Path = ABLATION_MD) -> dict[str, pd.DataFrame]:
         elif rows:
             flush(); rows = []
     return out
+
+
+# ----------------------------------------------------------------------------- dữ liệu cho màn hình giao dịch thử
+SIM_COSTS = {"hnx_fee_side": 2700, "broker_fee_side": 2000, "vsdc_fee_side": 0, "tax_rate": 0.001,
+             "tax_base_factor": 0.5, "im_rate": 0.17, "multiplier": 100_000, "tick_size": 0.1, "slippage_ticks": 1,
+             "initial_capital": 100_000_000, "capital_utilization": 0.8, "margin_safety_factor": 1.25,
+             "max_contracts_ai": 5}
+
+
+def _bars(df: pd.DataFrame) -> list[dict]:
+    return [{"t": d.strftime("%H:%M"), "o": round(float(o), 2), "h": round(float(h), 2), "l": round(float(lo), 2),
+             "c": round(float(c), 2), "v": float(v)}
+            for d, o, h, lo, c, v in zip(df["Date"], df["Open"], df["High"], df["Low"], df["Close"], df["Volume"])]
+
+
+def day_payload(demo: Demo, day, live_next: dict | None = None) -> dict:
+    """Mọi thứ màn hình giao dịch thử cần cho một phiên: nến VN30 và VN30F1M, quyết định của AI ở từng thời điểm
+    (kèm giải thích bằng tiền), chi phí mô phỏng. Không chứa thông tin của nến chưa đóng tại thời điểm quyết định:
+    phía trình duyệt chỉ hiện quyết định khi đồng hồ phát lại đã tới dec_ts."""
+    day = pd.Timestamp(day).normalize()
+    s = demo.spot[demo.spot["day"] == day]
+    f = demo.fut[demo.fut["day"] == day].dropna(subset=["Open", "Close"])
+    t = demo.table[demo.table["day"] == day]
+    mult = demo.tc["multiplier"]
+    dec = []
+    rows = [r for _, r in t.iterrows()]
+    if live_next is not None:
+        rows.append(pd.Series({**live_next, "actual_close": np.nan}))
+    for r in rows:
+        ref = float(r["ref_price"]) if np.isfinite(r["ref_price"]) else float(r["prev_close"])
+        notional = ref * mult
+        snap = snapshot(demo, pd.Timestamp(r["dec_ts"]))
+        dec.append({
+            "dec": pd.Timestamp(r["dec_ts"]).strftime("%H:%M"), "target": pd.Timestamp(r["Date"]).strftime("%H:%M"),
+            "signal": int(r["signal"]), "f_bps": round(float(r["f_hat_bps"]), 3),
+            "thr_bps": round(float(r["threshold_bps"]), 3) if np.isfinite(r["threshold_bps"]) else None,
+            "gain_vnd": round(abs(float(r["f_hat_bps"])) / 1e4 * notional),
+            "cost_vnd": round(float(r["threshold_bps"]) / 1e4 * notional) if np.isfinite(r["threshold_bps"]) else None,
+            "prev": round(float(r["prev_close"]), 2), "pred": round(float(r["pred_close"]), 2),
+            "actual": None if not np.isfinite(r.get("actual_close", np.nan)) else round(float(r["actual_close"]), 2),
+            "reasons": reasons(snap, float(r["f_hat_bps"]), float(r["threshold_bps"]), int(r["signal"])),
+        })
+    in_test = bool((day >= TEST_START) and (day < TEST_END))
+    return {"day": day.strftime("%d/%m/%Y"), "dow": ["Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy",
+                                                       "Chủ Nhật"][day.dayofweek],
+            "vn30": _bars(s), "f1m": _bars(f), "decisions": dec, "costs": SIM_COSTS,
+            "period": "test" if in_test else ("after" if day >= TEST_END else "before"),
+            "live": live_next is not None}
