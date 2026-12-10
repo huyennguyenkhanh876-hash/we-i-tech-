@@ -52,7 +52,7 @@ def render():
 
     def _show():
         p = _payload(version, str(pd.Timestamp(day).date()), is_live_day)
-        components.html(_html(p), height=1010, scrolling=True)
+        components.html(_html(p), height=1330, scrolling=True)
 
     if is_live_day:
         st.fragment(run_every=300)(_live_refresh(_show))()

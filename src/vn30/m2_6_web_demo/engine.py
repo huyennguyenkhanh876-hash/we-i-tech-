@@ -353,8 +353,20 @@ def day_payload(demo: Demo, day, live_next: dict | None = None) -> dict:
             "reasons": reasons(snap, float(r["f_hat_bps"]), float(r["threshold_bps"]), int(r["signal"])),
         })
     in_test = bool((day >= TEST_START) and (day < TEST_END))
-    return {"day": day.strftime("%d/%m/%Y"), "dow": ["Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy",
+    return {"day": day.strftime("%d/%m/%Y"), "iso": day.strftime("%Y-%m-%d"), "paper_ref": paper_reference(), "dow": ["Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy",
                                                        "Chủ Nhật"][day.dayofweek],
             "vn30": _bars(s), "f1m": _bars(f), "decisions": dec, "costs": SIM_COSTS,
             "period": "test" if in_test else ("after" if day >= TEST_END else "before"),
             "live": live_next is not None}
+
+
+def paper_reference() -> dict | None:
+    """Chỉ số của AI trên toàn bộ Test bước 5 (Bảng 4 của paper), để so với kết quả người dùng tự giao dịch."""
+    try:
+        b = read_csv(RUN / "backtest_mo_hinh_va_chuan.csv")
+    except FileNotFoundError:
+        return None
+    r = b[(b["segment"] == "Test") & b["strategy"].str.startswith("BiLSTM")].iloc[0]
+    nz = lambda x: None if pd.isna(x) else float(x)  # noqa: E731
+    return {"ret": nz(r["Net_Return_pct"]), "dd": nz(r["Max_Drawdown_pct"]), "win": nz(r["Win_Rate_pct"]),
+            "trades": int(r["Closed_Trades"]), "sharpe": nz(r["Daily_Sharpe"])}

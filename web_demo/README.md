@@ -16,6 +16,14 @@ Trang mặc định là một sàn giao dịch thử hợp đồng tương lai V
   Gợi ý chỉ hiện khi đồng hồ phát lại đã tới thời điểm AI ra quyết định, nên không lộ thông tin tương lai.
 - Công tắc **Tự động làm theo AI**: lệnh của AI (đúng quy tắc bước 5) được đặt vào tài khoản của người dùng.
 - Cuối phiên: so sánh kết quả của người dùng, của AI và của phương án đứng ngoài.
+- Thẻ **Hiệu quả giao dịch** (mục 3.3 của Thuyết minh), cho người dùng và cho AI, cùng định nghĩa với `strategy.backtest`:
+  - đường lãi/lỗ tích lũy (sau phí, thuế, trượt giá);
+  - max drawdown: mức tụt sâu nhất của vốn so với đỉnh trước đó, tính trên từng nến;
+  - tỷ lệ thắng: số lệnh (mở rồi đóng vị thế) có lãi sau phí / tổng số lệnh;
+  - Sharpe ratio: "Phiên này" ước tính từ lợi suất mỗi 5 phút, quy năm; "Tất cả phiên đã chơi" tính theo ngày, quy năm
+    (√252, như Daily_Sharpe của paper), chỉ hiện khi đã chơi ít nhất 5 phiên.
+  - "Tất cả phiên đã chơi" là sổ giao dịch lưu trong trình duyệt (localStorage), cộng dồn kết quả các phiên đã chơi xong;
+    kèm dòng tham chiếu chỉ số của AI trên toàn bộ Test (Bảng 4 của paper).
 - Các phiên có dấu ★ là lúc AI ra tín hiệu MUA/BÁN (02/11/2026 và 03/12/2026 trên tập Test).
 - Trong giờ giao dịch, phiên hôm nay ở chế độ LIVE: hiện gợi ý AI theo thời gian thực (tự tải nến mới mỗi 5 phút), không đặt lệnh.
 

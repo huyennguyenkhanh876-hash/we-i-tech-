@@ -80,6 +80,23 @@ th{color:var(--muted);font-weight:600}
 .mbtn{border:none;background:var(--acc);color:#fff;border-radius:12px;padding:11px 16px;font-weight:700;font-size:15px;cursor:pointer}
 .mbtn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
 .disc{font-size:11.5px;color:var(--muted);text-align:center;margin:4px 0 0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:none;background:#fff;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer;color:var(--muted)}
+.seg button.on{background:#0f172a;color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
+@media (max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.kpi .t{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:4px}
+.kpi .t abbr{text-decoration:none;cursor:help;border:1px solid #cbd5e1;border-radius:50%;width:15px;height:15px;font-size:10px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 15px}
+.kpi .v{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:2px}
+.kpi .s{font-size:11.5px;color:var(--muted);margin-top:2px}
+.kpi .ai{font-size:12px;color:#6d28d9;margin-top:4px;border-top:1px dashed var(--line);padding-top:4px}
+.eqchart{height:170px}
+.ref{font-size:12px;color:var(--muted);background:#f8fafc;border-radius:10px;padding:8px 10px;margin-top:8px}
+.linkbtn{border:none;background:none;color:var(--acc);cursor:pointer;font-size:12px;padding:0}
+.sumk{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}
+.sumk td,.sumk th{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right}
+.sumk td:first-child,.sumk th:first-child{text-align:left}
 </style>
 </head>
 <body>
@@ -108,6 +125,15 @@ th{color:var(--muted);font-weight:600}
       </div>
     </section>
     <section class="a-hist">
+      <div class="card">
+        <div class="charthead"><h3 style="margin:0">Hiệu quả giao dịch</h3>
+          <div class="seg"><button id="vSess" class="on">Phiên này</button><button id="vAll">Tất cả phiên đã chơi</button></div></div>
+        <div class="kpis" id="kpis"></div>
+        <div id="eqSess" class="eqchart"></div>
+        <div id="eqAll" class="eqchart" style="display:none"></div>
+        <div class="muted" id="eqNote"></div>
+        <div class="ref" id="paperRef"></div>
+      </div>
       <div class="card">
         <h3>Lịch sử lệnh của bạn</h3>
         <table><thead><tr><th>Giờ khớp</th><th>Lệnh</th><th>SL</th><th>Giá khớp</th><th>Phí + thuế</th><th>Lãi/lỗ chốt</th></tr></thead><tbody id="orders"><tr><td colspan="6" class="muted">Chưa có lệnh nào.</td></tr></tbody></table>
@@ -170,7 +196,7 @@ const STEPS = [START, ...[...stepSet].sort((a, b) => a - b)];
 const LAST = STEPS.length - 1;
 
 // ------------------------------------------------------------------ tài khoản (bạn và AI dùng cùng một cách tính)
-const newAcct = () => ({pos: 0, avg: 0, realized: 0, fees: 0, pending: [], log: []});
+const newAcct = () => ({pos: 0, avg: 0, realized: 0, fees: 0, pending: [], log: [], trades: [], cur: null, eq: [C.initial_capital]});
 let me = newAcct(), ai = newAcct();
 let k = 0, timer = null, ended = false, qty = 1, markers = [];
 
@@ -185,19 +211,22 @@ function nextBar(after) { return F.find(b => b.s >= after); }
 
 function fill(a, side, n, rawPx, when, who) {
   const px = +(rawPx + side * TICK * C.slippage_ticks).toFixed(1);   // trượt giá 1 bước giá, bất lợi cho người đặt
-  const fee = feePerContract(px) * n;
+  const feeOne = feePerContract(px), fee = feeOne * n;
   let realized = 0;
   if (a.pos === 0 || Math.sign(a.pos) === side) {
+    if (a.pos === 0) a.cur = {open: hhmm(when), dir: side, pnl: 0};
+    a.cur.pnl -= fee;
     a.avg = (a.avg * Math.abs(a.pos) + px * n) / (Math.abs(a.pos) + n);
     a.pos += side * n;
   } else {
     const closeN = Math.min(n, Math.abs(a.pos));
     realized = closeN * (px - a.avg) * Math.sign(a.pos) * MULT;
     a.realized += realized;
+    a.cur.pnl += realized - feeOne * closeN;
     const rest = n - closeN;
     a.pos += side * closeN;
-    if (a.pos === 0) a.avg = 0;
-    if (rest > 0) { a.pos = side * rest; a.avg = px; }
+    if (a.pos === 0) { a.avg = 0; a.cur.close = hhmm(when); a.trades.push(a.cur); a.cur = null; }
+    if (rest > 0) { a.pos = side * rest; a.avg = px; a.cur = {open: hhmm(when), dir: side, pnl: -feeOne * rest}; }
   }
   a.fees += fee;
   a.log.push({t: hhmm(when), side, n, px, fee, realized});
@@ -365,7 +394,122 @@ function renderTop() {
   $('bPlay').textContent = timer ? '⏸ Tạm dừng' : '▶ Phát';
 }
 
-function render() { drawChart(); renderTop(); renderAccount(); renderAI(); }
+function render() { drawChart(); renderTop(); renderAccount(); renderAI(); renderPerf(); }
+
+
+// ------------------------------------------------------------------ chỉ số hiệu quả (cùng định nghĩa với paper)
+const PER_YEAR = 252;
+function maxDD(eq) {               // % và đồng, âm hoặc 0
+  let peak = eq[0], worst = 0, worstV = 0;
+  for (const v of eq) { peak = Math.max(peak, v); const d = (v - peak) / peak; if (d < worst) { worst = d; worstV = v - peak; } }
+  return {pct: 100 * worst, vnd: worstV};
+}
+function sharpe(rets, perYear) {
+  if (rets.length < 2) return null;
+  const m = rets.reduce((s, x) => s + x, 0) / rets.length;
+  const sd = Math.sqrt(rets.reduce((s, x) => s + (x - m) ** 2, 0) / (rets.length - 1));
+  return sd > 0 ? m / sd * Math.sqrt(perYear) : null;
+}
+function winRate(trades) { const n = trades.length, w = trades.filter(t => t.pnl > 0).length; return {w, n, pct: n ? 100 * w / n : null}; }
+function sessMetrics(a) {
+  const eq = a.eq, pnl = eq[eq.length - 1] - C.initial_capital;
+  const rets = []; for (let i = 1; i < eq.length; i++) rets.push(eq[i] / eq[i - 1] - 1);
+  return {pnl, ret: 100 * pnl / C.initial_capital, dd: maxDD(eq), win: winRate(a.trades),
+          sharpe: rets.some(x => x !== 0) ? sharpe(rets, (STEPS.length - 1) * PER_YEAR) : null};
+}
+const JKEY = 'vf_journal_v1';
+function loadJournal() { try { return JSON.parse(localStorage.getItem(JKEY) || '{}'); } catch (e) { return MEMJ; } }
+let MEMJ = {};
+function saveJournal() {
+  const j = loadJournal();
+  const pack = a => ({pnl: a.eq[a.eq.length - 1] - C.initial_capital, trades: a.trades.map(t => t.pnl),
+                      path: a.eq.map(v => Math.round(v - C.initial_capital))});
+  j[D.iso] = {day: D.day, me: pack(me), ai: pack(ai)};
+  MEMJ = j; try { localStorage.setItem(JKEY, JSON.stringify(j)); } catch (e) {}
+}
+const MIN_SESS_SHARPE = 5;
+function prevDay(iso) { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - 1); return d.toISOString().slice(0, 10); }
+function allMetrics(who) {
+  const j = loadJournal(), days = Object.keys(j).sort();
+  let base = C.initial_capital; const path = [base], rets = [], trades = [], pts = [];
+  if (days.length) pts.push({time: prevDay(days[0]), value: 0});
+  for (const d of days) {
+    const r = j[d][who];
+    (r.path || [0, r.pnl]).forEach(v => path.push(base + v));      // đường vốn theo từng nến, nối các phiên
+    rets.push(r.pnl / base); base += r.pnl;
+    trades.push(...r.trades.map(p => ({pnl: p})));
+    pts.push({time: d, value: base - C.initial_capital});
+  }
+  const pnl = base - C.initial_capital;
+  return {n: days.length, pnl, ret: 100 * pnl / C.initial_capital, dd: maxDD(path), win: winRate(trades),
+          sharpe: days.length >= MIN_SESS_SHARPE ? sharpe(rets, PER_YEAR) : null, pts};
+}
+const dmyOf = t => typeof t === 'object' ? `${String(t.day).padStart(2, '0')}/${String(t.month).padStart(2, '0')}`
+  : typeof t === 'string' ? `${t.slice(8, 10)}/${t.slice(5, 7)}` : '';
+
+let view = 'sess';
+const eqOpts = {layout: {background: {color: '#ffffff'}, textColor: '#64748b', fontFamily: 'Inter, Segoe UI, Roboto, sans-serif', fontSize: 11},
+  grid: {vertLines: {visible: false}, horzLines: {color: '#f1f5f9'}}, rightPriceScale: {borderVisible: false},
+  localization: {priceFormatter: p => nf0.format(Math.round(p / 1000)) + 'k'}, crosshair: {mode: 0}, autoSize: true, handleScroll: false, handleScale: false};
+const eqS = LightweightCharts.createChart($('eqSess'), {...eqOpts, timeScale: {borderVisible: false, timeVisible: true,
+  tickMarkFormatter: t => hhmm(Math.round((t - BASE) / 60))}, localization: {...eqOpts.localization, timeFormatter: t => hhmm(Math.round((t - BASE) / 60))}});
+const eqSme = eqS.addBaselineSeries({baseValue: {type: 'price', price: 0}, topLineColor: '#16a34a', bottomLineColor: '#dc2626',
+  topFillColor1: 'rgba(22,163,74,.18)', topFillColor2: 'rgba(22,163,74,.02)', bottomFillColor1: 'rgba(220,38,38,.02)', bottomFillColor2: 'rgba(220,38,38,.18)',
+  lineWidth: 2, priceLineVisible: false, title: 'Bạn'});
+const eqSai = eqS.addLineSeries({color: '#7c3aed', lineWidth: 2, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, title: 'AI'});
+const eqA = LightweightCharts.createChart($('eqAll'), {...eqOpts, timeScale: {borderVisible: false, tickMarkFormatter: dmyOf, barSpacing: 40},
+  localization: {...eqOpts.localization, timeFormatter: dmyOf}});
+const eqAme = eqA.addBaselineSeries({baseValue: {type: 'price', price: 0}, topLineColor: '#16a34a', bottomLineColor: '#dc2626',
+  topFillColor1: 'rgba(22,163,74,.18)', topFillColor2: 'rgba(22,163,74,.02)', bottomFillColor1: 'rgba(220,38,38,.02)', bottomFillColor2: 'rgba(220,38,38,.18)',
+  lineWidth: 2, priceLineVisible: false, title: 'Bạn', pointMarkersVisible: true});
+const eqAai = eqA.addLineSeries({color: '#7c3aed', lineWidth: 2, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, title: 'AI', pointMarkersVisible: true});
+
+const TIPS = {
+  pnl: 'Tổng lãi hoặc lỗ sau phí, thuế và trượt giá.',
+  dd: 'Mức tụt sâu nhất của tài khoản tính từ đỉnh trước đó. Càng gần 0 càng an toàn.',
+  win: 'Số lệnh có lãi sau phí trên tổng số lệnh đã đóng (một lệnh = mở rồi đóng vị thế).',
+  sh: 'Lợi nhuận trên mỗi đơn vị rủi ro, quy theo năm. Trên 1 là tốt, dưới 0 là lỗ.'};
+function kpi(title, tip, val, cls, sub, aiTxt) {
+  return `<div class="kpi"><div class="t"><span>${title}</span><abbr title="${tip}">?</abbr></div><div class="v ${cls}">${val}</div><div class="s">${sub}</div><div class="ai">AI: ${aiTxt}</div></div>`;
+}
+const fpct = x => x === null || !isFinite(x) ? '–' : (x > 0 ? '+' : '') + nf2.format(x) + '%';
+const fsh = x => x === null || !isFinite(x) ? '–' : nf2.format(x);
+const fwin = w => w.n ? `${w.w}/${w.n} lệnh` : 'chưa có lệnh';
+const cl = x => x > 0 ? 'up' : x < 0 ? 'down' : '';
+function renderPerf() {
+  let m, a, note;
+  if (view === 'sess') {
+    m = sessMetrics(me); a = sessMetrics(ai);
+    note = 'Đường lãi/lỗ tích lũy trong phiên (nghìn đồng). Sharpe ước tính từ biến động mỗi 5 phút, quy theo năm.';
+    eqSme.setData(me.eq.map((v, i) => ({time: T(STEPS[i]), value: v - C.initial_capital})));
+    eqSai.setData(ai.eq.map((v, i) => ({time: T(STEPS[i]), value: v - C.initial_capital})));
+    if (me.eq.length > 1) eqS.timeScale().fitContent();
+  } else {
+    m = allMetrics('me'); a = allMetrics('ai');
+    note = m.n ? `${m.n} phiên đã chơi xong. Đường lãi/lỗ cộng dồn qua các phiên; max drawdown tính trên từng nến của mọi phiên; Sharpe tính theo ngày, quy theo năm, cần ít nhất ${MIN_SESS_SHARPE} phiên mới có ý nghĩa. ` : 'Chơi hết ít nhất một phiên để bắt đầu sổ giao dịch.';
+    eqAme.setData(m.pts); eqAai.setData(a.pts); if (m.pts.length) eqA.timeScale().fitContent();
+  }
+  $('kpis').innerHTML =
+    kpi('Lợi nhuận tích lũy', TIPS.pnl, (m.pnl > 0 ? '+' : '') + vnd(m.pnl), cl(m.pnl), fpct(m.ret), `${a.pnl > 0 ? '+' : ''}${vnd(a.pnl)}`) +
+    kpi('Max drawdown', TIPS.dd, fpct(m.dd.pct), m.dd.pct < 0 ? 'down' : '', m.dd.vnd ? vnd(m.dd.vnd) : 'chưa sụt giảm', fpct(a.dd.pct)) +
+    kpi('Tỷ lệ thắng', TIPS.win, m.win.pct === null ? '–' : nf0.format(m.win.pct) + '%', '', fwin(m.win), a.win.n ? nf0.format(a.win.pct) + '% · ' + fwin(a.win) : 'chưa có lệnh') +
+    kpi('Sharpe ratio', TIPS.sh, fsh(m.sharpe), cl(m.sharpe || 0), view === 'sess' ? 'trong phiên' : (m.n >= MIN_SESS_SHARPE ? 'theo ngày' : `cần ≥ ${MIN_SESS_SHARPE} phiên (đang có ${m.n})`), fsh(a.sharpe));
+  $('eqNote').innerHTML = note + (view === 'all' && m.n ? ' <button class="linkbtn" id="clearJ">Xóa sổ giao dịch</button>' : '');
+  const cj = document.getElementById('clearJ'); if (cj) cj.onclick = () => { MEMJ = {}; try { localStorage.removeItem(JKEY); } catch (e) {} renderPerf(); };
+  const r = D.paper_ref;
+  $('paperRef').innerHTML = r ? `<b>Tham chiếu từ nghiên cứu</b> (AI trên toàn bộ Test 01/06–04/12/2026, 131 phiên): lợi nhuận ${fpct(r.ret)} · max drawdown ${fpct(r.dd)} · tỷ lệ thắng ${r.win === null ? '–' : nf0.format(r.win) + '%'} (${r.trades} lệnh) · Sharpe ${fsh(r.sharpe)}.` : '';
+}
+function showView(v) {
+  view = v;
+  $('vSess').className = v === 'sess' ? 'on' : ''; $('vAll').className = v === 'all' ? 'on' : '';
+  $('eqSess').style.display = v === 'sess' ? '' : 'none'; $('eqAll').style.display = v === 'all' ? '' : 'none';
+  requestAnimationFrame(() => {             // biểu đồ vừa hiện ra: đo lại kích thước rồi mới vẽ
+    const el = v === 'sess' ? $('eqSess') : $('eqAll'), ch = v === 'sess' ? eqS : eqA;
+    ch.resize(el.clientWidth, el.clientHeight); renderPerf(); ch.timeScale().fitContent();
+  });
+}
+$('vSess').onclick = () => showView('sess');
+$('vAll').onclick = () => showView('all');
 
 // ------------------------------------------------------------------ tiến thời gian
 function advance() {
@@ -375,6 +519,7 @@ function advance() {
   const c = clock();
   for (const bar of F.filter(b => b.e > prev && b.e <= c)) { processFills(me, bar, 'me'); processFills(ai, bar, 'ai'); }
   for (const d of DEC.filter(x => x.dm > prev && x.dm <= c)) aiAct(d);
+  me.eq.push(equity(me)); ai.eq.push(equity(ai));
   if (k === LAST) endSession();
   render();
 }
@@ -384,7 +529,9 @@ function endSession() {
   const lb = F[F.length - 1];
   const hadPos = me.pos !== 0;
   closeAll(me, 'me', lb.c, lb.s); closeAll(ai, 'ai', lb.c, lb.s);
+  me.eq[me.eq.length - 1] = equity(me); ai.eq[ai.eq.length - 1] = equity(ai);
   ended = true;
+  saveJournal();
   if (hadPos) toast('Hết phiên: vị thế của bạn được tự đóng ở giá đóng cửa (ATC).');
   setTimeout(showSummary, 400);
 }
@@ -414,18 +561,24 @@ let toastT = null;
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => t.style.opacity = 0, 3200); }
 
 function showSummary() {
-  const mine = equity(me) - C.initial_capital, aip = equity(ai) - C.initial_capital, acc = accuracyToday();
-  const cls = x => x > 0 ? 'up' : x < 0 ? 'down' : '';
+  const m = sessMetrics(me), a = sessMetrics(ai), acc = accuracyToday();
+  const row = (lab, x, y, z) => `<tr><td>${lab}</td><td>${x}</td><td>${y}</td><td>${z}</td></tr>`;
   openModal(`<h2>Kết thúc phiên ${D.day}</h2>
     <div class="muted">Mọi vị thế đã được đóng ở giá ATC. Kết quả sau phí, thuế và trượt giá:</div>
     <div class="sumgrid">
-      <div>Bạn<b class="${cls(mine)}">${sgn(mine)}${vnd(mine)}</b><span class="muted">${me.log.length} lần khớp</span></div>
-      <div>Làm theo AI<b class="${cls(aip)}">${sgn(aip)}${vnd(aip)}</b><span class="muted">${ai.log.length} lần khớp</span></div>
-      <div>Đứng ngoài<b>0 đ</b><span class="muted">không giao dịch</span></div>
+      <div>Bạn<b class="${cl(m.pnl)}">${m.pnl > 0 ? '+' : ''}${vnd(m.pnl)}</b></div>
+      <div>Làm theo AI<b class="${cl(a.pnl)}">${a.pnl > 0 ? '+' : ''}${vnd(a.pnl)}</b></div>
+      <div>Đứng ngoài<b>0 đ</b></div>
     </div>
-    <p style="line-height:1.5">Hôm nay AI đoán đúng chiều VN30 <b>${acc.ok}/${acc.n}</b> lần. Trong nghiên cứu (6 tháng Test), AI đoán VN30 đúng khoảng 59%,
-    nhưng trên hợp đồng tương lai chỉ khoảng 51%, và lợi thế đó nhỏ hơn phí giao dịch, nên phần lớn thời gian AI chọn đứng ngoài.</p>
-    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="mbtn ghost" onclick="closeModal()">Xem lại biểu đồ</button><button class="mbtn" onclick="reset()">Chơi lại phiên này</button></div>`);
+    <table class="sumk"><tr><th></th><th>Bạn</th><th>AI</th><th>Đứng ngoài</th></tr>
+      ${row('Lợi nhuận', fpct(m.ret), fpct(a.ret), '0,00%')}
+      ${row('Max drawdown', fpct(m.dd.pct), fpct(a.dd.pct), '0,00%')}
+      ${row('Tỷ lệ thắng', m.win.n ? nf0.format(m.win.pct) + '% (' + fwin(m.win) + ')' : '–', a.win.n ? nf0.format(a.win.pct) + '% (' + fwin(a.win) + ')' : '–', '–')}
+      ${row('Sharpe (trong phiên)', fsh(m.sharpe), fsh(a.sharpe), '–')}
+    </table>
+    <p style="line-height:1.5">Hôm nay AI đoán đúng chiều VN30 <b>${acc.ok}/${acc.n}</b> lần. Trên 6 tháng Test, AI đoán VN30 đúng khoảng 59%,
+    nhưng trên hợp đồng tương lai chỉ khoảng 51%, và lợi thế đó nhỏ hơn phí, nên phần lớn thời gian AI đứng ngoài. Kết quả phiên này đã được lưu vào sổ giao dịch.</p>
+    <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="mbtn ghost" onclick="closeModal(); $('vAll').click()">Xem sổ giao dịch</button><button class="mbtn ghost" onclick="closeModal()">Xem lại biểu đồ</button><button class="mbtn" onclick="reset()">Chơi lại phiên này</button></div>`);
 }
 
 function onboarding() {
