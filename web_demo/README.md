@@ -11,7 +11,8 @@ chiến lược và thông tin mô hình. Web Demo **không train lại**: nạp
 | Trang chủ | Tổng quan thị trường | Giá VN30 và VN30F1M mới nhất, mức tăng/giảm trong phiên, basis, dự báo mới nhất, biểu đồ 1 tháng (chuyển nhanh VN30 / VN30F1M / cả hai), điều hướng nhanh |
 | Giao dịch thử | Sàn giao dịch thử | Sàn mô phỏng VN30F1M bằng 100 triệu tiền ảo, có AI gợi ý (xem phần dưới) |
 | Phân tích và dự báo | Dữ liệu thị trường | Nến OHLC + khối lượng, lọc theo khoảng thời gian, chỉ báo SMA / RSI / MACD / Ichimoku, bảng dữ liệu lịch sử, nguồn và thời điểm cập nhật |
-| | Dự báo VN30 | Giá trị hiện tại, khoảng dự báo 5 phút, giá VN30 dự báo, biểu đồ dự báo, thời điểm ra quyết định, "Vì sao?" |
+| | Dự báo VN30 (bài báo) | Giá trị hiện tại, khung 5 phút của mô hình bước 5, giá VN30 dự báo, biểu đồ dự báo, thời điểm ra quyết định, "Vì sao?" |
+| | Dự báo đa khung (module 5) | Ba mô hình của module [5]: BiLSTM 5 phút, PatchTST 30 phút, TiDE 60 phút — mỗi khung một kiến trúc, đọc thẳng gói deployment đã khóa |
 | | Tín hiệu giao dịch | Hướng Long / Short / Đứng ngoài, giá vào lệnh tham chiếu, giải thích tín hiệu, lịch sử tín hiệu, các lệnh đã đóng |
 | | Hiệu năng mô hình | MAE / RMSE / MAPE / R² / đúng hướng, thực tế so với dự báo, sai số theo từng đoạn |
 | Kết quả nghiên cứu | Hiệu quả chiến lược | 100 triệu theo tín hiệu so với EMA 9/21, mua giữ trong ngày, đứng ngoài; công cụ thử giả định chi phí |
@@ -46,13 +47,28 @@ Kiểm tra: phiên 02/11/2026 bật "Tự động làm theo AI" cho −620.569 �
 Màn hình giao dịch được viết bằng HTML/JS (`src/vn30/m2_6_web_demo/assets/trade.html`, thư viện TradingView Lightweight
 Charts 4.2 kèm sẵn, giấy phép Apache 2.0) và nhúng vào Streamlit; dữ liệu mỗi phiên do `engine.day_payload` chuẩn bị.
 
+## Ba mô hình đa khung (module [5])
+
+`models/v12/<khung>/` chứa đúng gói deployment nhóm tải lên ngày 13/12/2026: `winner_bundle.joblib`,
+engine đi kèm (`vn30_v12_engine.py` cho h5/h30, `vn30_v11_engine.py` cho h60), `feature_profiles.csv`,
+`frozen_manifest.json`, `locked_selection.json` và bảng chỉ số. `src/vn30/m2_6_web_demo/v12.py` chỉ **suy luận**:
+không train lại, không chỉnh tham số, dùng đúng danh sách đặc trưng và bộ chuẩn hóa đã khóa.
+
+Hai điểm phải biết khi đọc kết quả:
+
+- Bundle được pickle bằng scikit-learn 1.6.1; môi trường web chạy 1.9.1 nên `SimpleImputer` đổi tên thuộc tính
+  `_fill_dtype` → `_fit_dtype`. `v12.py` khôi phục đúng dtype đó sau khi nạp; phần toán không đổi.
+- Bảng tin FiNTA (`cafef_news_finta_master.csv`) **chưa có trong repo**, nên các đặc trưng cảm xúc được điền bằng
+  trung vị lúc huấn luyện. Dự báo vì thế **không phản ánh tin tức** — trang ghi rõ điều này. Khi nhóm đưa bảng tin
+  vào `data/`, số sẽ tự đúng mà không phải sửa code.
+
 ## Những gì cố ý KHÔNG có trên web
 
 Yêu cầu mô tả một số mục mà nghiên cứu chưa có kết quả. Web ghi rõ thay vì bịa số:
 
 | Mục | Trạng thái |
 |---|---|
-| Dự báo 15 phút | Chỉ có một khoảng dự báo 5 phút. Chọn "15 phút" sẽ hiện thông báo chưa huấn luyện, không hiện số. |
+| Dự báo 15 phút | Nghiên cứu không có khung 15 phút. Ba khung 5 / 30 / 60 phút của module 5 nằm ở trang riêng. |
 | Chốt lời / stop-loss / risk-reward | Chiến lược trong nghiên cứu đóng vị thế cuối phiên, không dùng chốt lời hay stop-loss. |
 | Tin tức nổi bật | Chưa có nguồn tin trong repo; paper kết luận tin tức không cải thiện dự báo. |
 

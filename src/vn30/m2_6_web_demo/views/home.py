@@ -162,15 +162,14 @@ def _page():
 
     # 4 · khoảng dự báo
     st.subheader("Khoảng dự báo")
-    opts = H.all_options()
-    labels = {m: cfg["label"] for m, cfg in opts.items()}
-    horizon = st.radio("Kỳ hạn dự báo", list(opts), format_func=lambda m: labels[m], index=0,
-                       horizontal=True, key="forecast_horizon")
-    cfg = opts[horizon]
-    active = horizon if cfg["ready"] else next(m for m, c in opts.items() if c["ready"])
-    if not cfg["ready"]:
-        st.info(f"Kỳ hạn {cfg['label']} chưa có gói mô hình nên chưa hiển thị số. Nhóm đang huấn luyện; khi xong chỉ "
-                f"cần thêm một mục vào models/horizons.json, trang này tự hiện lựa chọn mới.")
+    labels = {m: cfg["label"] for m, cfg in H.all_options().items()}
+    active = next(m for m, cfg in H.all_options().items() if cfg["ready"])
+    st.caption(f"Trang này là mô hình của bài báo: **{labels[active]}**, chuỗi dự báo nến 5 phút của bước 5. "
+               "Ba khung 5 / 30 / 60 phút của module 5 (ba kiến trúc khác nhau) nằm ở trang riêng.")
+    try:
+        st.page_link("da-khung", label="Xem ba khung 5 · 30 · 60 phút của module 5")
+    except Exception:                                     # noqa: BLE001
+        pass
 
     # 5 · dự báo của AI
     st.subheader("Dự báo của AI")
@@ -180,8 +179,7 @@ def _page():
     up = float(row["pred_close"]) - float(row["prev_close"])
     st.metric(f"VN30 dự báo cho nến {labels[active]} tới", ui.num(row["pred_close"], 1),
               f"{ui.num(up, 1)} điểm ({ui.pct(100 * float(row['r_hat']), 3, sign=True)})")
-    if horizon != active:
-        st.caption(f"Con số trên là dự báo cho kỳ hạn {labels[active]}, kỳ hạn đang có mô hình đã học.")
+
 
     # 6 · biểu đồ
     st.subheader("Biểu đồ dự báo")

@@ -1,0 +1,62 @@
+﻿profile,order,feature,group,formula,reference,old_candidate,selection_reason,rf_stable,rf_median_gain
+compact,1,BODY_PCT,technical,(C-O)/O,reconstructed candidate,True,stable positive RF; redundancy filtered,True,0.006965921604715319
+compact,2,VOL_CHANGE,technical,log(1+V_t)-log(1+V_t-1),reconstructed candidate,True,stable positive RF; redundancy filtered,True,0.0043589723347672304
+compact,3,TOD_SIN,context,sin(2π clock minutes/1440),reconstructed candidate,True,stable RF context,True,0.013889625580454812
+compact,4,MKT_MA20_GAP,context,"daily C/MA20-1, shifted 1 day",reconstructed candidate,True,stable RF context,True,0.0016172622133483472
+compact,5,MKT_DD_60D,context,"daily C/rolling max60-1, shifted 1 day",reconstructed candidate,True,stable RF context,True,0.0019854795048583895
+compact,6,MKT_INTRADAY_RET,context,log(current C/prior day close),"Gao et al. (2018), adapted",False,stable RF context,True,0.006732375288135195
+compact,7,ROC_3,technical,C/C[-3]-1,Gu et al. (2020); momentum family,False,stable positive RF; redundancy filtered,True,0.003747483678886443
+compact,8,RSI_14,technical,100*Wilder gain/(gain+loss),reconstructed candidate,False,core RSI; stable positive,True,8.490624053614226e-06
+compact,9,MACD_PCT,technical,(EMA12-EMA26)/C,reconstructed candidate,False,core MACD; stable positive,True,0.003175360115259096
+compact,10,ROC_2,technical,log(C/C[-2]),"Gu, Kelly & Xiu (2020), RFS; intraday adaptation",False,stable positive RF; redundancy filtered,True,0.016592744132790216
+compact,11,FUT_CLOSE_LOCATION,technical,"(Fclose-Flow)/(Fhigh-Flow), valid bounds only","Gu, Kelly & Xiu (2020), RFS; intraday adaptation",False,stable positive RF; redundancy filtered,True,0.20995457604552126
+compact,12,BASIS_Z_20,context,20 observed-bar log-basis z-score; front-month proxy,Futures-Spot relative pricing; proposed candidate,False,stable RF context,True,0.04377415013531749
+compact,13,ICHI_CLOUD_WIDTH,technical,(SpanA[t-26]-SpanB[t-26])/C,"Che-Ngoc et al. (2023), Computational Economics, doi:10.1007/s10614-022-10319-6",False,core Ichimoku; stable positive,True,0.0009549096647325506
+compact,14,BASIS_Z_60,context,(log(F/C)-mean60)/std60,V9,False,stable RF context,True,0.004340351604973147
+compact,15,sentiment_direction_previous_4h,sentiment,"V8/V9 4h weighted FiNTA, tau mixture 5/15/30/60/120 min; current/prior windows; counts observed only",V8/V9,False,mandatory observed FiNTA feature; stable positive,True,0.002793473112440381
+standard,1,BODY_PCT,technical,(C-O)/O,reconstructed candidate,True,stable positive RF; redundancy filtered,True,0.006965921604715319
+standard,2,VOL_CHANGE,technical,log(1+V_t)-log(1+V_t-1),reconstructed candidate,True,stable positive RF; redundancy filtered,True,0.0043589723347672304
+standard,3,TOD_SIN,context,sin(2π clock minutes/1440),reconstructed candidate,True,stable RF context,True,0.013889625580454812
+standard,4,DOW_COS,context,cos(2π weekday/5),reconstructed candidate,True,stable RF context,True,0.0007084585950192235
+standard,5,MKT_MOM_20D,context,"log(Dclose/Dclose[-20]), shifted 1 day",reconstructed candidate,True,stable RF context,True,0.0016041668571631362
+standard,6,MKT_MA20_GAP,context,"daily C/MA20-1, shifted 1 day",reconstructed candidate,True,stable RF context,True,0.0016172622133483472
+standard,7,MKT_DD_60D,context,"daily C/rolling max60-1, shifted 1 day",reconstructed candidate,True,stable RF context,True,0.0019854795048583895
+standard,8,MKT_INTRADAY_RET,context,log(current C/prior day close),"Gao et al. (2018), adapted",False,stable RF context,True,0.006732375288135195
+standard,9,ROC_3,technical,C/C[-3]-1,Gu et al. (2020); momentum family,False,stable positive RF; redundancy filtered,True,0.003747483678886443
+standard,10,RV_24,technical,"std(log returns,24 bars)",volatility family,False,stable positive RF; redundancy filtered,True,0.002158288265111885
+standard,11,CHANNEL_20,technical,(C-prior min L20)/(prior max H20-prior min L20),"Brock et al. (1992), adapted",False,stable positive RF; redundancy filtered,True,0.0030974566829469197
+standard,12,RSI_14,technical,100*Wilder gain/(gain+loss),reconstructed candidate,False,core RSI; stable positive,True,8.490624053614226e-06
+standard,13,MACD_PCT,technical,(EMA12-EMA26)/C,reconstructed candidate,False,core MACD; stable positive,True,0.003175360115259096
+standard,14,REL_VOLUME_20,technical,V/median(previous 20 V),"Gu et al. (2020), activity proxy",False,stable positive RF; redundancy filtered,True,0.003381077133315813
+standard,15,ROC_2,technical,log(C/C[-2]),"Gu, Kelly & Xiu (2020), RFS; intraday adaptation",False,stable positive RF; redundancy filtered,True,0.016592744132790216
+standard,16,FUT_ROC_3,technical,"log(Fclose/Fclose[-3]), same segment","Gu, Kelly & Xiu (2020), RFS; intraday adaptation",False,stable positive RF; redundancy filtered,True,0.003700968494387169
+standard,17,FUT_CLOSE_LOCATION,technical,"(Fclose-Flow)/(Fhigh-Flow), valid bounds only","Gu, Kelly & Xiu (2020), RFS; intraday adaptation",False,stable positive RF; redundancy filtered,True,0.20995457604552126
+standard,18,BASIS_Z_20,context,20 observed-bar log-basis z-score; front-month proxy,Futures-Spot relative pricing; proposed candidate,False,stable RF context,True,0.04377415013531749
+standard,19,ICHI_CLOUD_WIDTH,technical,(SpanA[t-26]-SpanB[t-26])/C,"Che-Ngoc et al. (2023), Computational Economics, doi:10.1007/s10614-022-10319-6",False,core Ichimoku; stable positive,True,0.0009549096647325506
+standard,20,BASIS_Z_60,context,(log(F/C)-mean60)/std60,V9,False,stable RF context,True,0.004340351604973147
+standard,21,sentiment_direction_previous_4h,sentiment,"V8/V9 4h weighted FiNTA, tau mixture 5/15/30/60/120 min; current/prior windows; counts observed only",V8/V9,False,mandatory observed FiNTA feature; stable positive,True,0.002793473112440381
+expanded,1,BODY_PCT,technical,(C-O)/O,reconstructed candidate,True,stable positive RF; redundancy filtered,True,0.006965921604715319
+expanded,2,VOL_CHANGE,technical,log(1+V_t)-log(1+V_t-1),reconstructed candidate,True,stable positive RF; redundancy filtered,True,0.0043589723347672304
+expanded,3,TOD_SIN,context,sin(2π clock minutes/1440),reconstructed candidate,True,stable RF context,True,0.013889625580454812
+expanded,4,DOW_COS,context,cos(2π weekday/5),reconstructed candidate,True,stable RF context,True,0.0007084585950192235
+expanded,5,MKT_MOM_20D,context,"log(Dclose/Dclose[-20]), shifted 1 day",reconstructed candidate,True,stable RF context,True,0.0016041668571631362
+expanded,6,MKT_MA20_GAP,context,"daily C/MA20-1, shifted 1 day",reconstructed candidate,True,stable RF context,True,0.0016172622133483472
+expanded,7,MKT_DD_60D,context,"daily C/rolling max60-1, shifted 1 day",reconstructed candidate,True,stable RF context,True,0.0019854795048583895
+expanded,8,MKT_INTRADAY_RET,context,log(current C/prior day close),"Gao et al. (2018), adapted",False,stable RF context,True,0.006732375288135195
+expanded,9,ROC_3,technical,C/C[-3]-1,Gu et al. (2020); momentum family,False,stable positive RF; redundancy filtered,True,0.003747483678886443
+expanded,10,RV_24,technical,"std(log returns,24 bars)",volatility family,False,stable positive RF; redundancy filtered,True,0.002158288265111885
+expanded,11,CHANNEL_20,technical,(C-prior min L20)/(prior max H20-prior min L20),"Brock et al. (1992), adapted",False,stable positive RF; redundancy filtered,True,0.0030974566829469197
+expanded,12,RSI_14,technical,100*Wilder gain/(gain+loss),reconstructed candidate,False,core RSI; stable positive,True,8.490624053614226e-06
+expanded,13,MACD_PCT,technical,(EMA12-EMA26)/C,reconstructed candidate,False,core MACD; stable positive,True,0.003175360115259096
+expanded,14,REL_VOLUME_20,technical,V/median(previous 20 V),"Gu et al. (2020), activity proxy",False,stable positive RF; redundancy filtered,True,0.003381077133315813
+expanded,15,ROC_2,technical,log(C/C[-2]),"Gu, Kelly & Xiu (2020), RFS; intraday adaptation",False,stable positive RF; redundancy filtered,True,0.016592744132790216
+expanded,16,ROC_ACCEL_3,technical,change of 3-bar log momentum,"Gu, Kelly & Xiu (2020), RFS; intraday adaptation",False,stable positive RF; redundancy filtered,True,0.001943451570992849
+expanded,17,VOLUME_PRICE_CORR_24,technical,rolling correlation of returns and log-volume change,"Gu, Kelly & Xiu (2020), RFS; intraday adaptation",False,stable positive RF; redundancy filtered,True,0.001946967206602146
+expanded,18,FUT_ROC_3,technical,"log(Fclose/Fclose[-3]), same segment","Gu, Kelly & Xiu (2020), RFS; intraday adaptation",False,stable positive RF; redundancy filtered,True,0.003700968494387169
+expanded,19,FUT_CLOSE_LOCATION,technical,"(Fclose-Flow)/(Fhigh-Flow), valid bounds only","Gu, Kelly & Xiu (2020), RFS; intraday adaptation",False,stable positive RF; redundancy filtered,True,0.20995457604552126
+expanded,20,BASIS_PCT,context,log(completed Futures C / Spot C),Futures-Spot relative pricing; proposed candidate,False,stable RF context,True,0.00037783463282714536
+expanded,21,BASIS_Z_20,context,20 observed-bar log-basis z-score; front-month proxy,Futures-Spot relative pricing; proposed candidate,False,stable RF context,True,0.04377415013531749
+expanded,22,ICHI_CLOUD_WIDTH,technical,(SpanA[t-26]-SpanB[t-26])/C,"Che-Ngoc et al. (2023), Computational Economics, doi:10.1007/s10614-022-10319-6",False,core Ichimoku; stable positive,True,0.0009549096647325506
+expanded,23,BASIS_Z_60,context,(log(F/C)-mean60)/std60,V9,False,stable RF context,True,0.004340351604973147
+expanded,24,sentiment_direction_previous_4h,sentiment,"V8/V9 4h weighted FiNTA, tau mixture 5/15/30/60/120 min; current/prior windows; counts observed only",V8/V9,False,mandatory observed FiNTA feature; stable positive,True,0.002793473112440381
+expanded,25,sentiment_direction_2h,sentiment,"weighted mean FiNTA score over 2h, exp(-age_minutes/60); availability < decision",V8/V9,False,stable positive RF; redundancy filtered,True,0.0013185391939294355

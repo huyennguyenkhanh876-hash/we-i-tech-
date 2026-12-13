@@ -1,0 +1,15 @@
+{
+  "horizon_minutes": 5,
+  "horizon": "H5",
+  "model_family": "BiLSTM",
+  "version": "H05",
+  "status": "PASS_VAL",
+  "trade_enabled": true,
+  "evaluation": "Val_Select 01/09–05/12/2026",
+  "lookback": 12,
+  "n_features": 25,
+  "engine": "vn30_v12_engine.py",
+  "engine_sha256": "ab0dc90bb712f21411609cefd91a9c59108ab54d430fde0ff4882c9a58bb4e11",
+  "bundle_sha256": "a1750668cbf2b6209e3547848ebca26437e04ddcd2e7b794b5e8a5910ce74c97",
+  "source": "Drive [5] Module dự báo chỉ số VN30 → <khung>/deployment, tải 13/12/2026"
+}

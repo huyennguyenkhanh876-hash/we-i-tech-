@@ -12,8 +12,8 @@ sys.path.insert(0, str(ROOT / "src"))
 
 import streamlit as st  # noqa: E402
 
-from vn30.m2_6_web_demo.views import (charts, home, model, overview, performance,  # noqa: E402
-                                     signals, strategy, trade, upload)
+from vn30.m2_6_web_demo.views import (charts, home, model, multi_horizon,  # noqa: E402
+                                     overview, performance, signals, strategy, trade, upload)
 
 st.set_page_config(page_title="VN30Forecast AI", page_icon="📈", layout="wide")
 
@@ -26,7 +26,9 @@ pages = {
     ],
     "Phân tích và dự báo": [
         st.Page(charts.render, title="Dữ liệu thị trường", icon=":material/table_chart:", url_path="du-lieu"),
-        st.Page(home.render, title="Dự báo VN30", icon=":material/psychology:", url_path="du-bao"),
+        st.Page(home.render, title="Dự báo VN30 (bài báo)", icon=":material/psychology:", url_path="du-bao"),
+        st.Page(multi_horizon.render, title="Dự báo đa khung (module 5)", icon=":material/stacked_line_chart:",
+                url_path="da-khung"),
         st.Page(signals.render, title="Tín hiệu giao dịch", icon=":material/swap_vert:", url_path="tin-hieu"),
         st.Page(performance.render, title="Hiệu năng mô hình", icon=":material/monitoring:", url_path="hieu-nang"),
     ],

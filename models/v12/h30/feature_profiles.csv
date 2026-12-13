@@ -1,0 +1,62 @@
+﻿profile,order,feature,group,formula,reference,old_candidate,selection_reason,rf_stable,rf_median_gain
+compact,1,TOD_SIN,context,sin(2π clock minutes/1440),reconstructed candidate,True,stable RF context,True,0.10296791403066319
+compact,2,TOD_COS,context,cos(2π clock minutes/1440),reconstructed candidate,True,context quota fallback; check importance,False,-0.001818373923383021
+compact,3,DOW_COS,context,cos(2π weekday/5),reconstructed candidate,True,stable RF context,True,0.00419424139836444
+compact,4,RV_6,technical,"std(log returns,6 bars)",volatility family,False,stable positive RF; redundancy filtered,True,0.01564841701505415
+compact,5,BB_WIDTH_10,technical,4σ/SMA10,volatility family,False,stable positive RF; redundancy filtered,True,0.02699789077527015
+compact,6,BB_WIDTH_20,technical,4σ/SMA20,volatility family,False,stable positive RF; redundancy filtered,True,0.028756657412997377
+compact,7,RSI_14,technical,100*Wilder gain/(gain+loss),reconstructed candidate,False,core RSI; stable positive,True,0.0017842114135859788
+compact,8,MACD_PCT,technical,(EMA12-EMA26)/C,reconstructed candidate,False,core MACD; stable positive,True,0.013675188676629091
+compact,9,PARKINSON_VOL_12,technical,sqrt(mean(log(H/L)^2)/(4 log(2))),"Parkinson (1980), Journal of Business; intraday adaptation",False,stable positive RF; redundancy filtered,True,0.013822829666072067
+compact,10,FUT_ROC_3,technical,"log(Fclose/Fclose[-3]), same segment","Gu, Kelly & Xiu (2020), RFS; intraday adaptation",False,stable positive RF; redundancy filtered,True,0.04285151024367906
+compact,11,BASIS_PCT,context,log(completed Futures C / Spot C),Futures-Spot relative pricing; proposed candidate,False,context quota fallback; check importance,False,-0.003642422093291131
+compact,12,BASIS_Z_20,context,20 observed-bar log-basis z-score; front-month proxy,Futures-Spot relative pricing; proposed candidate,False,stable RF context,True,0.016722956225970975
+compact,13,ICHI_CLOUD_WIDTH,technical,(SpanA[t-26]-SpanB[t-26])/C,"Che-Ngoc et al. (2023), Computational Economics, doi:10.1007/s10614-022-10319-6",False,core Ichimoku; stable positive,True,0.03652286128125937
+compact,14,BASIS_Z_60,context,(log(F/C)-mean60)/std60,V9,False,stable RF context,True,0.005946921012666806
+compact,15,sentiment_surprise,sentiment,"V8/V9 4h weighted FiNTA, tau mixture 5/15/30/60/120 min; current/prior windows; counts observed only",V8/V9,True,mandatory observed FiNTA feature; stable positive,True,0.004846405673448295
+standard,1,TOD_SIN,context,sin(2π clock minutes/1440),reconstructed candidate,True,stable RF context,True,0.10296791403066319
+standard,2,TOD_COS,context,cos(2π clock minutes/1440),reconstructed candidate,True,context quota fallback; check importance,False,-0.001818373923383021
+standard,3,DOW_SIN,context,sin(2π weekday/5),reconstructed candidate,True,context quota fallback; check importance,False,-0.006474135811480153
+standard,4,DOW_COS,context,cos(2π weekday/5),reconstructed candidate,True,stable RF context,True,0.00419424139836444
+standard,5,MKT_MOM_20D,context,"log(Dclose/Dclose[-20]), shifted 1 day",reconstructed candidate,True,context quota fallback; check importance,False,-0.011138405297346665
+standard,6,RV_6,technical,"std(log returns,6 bars)",volatility family,False,stable positive RF; redundancy filtered,True,0.01564841701505415
+standard,7,ROC_24,technical,C/C[-24]-1,Gu et al. (2020); momentum family,False,stable positive RF; redundancy filtered,True,0.00857283857678759
+standard,8,BB_WIDTH_10,technical,4σ/SMA10,volatility family,False,stable positive RF; redundancy filtered,True,0.02699789077527015
+standard,9,BB_WIDTH_20,technical,4σ/SMA20,volatility family,False,stable positive RF; redundancy filtered,True,0.028756657412997377
+standard,10,RSI_14,technical,100*Wilder gain/(gain+loss),reconstructed candidate,False,core RSI; stable positive,True,0.0017842114135859788
+standard,11,MACD_PCT,technical,(EMA12-EMA26)/C,reconstructed candidate,False,core MACD; stable positive,True,0.013675188676629091
+standard,12,IMPACT_PROXY_20,technical,"mean(|return|/relative volume,20); not true Amihud","Amihud (2002), inspired proxy only",False,stable positive RF; redundancy filtered,True,0.010151963768080918
+standard,13,PARKINSON_VOL_12,technical,sqrt(mean(log(H/L)^2)/(4 log(2))),"Parkinson (1980), Journal of Business; intraday adaptation",False,stable positive RF; redundancy filtered,True,0.013822829666072067
+standard,14,FUT_ROC_3,technical,"log(Fclose/Fclose[-3]), same segment","Gu, Kelly & Xiu (2020), RFS; intraday adaptation",False,stable positive RF; redundancy filtered,True,0.04285151024367906
+standard,15,BASIS_PCT,context,log(completed Futures C / Spot C),Futures-Spot relative pricing; proposed candidate,False,context quota fallback; check importance,False,-0.003642422093291131
+standard,16,BASIS_CHANGE,technical,change in log basis within contiguous segment,Futures-Spot relative pricing; proposed candidate,False,stable positive RF; redundancy filtered,True,0.013241354466644317
+standard,17,BASIS_Z_20,context,20 observed-bar log-basis z-score; front-month proxy,Futures-Spot relative pricing; proposed candidate,False,stable RF context,True,0.016722956225970975
+standard,18,ICHI_TK_SPREAD,technical,(Tenkan9-Kijun26)/C,"Che-Ngoc et al. (2023), Computational Economics, doi:10.1007/s10614-022-10319-6",False,stable positive RF; redundancy filtered,True,0.012050605739418074
+standard,19,ICHI_CLOUD_WIDTH,technical,(SpanA[t-26]-SpanB[t-26])/C,"Che-Ngoc et al. (2023), Computational Economics, doi:10.1007/s10614-022-10319-6",False,core Ichimoku; stable positive,True,0.03652286128125937
+standard,20,BASIS_Z_60,context,(log(F/C)-mean60)/std60,V9,False,stable RF context,True,0.005946921012666806
+standard,21,sentiment_surprise,sentiment,"V8/V9 4h weighted FiNTA, tau mixture 5/15/30/60/120 min; current/prior windows; counts observed only",V8/V9,True,mandatory observed FiNTA feature; stable positive,True,0.004846405673448295
+expanded,1,RET_1,technical,log(C_t/C_t-1),reconstructed candidate,True,stable positive RF; redundancy filtered,True,0.005198639729108834
+expanded,2,TOD_SIN,context,sin(2π clock minutes/1440),reconstructed candidate,True,stable RF context,True,0.10296791403066319
+expanded,3,TOD_COS,context,cos(2π clock minutes/1440),reconstructed candidate,True,context quota fallback; check importance,False,-0.001818373923383021
+expanded,4,DOW_SIN,context,sin(2π weekday/5),reconstructed candidate,True,context quota fallback; check importance,False,-0.006474135811480153
+expanded,5,DOW_COS,context,cos(2π weekday/5),reconstructed candidate,True,stable RF context,True,0.00419424139836444
+expanded,6,MKT_MOM_20D,context,"log(Dclose/Dclose[-20]), shifted 1 day",reconstructed candidate,True,context quota fallback; check importance,False,-0.011138405297346665
+expanded,7,MKT_MA20_GAP,context,"daily C/MA20-1, shifted 1 day",reconstructed candidate,True,context quota fallback; check importance,False,-0.016276335600009517
+expanded,8,ROC_6,technical,C/C[-6]-1,Gu et al. (2020); momentum family,True,stable positive RF; redundancy filtered,True,0.005014065927403166
+expanded,9,RV_6,technical,"std(log returns,6 bars)",volatility family,False,stable positive RF; redundancy filtered,True,0.01564841701505415
+expanded,10,ROC_24,technical,C/C[-24]-1,Gu et al. (2020); momentum family,False,stable positive RF; redundancy filtered,True,0.00857283857678759
+expanded,11,BB_WIDTH_10,technical,4σ/SMA10,volatility family,False,stable positive RF; redundancy filtered,True,0.02699789077527015
+expanded,12,BB_WIDTH_20,technical,4σ/SMA20,volatility family,False,stable positive RF; redundancy filtered,True,0.028756657412997377
+expanded,13,RSI_14,technical,100*Wilder gain/(gain+loss),reconstructed candidate,False,core RSI; stable positive,True,0.0017842114135859788
+expanded,14,MACD_PCT,technical,(EMA12-EMA26)/C,reconstructed candidate,False,core MACD; stable positive,True,0.013675188676629091
+expanded,15,IMPACT_PROXY_20,technical,"mean(|return|/relative volume,20); not true Amihud","Amihud (2002), inspired proxy only",False,stable positive RF; redundancy filtered,True,0.010151963768080918
+expanded,16,PARKINSON_VOL_12,technical,sqrt(mean(log(H/L)^2)/(4 log(2))),"Parkinson (1980), Journal of Business; intraday adaptation",False,stable positive RF; redundancy filtered,True,0.013822829666072067
+expanded,17,FUT_ROC_3,technical,"log(Fclose/Fclose[-3]), same segment","Gu, Kelly & Xiu (2020), RFS; intraday adaptation",False,stable positive RF; redundancy filtered,True,0.04285151024367906
+expanded,18,BASIS_PCT,context,log(completed Futures C / Spot C),Futures-Spot relative pricing; proposed candidate,False,context quota fallback; check importance,False,-0.003642422093291131
+expanded,19,BASIS_CHANGE,technical,change in log basis within contiguous segment,Futures-Spot relative pricing; proposed candidate,False,stable positive RF; redundancy filtered,True,0.013241354466644317
+expanded,20,BASIS_Z_20,context,20 observed-bar log-basis z-score; front-month proxy,Futures-Spot relative pricing; proposed candidate,False,stable RF context,True,0.016722956225970975
+expanded,21,ICHI_TK_SPREAD,technical,(Tenkan9-Kijun26)/C,"Che-Ngoc et al. (2023), Computational Economics, doi:10.1007/s10614-022-10319-6",False,stable positive RF; redundancy filtered,True,0.012050605739418074
+expanded,22,ICHI_CLOUD_WIDTH,technical,(SpanA[t-26]-SpanB[t-26])/C,"Che-Ngoc et al. (2023), Computational Economics, doi:10.1007/s10614-022-10319-6",False,core Ichimoku; stable positive,True,0.03652286128125937
+expanded,23,BASIS_Z_60,context,(log(F/C)-mean60)/std60,V9,False,stable RF context,True,0.005946921012666806
+expanded,24,sentiment_surprise,sentiment,"V8/V9 4h weighted FiNTA, tau mixture 5/15/30/60/120 min; current/prior windows; counts observed only",V8/V9,True,mandatory observed FiNTA feature; stable positive,True,0.004846405673448295
+expanded,25,sentiment_news_count_4h,sentiment,"V8/V9 4h weighted FiNTA, tau mixture 5/15/30/60/120 min; current/prior windows; counts observed only",V8/V9,False,stable positive RF; redundancy filtered,True,0.0012832541708025502

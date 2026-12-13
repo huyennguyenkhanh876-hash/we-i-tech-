@@ -1,0 +1,15 @@
+{
+  "horizon_minutes": 60,
+  "horizon": "H60",
+  "model_family": "TiDE",
+  "version": "H60",
+  "status": "PASS_VAL",
+  "trade_enabled": true,
+  "evaluation": "Historical Test (holdout)",
+  "lookback": 60,
+  "n_features": 25,
+  "engine": "vn30_v11_engine.py",
+  "engine_sha256": "1e842f979caaba05c9054798c6615bada11b601f973dfed4d2a272171f87e362",
+  "bundle_sha256": "41af818821a9ff9737bc765816a2bdf3b02ed230a680019d8a8631ebe3182642",
+  "source": "Drive [5] Module dự báo chỉ số VN30 → <khung>/deployment, tải 13/12/2026"
+}

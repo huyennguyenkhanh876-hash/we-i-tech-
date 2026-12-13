@@ -1,0 +1,154 @@
+"""Trang "Dự báo đa khung (module 5)": ba mô hình của module [5] cho 3 khung 5 / 30 / 60 phút.
+
+Ba mô hình KHÁC kiến trúc, KHÔNG phải một mô hình chạy ba khung, và được đánh giá trên giai đoạn khác
+nhau — trang phải nói rõ để người xem không so sánh sai. Số liệu đọc từ gói deployment đã khóa
+(models/v12/<khung>/), không train lại.
+"""
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+import plotly.graph_objects as go
+import streamlit as st
+
+from vn30.m2_6_web_demo import engine as E
+from vn30.m2_6_web_demo import ui
+from vn30.m2_6_web_demo import v12
+
+SIGN = {"BUY": 1, "SELL": -1, "HOLD": 0}
+COLORS = {"BiLSTM": "#2563EB", "PatchTST": "#7C3AED", "TiDE": "#D97706"}
+
+
+@st.cache_data(show_spinner="Đang chạy ba mô hình…", ttl=300)
+def _forecasts(version: str) -> list[dict]:
+    return v12.all_forecasts()
+
+
+def _cards(items: list[dict]) -> None:
+    cols = st.columns(len(items))
+    for col, f in zip(cols, items):
+        with col:
+            if "error" in f:
+                st.metric(f"{f.get('model', '?')} · {f['minutes']} phút", "lỗi")
+                st.caption("Không tính được dự báo cho khung này.")
+                continue
+            sig = SIGN.get(f["signal"], 0)
+            label, color, _desc = ui.action_of(sig, 0)
+            st.metric(f"{f['model']} · {f['minutes']} phút", ui.num(f["spot_forecast"], 1),
+                      f"{ui.num(f['spot_forecast'] - f['anchor_spot_close'], 1)} điểm "
+                      f"({ui.pct(100 * f['spot_log_return'], 2, sign=True)})")
+            st.markdown(f"<span class='vf-pill' style='background:{color}22;color:{color};"
+                        f"border:1px solid {color}55'>{ui.esc(label)}</span>", unsafe_allow_html=True)
+            st.caption(f"VN30F1M kỳ vọng {ui.num(f['expected_points'], 2)} điểm · "
+                       f"nến đích {f['target_ts']:%H:%M}")
+
+
+def _chart(items: list[dict]) -> None:
+    feats, spot, _fut = v12.features(items[0]["horizon"])
+    tail = spot.tail(60).copy()
+    fig = go.Figure(go.Candlestick(x=tail["Bar_Start"], open=tail["Open"], high=tail["High"],
+                                   low=tail["Low"], close=tail["Close"], name="VN30",
+                                   increasing_line_color=ui.UP, decreasing_line_color=ui.DOWN))
+    for f in items:
+        if "error" in f:
+            continue
+        color = COLORS.get(f["model"], "#6B7280")
+        fig.add_trace(go.Scatter(x=[tail["Bar_Start"].iloc[-1], pd.Timestamp(f["target_ts"])],
+                                 y=[f["anchor_spot_close"], f["spot_forecast"]], mode="lines+markers",
+                                 name=f"{f['model']} · {f['minutes']} phút",
+                                 line=dict(color=color, width=2, dash="dot"), marker=dict(size=7)))
+    fig.update_layout(height=360, margin=dict(l=10, r=10, t=10, b=10), legend=dict(orientation="h", y=-0.18),
+                      xaxis_rangeslider_visible=False, yaxis_title="Điểm VN30")
+    fig.update_xaxes(rangebreaks=[dict(bounds=[11.5, 13], pattern="hour"), dict(bounds=[15, 9], pattern="hour")])
+    st.plotly_chart(fig, use_container_width=True)
+
+
+def render():
+    ui.setup_page()
+    d = ui.demo()
+    ui.sidebar(d)
+    st.title("Dự báo đa khung (module 5)")
+    st.markdown("Ba mô hình của module **[5] Module dự báo chỉ số VN30** cho ba khung 5 / 30 / 60 phút. "
+                "Mỗi khung là **một kiến trúc khác nhau**, dùng đặc trưng riêng và được khóa riêng — "
+                "không phải cùng một mô hình chạy ba khung.")
+
+    try:
+        items = _forecasts(ui.data_version())
+    except Exception:                                     # noqa: BLE001
+        st.error("Chưa nạp được ba mô hình của module 5.")
+        ui.footer()
+        return
+
+    first = items[0]
+    if "error" not in first:
+        st.caption(f"Nến 5 phút cuối cùng: **{pd.Timestamp(first['bar_ts']):%d/%m/%Y %H:%M}** "
+                   f"(dữ liệu đóng lúc {pd.Timestamp(first['dec_ts']):%H:%M}) · mỗi khung dự báo cho nến cách đó "
+                   f"đúng số phút của khung.")
+    _cards(items)
+
+    out_of_session = [f for f in items if "error" not in f
+                      and not _in_session(f["target_ts"], items[0]["horizon"])]
+    if out_of_session:
+        st.info("Một số khung vượt quá giờ đóng cửa phiên (14:45), nên mốc đích nằm ngoài phiên hôm nay. "
+                "Chiến lược trong nghiên cứu đóng vị thế ở cuối phiên, vì vậy các mốc đó chỉ để tham khảo.")
+
+    st.subheader("Biểu đồ dự báo")
+    try:
+        _chart(items)
+    except Exception:                                     # noqa: BLE001
+        st.caption("Chưa vẽ được biểu đồ dự báo.")
+
+    st.subheader("Bảng so sánh ba khung")
+    rows = []
+    for f in items:
+        if "error" in f:
+            rows.append({"Khung": f"{f.get('model', '?')} · {f['minutes']} phút", "Tín hiệu": "lỗi",
+                         "VN30 dự báo": "–", "F1M kỳ vọng (điểm)": "–", "Ngưỡng mua (điểm)": "–",
+                         "Ngưỡng bán (điểm)": "–", "Giai đoạn đánh giá": "–"})
+            continue
+        rows.append({"Khung": f"{f['model']} · {f['minutes']} phút",
+                     "Tín hiệu": {"BUY": "MUA", "SELL": "BÁN", "HOLD": "ĐỨNG NGOÀI"}.get(f["signal"], "–"),
+                     "VN30 dự báo": ui.num(f["spot_forecast"], 2),
+                     "F1M kỳ vọng (điểm)": ui.num(f["expected_points"], 2),
+                     "Ngưỡng mua (điểm)": ui.num(f["buy_hurdle"], 2),
+                     "Ngưỡng bán (điểm)": ui.num(f["sell_hurdle"], 2),
+                     "Giai đoạn đánh giá": f["evaluation"]})
+    st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
+
+    st.caption("Tín hiệu chỉ vào lệnh khi biến động kỳ vọng của VN30F1M vượt ngưỡng chi phí cộng biên an toàn; "
+               "vì vậy phần lớn thời gian kết quả là ĐỨNG NGOÀI. Đây là quyết định thô, không phải lệnh khớp được.")
+
+    _footnotes(items)
+    ui.footer()
+
+
+def _in_session(ts, horizon: str) -> bool:
+    """Mốc đích có còn trong phiên giao dịch không (dùng đúng khung phiên của engine)."""
+    try:
+        eng = v12.engine_for(horizon)
+        clock = pd.Timestamp(ts).strftime("%H:%M")
+        return any(start <= clock <= end for start, end in eng.SESSIONS)
+    except Exception:                                     # noqa: BLE001
+        return True
+
+
+def _footnotes(items: list[dict]) -> None:
+    with st.expander("Vì sao kết quả ba khung khác nhau, và đọc thế nào"):
+        st.markdown(
+            "- **Khác kiến trúc, khác đặc trưng**: BiLSTM (5 phút, 25 đặc trưng), PatchTST (30 phút, 15 đặc trưng), "
+            "TiDE (60 phút, 25 đặc trưng). Không mô hình nào là bản mở rộng của mô hình kia.\n"
+            "- **Khác giai đoạn đánh giá**: h5 và h30 xếp hạng trên Val_Select (01/09–05/12/2026); "
+            "h60 đánh giá trên Historical Test (holdout). Vì vậy không cộng/so trực tiếp ba con số như cùng một Test.\n"
+            "- **Đặc trưng cảm xúc đang được điền trung vị**: bảng tin FiNTA của nhóm chưa có trong repo, nên các "
+            "đặc trưng cảm xúc (xấp xỉ một nửa số đặc trưng của h5/h60) nhận giá trị trung vị lúc huấn luyện. "
+            "Dự báo ở đây vì thế **không phản ánh tin tức**. Khi nhóm đưa bảng tin vào, chỉ cần thêm tệp là số tự đúng.\n"
+            "- **Không phải mô hình của bài báo**: mô hình bước 5 (bài báo) hiển thị ở trang Dự báo VN30 và "
+            "trang Hiệu quả chiến lược; đây là module [5] phiên bản V12 do nhóm huấn luyện sau.")
+        try:
+            st.dataframe(v12.meta_table(), hide_index=True, use_container_width=True)
+        except Exception:                                 # noqa: BLE001
+            st.caption("Chưa đọc được thông tin gói mô hình.")
+        try:
+            st.page_link("hieu-nang", label="Xem chỉ số đúng hướng / MAE / R² của ba khung")
+        except Exception:                                 # noqa: BLE001 - ngoài app đa trang
+            st.caption("Chỉ số của ba khung nằm ở trang Hiệu năng mô hình.")

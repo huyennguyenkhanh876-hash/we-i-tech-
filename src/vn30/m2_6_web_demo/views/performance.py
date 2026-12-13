@@ -1,6 +1,8 @@
 """Trang "Hiệu năng mô hình": mô hình dự báo tốt đến đâu, đo bằng số liệu đã lưu của bước 5."""
 from __future__ import annotations
 
+import json
+
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
@@ -128,6 +130,79 @@ def _expert_block() -> None:
                    "F1M_R2_return là R² của lợi suất. Nguồn: results/5_giao_dich_f1m/run_a819f54161/du_bao_F1M.csv")
 
 
+# ----------------------------------------------------------------------------- module 5: ba khung
+M5_DIR = E.ROOT / "models" / "v12"
+M5_MARKETS = {"spot": "VN30", "futures": "VN30F1M"}
+M5_META_KEYS = ("model_family", "horizon_minutes", "lookback", "n_features", "status", "evaluation", "engine")
+
+
+@st.cache_data(show_spinner=False)
+def _m5_data() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """Chỉ số và meta của ba mô hình đa khung, đọc từ models/v12/<khung>/ (tự quét mọi h*)."""
+    frames, metas = [], []
+    for folder in sorted(M5_DIR.glob("h*")):
+        f_metrics, f_meta = folder / "metrics.csv", folder / "meta.json"
+        if f_metrics.exists():
+            frames.append(pd.read_csv(f_metrics, encoding="utf-8-sig"))
+        if f_meta.exists():
+            metas.append(json.loads(f_meta.read_text(encoding="utf-8")))
+    if not frames:
+        raise FileNotFoundError(f"không có metrics.csv trong {M5_DIR}")
+    m = pd.concat(frames, ignore_index=True).sort_values(["horizon_minutes", "market"]).reset_index(drop=True)
+    label = m["model"].astype(str) + " · " + m["horizon_minutes"].astype(int).astype(str) + " phút"
+    table = pd.DataFrame({
+        "Khung": label,
+        "Thị trường": m["market"].astype(str).map(lambda s: M5_MARKETS.get(s, s)),
+        "n": m["n"].astype(int),
+        "Đúng hướng (%)": m["direction_accuracy"].astype(float) * 100,
+        "MAE giá (điểm)": m["mae_price"].astype(float),
+        "MAPE (%)": m["mape_price_pct"].astype(float),
+        "R²": m["r2_return"].astype(float),
+        "Giai đoạn": m["evaluation"].astype(str),
+    })
+    spot = table[table["Thị trường"] == "VN30"].reset_index(drop=True)
+    cards = pd.DataFrame({"Khung": spot["Khung"], "DA": spot["Đúng hướng (%)"], "MAE": spot["MAE giá (điểm)"]})
+    meta = pd.DataFrame([{k: d.get(k) for k in M5_META_KEYS} for d in metas])
+    if not meta.empty:
+        meta = meta.sort_values("horizon_minutes").reset_index(drop=True)
+    return table, cards, meta
+
+
+def _module5_block() -> None:
+    try:
+        table, cards, meta = _m5_data()
+    except Exception:  # noqa: BLE001
+        st.caption("Chưa đọc được số liệu module 5.")
+        return
+
+    st.subheader("Ba mô hình đa khung (module 5)")
+    st.markdown(
+        "Đây là ba mô hình **khác kiến trúc** cho ba khung dự báo 5 / 30 / 60 phút, không phải cùng một mô hình "
+        "chạy ba khung. Chúng được đánh giá trên giai đoạn khác nhau (Val_Select so với Historical Test), nên "
+        "không so trực tiếp như cùng một đoạn Test."
+    )
+
+    if not cards.empty:
+        cols = st.columns(len(cards))
+        for col, r in zip(cols, cards.itertuples(index=False)):
+            with col:
+                st.metric(r.Khung, ui.pct(r.DA, 2),
+                          help="Tỷ lệ nến mô hình đoán đúng chiều tăng hay giảm trên chỉ số VN30 (spot) ở khung "
+                               "này. 50% là mức của đoán ngẫu nhiên.")
+                st.caption(f"MAE giá {ui.num(r.MAE, 4)} điểm")
+
+    st.dataframe(table.round(4), hide_index=True, use_container_width=True)
+    st.caption("Số liệu do nhóm xuất từ mục [5] Module dự báo chỉ số VN30 (gói deployment), trạng thái khóa "
+               "PASS_VAL; tệp: models/v12/<khung>/metrics.csv. Đây KHÔNG phải mô hình bước 5 của bài báo — mô "
+               "hình bước 5 nằm ở bảng phía trên. Cột R² ở bảng này là R² của lợi suất, không phải của mức giá, "
+               "nên có thể âm.")
+
+    if ui.expert() and not meta.empty:
+        with st.expander("Chi tiết gói mô hình", expanded=False):
+            st.dataframe(meta.round(4), hide_index=True, use_container_width=True)
+            st.caption("Đọc từ models/v12/<khung>/meta.json của gói deployment.")
+
+
 def _reading(full: pd.Series | None, cut: float, f1m_da: float) -> None:
     st.subheader("Đọc kết quả này thế nào")
     gap = "–" if full is None else ui.pct(cut, 2)
@@ -214,4 +289,6 @@ def render():
         c2.page_link("hieu-qua", label="Hiệu quả chiến lược sau phí", icon=":material/savings:")
     except Exception:  # noqa: BLE001
         st.caption("Xem thêm: trang Về mô hình và trang Hiệu quả chiến lược.")
+
+    _module5_block()
     ui.footer()

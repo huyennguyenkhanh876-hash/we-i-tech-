@@ -14,7 +14,8 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from streamlit.testing.v1 import AppTest  # noqa: E402
 
-PAGES = ("overview", "charts", "home", "signals", "performance", "strategy", "model", "upload", "trade")
+PAGES = ("overview", "charts", "home", "multi_horizon", "signals", "performance", "strategy", "model",
+         "upload", "trade")
 
 
 def _run(module: str, timeout: int = 600) -> AppTest:
@@ -68,17 +69,61 @@ def test_signals_page_is_honest_about_missing_levels():
     assert "chưa có" in text or "không áp dụng" in text or "chưa" in text
 
 
-def test_prediction_page_only_claims_the_trained_horizon():
-    """Khoảng 15 phút chưa huấn luyện xong: trang phải nói chưa có, không hiện số."""
+def test_prediction_page_points_to_the_multi_horizon_page():
+    """Trang Dự báo của bài báo chỉ nói khung 5 phút và trỏ sang module 5 cho ba khung 30/60 phút."""
     from vn30.m2_6_web_demo import horizons
 
-    ready = horizons.available()
-    assert 5 in ready
+    assert list(horizons.available()) == [5]
     text = _text(rendered("home"))
     assert "5 phút" in text
-    if 15 not in ready:
-        assert "15" in text          # có nhắc tới, kèm thông báo chưa huấn luyện
-        assert "chưa" in text.lower()
+    assert "15 phút" not in text          # không còn hứa khung chưa có mô hình
+    assert "module 5" in text.lower()
+
+
+def test_multi_horizon_page_shows_three_models():
+    """Ba mô hình đa khung phải hiện đủ, kèm cảnh báo trung thực về đặc trưng cảm xúc."""
+    at = rendered("multi_horizon")
+    labels = [m.label for m in at.metric]
+    assert len(labels) == 3, labels
+    for name in ("BiLSTM", "PatchTST", "TiDE"):
+        assert any(name in x for x in labels), labels
+    text = _text(at).lower()
+    assert "cảm xúc" in text or "tin tức" in text        # nói rõ tin đang được điền trung vị
+    assert "không phải" in text or "khác" in text
+
+
+def test_v12_forecasts_come_from_locked_bundles():
+    """Adapter chỉ suy luận từ gói đã khóa: đủ 3 khung, tín hiệu hợp lệ, dự báo quanh giá hiện tại."""
+    from vn30.m2_6_web_demo import v12
+
+    items = v12.all_forecasts()
+    assert len(items) == 3
+    for f in items:
+        assert "error" not in f, f
+        assert f["signal"] in {"BUY", "SELL", "HOLD"}
+        assert f["status"] == "PASS_VAL"
+        assert abs(f["spot_forecast"] / f["anchor_spot_close"] - 1) < 0.02
+        assert f["minutes"] in (5, 30, 60)
+
+
+def test_v12_metrics_match_the_files_the_team_published():
+    """Số trên web phải đúng tệp chỉ số của nhóm (không gõ tay, không làm tròn khác nguồn)."""
+    from vn30.m2_6_web_demo import v12
+
+    m = v12.metrics()
+    assert len(m) == 6
+    spot = m[(m["market"] == "spot")].set_index("model")["direction_accuracy"]
+    assert spot["BiLSTM"] == pytest.approx(0.5979563072586328, abs=1e-9)
+    assert spot["PatchTST"] == pytest.approx(0.5495867768595041, abs=1e-9)
+    assert spot["TiDE"] == pytest.approx(0.5310245310245311, abs=1e-9)
+
+
+def test_realtime_data_comes_from_the_dnse_api():
+    """Dữ liệu realtime phải lấy bằng gọi API công khai, không đọc tệp tĩnh."""
+    from vn30.m2_2_du_lieu import dnse
+
+    assert dnse.URL.startswith("https://services.entrade.com.vn/chart-api/")
+    assert "resolution=5" in dnse.URL
 
 
 def test_overview_and_model_do_not_hardcode_statistics():
