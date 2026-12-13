@@ -51,11 +51,13 @@ def test_no_page_leaks_a_python_traceback():
             assert bad not in text, (name, bad)
 
 
-def test_strategy_page_shows_money_in_thousands():
-    """Tiền ở bảng tóm tắt và bảng độ nhạy phải theo nghìn đồng, không còn cột VND tuyệt đối."""
+def test_strategy_page_uses_one_money_unit():
+    """Trang Hiệu quả kể chuyện 100 triệu: bảng, biểu đồ và thẻ phải cùng một đơn vị, có nhãn rõ."""
     at = rendered("strategy")
     cols = [c for df in at.dataframe for c in list(df.value.columns)]
-    assert any("nghìn đ" in c for c in cols), cols
+    money_cols = [c for c in cols if "Lãi/lỗ ròng" in c]
+    assert money_cols, cols
+    assert all("triệu đồng" in c for c in money_cols), money_cols
     assert not any(c.endswith("(đ)") for c in cols), cols
 
 

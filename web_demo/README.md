@@ -59,7 +59,10 @@ Yêu cầu mô tả một số mục mà nghiên cứu chưa có kết quả. We
 ## Quy ước hiển thị
 
 - Giá chỉ số: 1 chữ số thập phân. Phần trăm: 2 chữ số. Số kiểu Việt Nam (dấu chấm ngăn nghìn, dấu phẩy thập phân).
-- Tiền ở câu chuyện, bảng so sánh và kết luận: **nghìn đồng** (`-759,5 nghìn đ`). Khoản lẻ từng lệnh (phí 2.000 đ) giữ VND.
+- Tiền: mỗi trang dùng MỘT đơn vị, có ghi rõ trong nhãn cột/trục:
+  - Trang Hiệu quả chiến lược kể chuyện "100 triệu còn bao nhiêu" → **triệu đồng** ở thẻ, biểu đồ và bảng.
+  - Bảng lệnh đã đóng (trang Tín hiệu) và sổ giao dịch của sàn thử → **nghìn đồng** cho khoản lãi/lỗ,
+    **VND** cho khoản lẻ từng lệnh (phí 2.000 đ) để đối chiếu được với Bảng 4 của paper.
 - Xanh = tăng / Mua, đỏ = giảm / Bán, xám = đứng ngoài.
 
 ## Chạy trên máy

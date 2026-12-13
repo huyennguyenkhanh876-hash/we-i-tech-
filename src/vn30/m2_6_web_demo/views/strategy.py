@@ -27,7 +27,7 @@ def _summary_df(res: dict, margin_fee: float) -> pd.DataFrame:
         s = v["summary"]
         fee = margin_fee if k != "NoTrade" else 0.0
         net = s["Net_PnL_VND"] - fee
-        rows.append({"Chiến lược": NAMES[k], "Lãi/lỗ ròng (nghìn đ)": net / 1000, "Lợi nhuận": net / 1e6,
+        rows.append({"Chiến lược": NAMES[k], "Lãi/lỗ ròng (triệu đồng)": net / 1e6, "Lợi nhuận": net / 1e6,
                      "Số lệnh": int(s["Closed_Trades"]), "Sharpe (ngày)": s["Daily_Sharpe"],
                      "Max drawdown (%)": s["Max_Drawdown_pct"], "key": k})
     return pd.DataFrame(rows)
@@ -43,14 +43,14 @@ def render():
 
     version = ui.data_version()
     base = _run(version, True, 1, int(d.tc["broker_fee_side"]), True)
-    df = _summary_df(base, 0.0).sort_values("Lãi/lỗ ròng (nghìn đ)")
-    fig = go.Figure(go.Bar(x=df["Lãi/lỗ ròng (nghìn đ)"] / 1000, y=df["Chiến lược"], orientation="h",
+    df = _summary_df(base, 0.0).sort_values("Lãi/lỗ ròng (triệu đồng)")
+    fig = go.Figure(go.Bar(x=df["Lãi/lỗ ròng (triệu đồng)"], y=df["Chiến lược"], orientation="h",
                            marker_color=[COLORS[k] for k in df["key"]],
-                           text=[f"{ui.num(x / 1000, 2)} tr" for x in df["Lãi/lỗ ròng (nghìn đ)"]],
+                           text=[f"{ui.num(x, 2)} tr" for x in df["Lãi/lỗ ròng (triệu đồng)"]],
                            textposition="outside"))
-    lo = min(0.0, float(df["Lãi/lỗ ròng (nghìn đ)"].min()) / 1000)
+    lo = min(0.0, float(df["Lãi/lỗ ròng (triệu đồng)"].min()))
     fig.update_layout(height=260, margin=dict(l=10, r=40, t=10, b=10), xaxis_title="Lãi/lỗ ròng (triệu đồng)",
-                      xaxis_range=[lo * 1.25 - 1, max(2.0, float(df["Lãi/lỗ ròng (nghìn đ)"].max()) / 1000 * 1.25)])
+                      xaxis_range=[lo * 1.25 - 1, max(2.0, float(df["Lãi/lỗ ròng (triệu đồng)"].max()) * 1.25)])
     st.plotly_chart(fig, use_container_width=True)
     m = base["BiLSTM"]["summary"]
     c1, c2, c3 = st.columns(3)
@@ -88,7 +88,7 @@ def render():
     months = E.monthly_margin_fee(E.test_slice(d)["Date"], 1) if margin else 0
     sdf = _summary_df(res, 100_000 * months)
     show = sdf.drop(columns=["key", "Lợi nhuận"]).copy()
-    show["Lãi/lỗ ròng (nghìn đ)"] = show["Lãi/lỗ ròng (nghìn đ)"].map(lambda x: ui.num(x, 1))
+    show["Lãi/lỗ ròng (triệu đồng)"] = show["Lãi/lỗ ròng (triệu đồng)"].map(lambda x: ui.num(x, 2))
     show["Sharpe (ngày)"] = show["Sharpe (ngày)"].map(lambda x: ui.num(x, 2))
     show["Max drawdown (%)"] = show["Max drawdown (%)"].map(lambda x: ui.num(x, 2))
     st.dataframe(show, hide_index=True, use_container_width=True)
