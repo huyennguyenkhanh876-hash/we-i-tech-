@@ -42,7 +42,8 @@ def _cards(items: list[dict]) -> None:
             st.markdown(f"<span class='vf-pill' style='background:{color}22;color:{color};"
                         f"border:1px solid {color}55'>{ui.esc(label)}</span>", unsafe_allow_html=True)
             st.caption(f"VN30F1M kỳ vọng {ui.num(f['expected_points'], 2)} điểm · "
-                       f"nến đích {f['target_ts']:%H:%M}")
+                       f"nến đích {f['target_ts']:%H:%M} · "
+                       + ("có tin" if f.get("sentiment_covered") else "chưa có tin"))
 
 
 def _chart(items: list[dict]) -> None:
@@ -81,6 +82,13 @@ def render():
         ui.footer()
         return
 
+    try:
+        stt = v12.news_stats()
+        if stt["n"]:
+            st.caption(f"Bảng tin đang dùng: **{stt['n']:,} bài**, {stt['from']:%d/%m/%Y}–{stt['to']:%d/%m/%Y} "
+                       "(tách từ master ở thư mục [3.3.3]).".replace(",", "."))
+    except Exception:                                     # noqa: BLE001
+        pass
     first = items[0]
     if "error" not in first:
         st.caption(f"Nến 5 phút cuối cùng: **{pd.Timestamp(first['bar_ts']):%d/%m/%Y %H:%M}** "
@@ -144,9 +152,9 @@ def _footnotes(items: list[dict]) -> None:
             "TiDE (60 phút, 25 đặc trưng). Không mô hình nào là bản mở rộng của mô hình kia.\n"
             "- **Khác giai đoạn đánh giá**: h5 và h30 xếp hạng trên Val_Select (01/09–05/12/2026); "
             "h60 đánh giá trên Historical Test (holdout). Vì vậy không cộng/so trực tiếp ba con số như cùng một Test.\n"
-            "- **Đặc trưng cảm xúc đang được điền trung vị**: bảng tin FiNTA của nhóm chưa có trong repo, nên các "
-            "đặc trưng cảm xúc (xấp xỉ một nửa số đặc trưng của h5/h60) nhận giá trị trung vị lúc huấn luyện. "
-            "Dự báo ở đây vì thế **không phản ánh tin tức**. Khi nhóm đưa bảng tin vào, chỉ cần thêm tệp là số tự đúng.\n"
+            "- **Tin tức**: bảng tin FiNTA của nhóm (11.856 bài, 20/12/2022–04/12/2026) đã được nối vào đặc trưng. "
+            "Nến **sau 04/12/2026 chưa có tin**, nên với các nến đó đặc trưng cảm xúc nhận trung vị lúc huấn luyện; "
+            "thẻ số liệu ghi rõ nến đang dùng tin hay không. Cập nhật bảng tin là số tự đổi, không phải sửa code.\n"
             "- **Không phải mô hình của bài báo**: mô hình bước 5 (bài báo) hiển thị ở trang Dự báo VN30 và "
             "trang Hiệu quả chiến lược; đây là module [5] phiên bản V12 do nhóm huấn luyện sau.")
         try:

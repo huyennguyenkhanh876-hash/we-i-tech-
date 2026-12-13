@@ -58,9 +58,12 @@ Hai điểm phải biết khi đọc kết quả:
 
 - Bundle được pickle bằng scikit-learn 1.6.1; môi trường web chạy 1.9.1 nên `SimpleImputer` đổi tên thuộc tính
   `_fill_dtype` → `_fit_dtype`. `v12.py` khôi phục đúng dtype đó sau khi nạp; phần toán không đổi.
-- Bảng tin FiNTA (`cafef_news_finta_master.csv`) **chưa có trong repo**, nên các đặc trưng cảm xúc được điền bằng
-  trung vị lúc huấn luyện. Dự báo vì thế **không phản ánh tin tức** — trang ghi rõ điều này. Khi nhóm đưa bảng tin
-  vào `data/`, số sẽ tự đúng mà không phải sửa code.
+- Engine của nhóm có `from IPython.display import display` (chỉ để in bảng trong notebook). Streamlit Cloud không có
+  IPython nên `v12.py` cài stub — thiếu bước này, cả ba khung báo lỗi ngay khi mở trang.
+- **Bảng tin:** master 359 MB của nhóm nằm ở Drive `[3.3.3] PROCESSED`, được tách thành
+  `data/processed/cafef_news_finta_slim.csv` (6 cột, 11.856 bài, 20/12/2022–04/12/2026). Nến sau 04/12/2026 chưa có
+  tin nên đặc trưng cảm xúc nhận trung vị lúc huấn luyện; thẻ trên trang ghi rõ "có tin" / "chưa có tin". Cập nhật
+  tệp là số tự đổi.
 
 ## Những gì cố ý KHÔNG có trên web
 

@@ -12,9 +12,9 @@ Hai khác biệt so với môi trường của nhóm, đều được xử lý t
 1. `optuna` chỉ dùng khi train. Web chỉ suy luận nên chặn import (không phải cài thêm gói nặng).
 2. Bundle được pickle bằng scikit-learn 1.6.1, ta chạy 1.9.1 nên thuộc tính `_fill_dtype` của SimpleImputer
    đổi tên thành `_fit_dtype`. Chỉ khôi phục đúng dtype đó; phần toán của imputer/scaler không đổi.
-3. Bảng tin FiNTA (`cafef_news_finta_master.csv`) không có trong repo, nên các đặc trưng cảm xúc được
-   imputer điền bằng trung vị lúc huấn luyện (giá trị hằng). Dự báo vì thế KHÔNG phản ánh tin tức —
-   trang phải nói rõ điều này thay vì để người xem hiểu nhầm.
+3. Bảng tin: master gốc của nhóm (359 MB) được tách thành `data/processed/cafef_news_finta_slim.csv`
+   (6 cột, 11.856 bài, 20/12/2022–04/12/2026 — đúng tập engine cần). Thiếu tệp thì đặc trưng cảm xúc
+   nhận trung vị lúc huấn luyện và giao diện phải nói rõ là chưa dùng tin.
 """
 from __future__ import annotations
 
@@ -98,12 +98,51 @@ def _lock(horizon: str) -> dict:
 
 
 # ------------------------------------------------------------------ dữ liệu và đặc trưng
+NEWS_FILE = E.ROOT / "data" / "processed" / "cafef_news_finta_slim.csv"
+
+
 def _empty_news() -> pd.DataFrame:
-    """Khung tin rỗng đúng cột: chưa có bảng FiNTA trong repo (xem docstring đầu tệp)."""
     return pd.DataFrame({"published_at": pd.Series(dtype="datetime64[ns]"),
                          "available_at_model_compatible": pd.Series(dtype="datetime64[ns]"),
                          "finta_sentiment_score": pd.Series(dtype=float),
                          "field": pd.Series(dtype=object)})
+
+
+@lru_cache(maxsize=2)
+def _news(path: str, mtime: float) -> pd.DataFrame:
+    """Bảng tin FiNTA (5 cột cần dùng), tách từ master của nhóm ở thư mục [3.3.3].
+
+    Master gốc 359 MB không đưa vào repo được; tệp này giữ đúng các cột engine cần, từ 20/12/2022
+    (đủ cho cửa sổ tin 8 giờ trước mốc bắt đầu dữ liệu 03/01/2023) tới bài mới nhất 04/12/2026.
+    Không có tệp thì trả khung rỗng — đặc trưng cảm xúc sẽ nhận trung vị lúc huấn luyện.
+    """
+    if not path:
+        return _empty_news()
+    try:
+        df = pd.read_csv(path, encoding="utf-8")
+    except (FileNotFoundError, pd.errors.ParserError, UnicodeDecodeError):
+        return _empty_news()
+    for col in ("published_at", "available_at_model_compatible"):
+        df[col] = pd.to_datetime(df[col], errors="coerce")
+    df["finta_sentiment_score"] = pd.to_numeric(df["finta_sentiment_score"], errors="coerce")
+    df["field"] = df["field"].astype(str).str.strip().str.lower()
+    return df.dropna(subset=["available_at_model_compatible", "finta_sentiment_score"]).reset_index(drop=True)
+
+
+def news_frame() -> pd.DataFrame:
+    """Bảng tin đang dùng (rỗng nếu chưa có tệp)."""
+    try:
+        return _news(str(NEWS_FILE), NEWS_FILE.stat().st_mtime)
+    except OSError:
+        return _empty_news()
+
+
+def news_stats() -> dict:
+    """Thông tin để giao diện nói rõ tin đang được dùng hay không."""
+    df = news_frame()
+    if df.empty:
+        return {"n": 0, "from": None, "to": None}
+    return {"n": len(df), "from": df["published_at"].min(), "to": df["published_at"].max()}
 
 
 def _spot_path() -> Path:
@@ -122,7 +161,7 @@ def _features(horizon: str, version: str, spot_mtime: float, fut_mtime: float):
     fut = eng.load_ohlcv([_fut_path()], "futures", "bar_start")
     spot["Decision_Time"] = spot["Bar_Start"] + pd.Timedelta(minutes=5)
     spot["TradeDate"] = spot["Bar_Start"].dt.normalize()
-    feats, _spec = eng.feature_frame(spot, fut, _empty_news())
+    feats, _spec = eng.feature_frame(spot, fut, news_frame())
     return feats, spot, fut
 
 
@@ -154,8 +193,18 @@ def forecast(horizon: str) -> dict:
                dec_ts=dec_ts.to_pydatetime(),
                target_ts=(dec_ts + pd.Timedelta(minutes=minutes)).to_pydatetime(),
                reference_futures_close=fut_close, anchor_spot_close=anchor,
-               evaluation=meta["evaluation"], status=meta["status"], sentiment_filled=True)
+               evaluation=meta["evaluation"], status=meta["status"],
+               sentiment_covered=_has_news_for(dec_ts))
     return out
+
+
+def _has_news_for(ts) -> bool:
+    """Nến này có tin trước thời điểm quyết định không (bảng tin dừng 04/12/2026)."""
+    try:
+        st = news_stats()
+        return bool(st["n"]) and pd.Timestamp(ts) <= pd.Timestamp(st["to"]) + pd.Timedelta(days=1)
+    except Exception:                                     # noqa: BLE001
+        return False
 
 
 def all_forecasts() -> list[dict]:
