@@ -37,21 +37,37 @@ MARKET_LABEL = {"spot": "VN30", "futures": "VN30F1M"}
 
 
 # ------------------------------------------------------------------ nạp engine của nhóm
-def _install_optuna_stub() -> None:
-    if "optuna" in sys.modules:
-        return
-    opt = types.ModuleType("optuna")
-    opt.create_study = lambda *a, **k: None                                   # chỉ dùng khi train
-    opt.samplers = types.SimpleNamespace(RandomSampler=object, TPESampler=object)
-    opt.pruners = types.SimpleNamespace(NopPruner=object, MedianPruner=object)
-    opt.trial = types.SimpleNamespace(TrialState=types.SimpleNamespace(COMPLETE="complete"))
-    sys.modules["optuna"] = opt
+def _stub(name: str, **attrs):
+    """Cài module giả nếu môi trường không có (giữ nguyên module thật nếu có)."""
+    mod = sys.modules.get(name)
+    if mod is not None:
+        return mod
+    mod = types.ModuleType(name)
+    for key, value in attrs.items():
+        setattr(mod, key, value)
+    sys.modules[name] = mod
+    return mod
+
+
+def _install_stubs() -> None:
+    """Engine của nhóm import hai gói chỉ dùng khi train / trong notebook.
+
+    - `optuna`: dùng cho Optuna study lúc huấn luyện; web chỉ suy luận.
+    - `IPython.display`: dùng để in bảng trong notebook; web không cần, và Streamlit Cloud không có IPython.
+      Thiếu stub này thì `import` engine sẽ nổ ModuleNotFoundError ngay khi mở trang.
+    """
+    _stub("optuna", create_study=lambda *a, **k: None,
+          samplers=types.SimpleNamespace(RandomSampler=object, TPESampler=object),
+          pruners=types.SimpleNamespace(NopPruner=object, MedianPruner=object),
+          trial=types.SimpleNamespace(TrialState=types.SimpleNamespace(COMPLETE="complete")))
+    _stub("IPython", __path__=[])
+    _stub("IPython.display", display=lambda *a, **k: None, HTML=lambda *a, **k: None)
 
 
 @lru_cache(maxsize=None)
 def engine_for(horizon: str):
     """Nạp engine đi kèm của một khung (v12 cho h5/h30, v11 cho h60)."""
-    _install_optuna_stub()
+    _install_stubs()
     meta = meta_of(horizon)
     path = V12 / horizon / meta["engine"]
     spec = importlib.util.spec_from_file_location(f"v12_engine_{horizon}", path)
