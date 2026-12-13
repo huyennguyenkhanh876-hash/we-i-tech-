@@ -14,11 +14,27 @@ from vn30.m2_6_web_demo import ui
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
 
 
+LWC = ASSETS / "lightweight-charts.standalone.production.js"
+
+
+def _asset_stamp() -> str:
+    """Mtime của hai tệp giao diện — dùng làm khoá cache.
+
+    `st.cache_resource` sống suốt tiến trình. Nếu không khoá theo mtime, sửa `trade.html` xong đẩy lên
+    Cloud sẽ KHÔNG thấy thay đổi (tiến trình cũ vẫn giữ chuỗi HTML cũ) cho tới khi reboot app. Đã gặp thật.
+    """
+    return f"{int((ASSETS / 'trade.html').stat().st_mtime_ns)}-{int(LWC.stat().st_mtime_ns)}"
+
+
 @st.cache_resource(show_spinner=False)
-def _template() -> str:
+def _template_cached(stamp: str) -> str:
     html = (ASSETS / "trade.html").read_text(encoding="utf-8")
-    lwc = (ASSETS / "lightweight-charts.standalone.production.js").read_text(encoding="utf-8")
+    lwc = LWC.read_text(encoding="utf-8")
     return html.replace("/*__LWC__*/", lwc)
+
+
+def _template() -> str:
+    return _template_cached(_asset_stamp())
 
 
 @st.cache_data(show_spinner="Đang chuẩn bị phiên…", max_entries=64)

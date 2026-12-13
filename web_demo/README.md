@@ -99,9 +99,9 @@ Kiểm thử: `.venv/bin/python -m pytest -q tests/test_web_demo.py`
 1. share.streamlit.io → Create app → chọn repo, nhánh, **Main file path = `web_demo/streamlit_app.py`**.
 2. Advanced settings → Python 3.11.
 3. Cloud dùng `web_demo/requirements.txt` (torch bản CPU), không dùng `requirements.txt` ở gốc.
-4. Sau khi đẩy code, Cloud in "Updated app!" trong log. Nhưng **HTML nhúng** (`assets/trade.html`) được giữ trong
-   `st.cache_resource`, nên nếu sửa đúng tệp này mà trang vẫn hiện bản cũ thì phải **Manage app → ⋮ → Reboot app** để xoá
-   cache tiến trình. Đây là lỗi đã gặp thật, không phải suy đoán.
+4. **HTML nhúng** (`assets/trade.html`) được cache trong `st.cache_resource`; cache khoá theo mtime của tệp nên sửa tệp
+   là tự nạp lại. Trước khi có khoá này, sửa `trade.html` rồi đẩy lên vẫn thấy bản cũ cho tới khi **Manage app → ⋮ →
+   Reboot app** — lỗi đã gặp thật, nên giữ nguyên cơ chế khoá mtime.
 
 ## Cấu trúc code
 
