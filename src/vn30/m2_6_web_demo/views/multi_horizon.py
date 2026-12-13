@@ -31,6 +31,8 @@ def _cards(items: list[dict]) -> None:
             if "error" in f:
                 st.metric(f"{f.get('model', '?')} · {f['minutes']} phút", "lỗi")
                 st.caption("Không tính được dự báo cho khung này.")
+                if ui.expert():
+                    st.caption(f"Chi tiết: {f['error'][:200]}")
                 continue
             sig = SIGN.get(f["signal"], 0)
             label, color, _desc = ui.action_of(sig, 0)
@@ -85,6 +87,9 @@ def render():
                    f"(dữ liệu đóng lúc {pd.Timestamp(first['dec_ts']):%H:%M}) · mỗi khung dự báo cho nến cách đó "
                    f"đúng số phút của khung.")
     _cards(items)
+    if all("error" in f for f in items):
+        st.warning("Chưa chạy được mô hình module 5 trên môi trường này. Bật **Chế độ chuyên gia** ở thanh bên để "
+                   "xem chi tiết lỗi; trang vẫn dùng được các mục còn lại.")
 
     out_of_session = [f for f in items if "error" not in f
                       and not _in_session(f["target_ts"], items[0]["horizon"])]
