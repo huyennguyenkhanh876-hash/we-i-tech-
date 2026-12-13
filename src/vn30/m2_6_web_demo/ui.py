@@ -166,6 +166,20 @@ def vnd(x) -> str:
     return f"{num(x)} đ"
 
 
+def money(x, nd: int = 1) -> str:
+    """Tiền theo NGHÌN đồng, kiểu Việt Nam (mục 9 của bản yêu cầu): -759,5 nghìn đ.
+
+    Dùng cho câu chuyện, bảng so sánh và kết luận. Số lẻ từng lệnh (phí 2.000 đ) vẫn dùng `vnd`.
+    """
+    try:
+        f = float(x)
+    except (TypeError, ValueError):
+        return "–"
+    if not np.isfinite(f):
+        return "–"
+    return num(f / 1000, nd) + " nghìn đ"
+
+
 def pct(x, nd: int = 2, sign: bool = False) -> str:
     if x is None or not np.isfinite(x):
         return "–"

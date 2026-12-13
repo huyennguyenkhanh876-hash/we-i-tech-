@@ -38,3 +38,47 @@ def test_signals_and_pnl_match_paper(demo):
 def test_positions_close_end_of_day(demo):
     t = demo.table
     assert (t.loc[t["last_of_day"], "position"] == 0).all()
+
+
+def test_money_format_is_thousands_vnd():
+    """Mục 9 của bản yêu cầu: tiền hiển thị theo nghìn đồng, kiểu số Việt Nam."""
+    from vn30.m2_6_web_demo import ui
+
+    assert ui.money(-759510.9) == "-759,5 nghìn đ"
+    assert ui.money(0) == "0,0 nghìn đ"
+    assert ui.money(float("nan")) == "–"
+
+
+def test_analytics_metrics_match_saved_results():
+    """Trang Hiệu năng đọc đúng bảng chỉ số đã lưu của bước 5; R² chỉ gắn cho mô hình có dự báo từng seed."""
+    from vn30.m2_6_web_demo import analytics as A
+
+    t = A.metrics_table()
+    test = t[(t["Mô hình"] == "BiLSTM (đầy đủ đặc trưng)") & t["Đoạn"].str.startswith("Test")].iloc[0]
+    assert test["MAE"] == pytest.approx(1.5968995480310915, abs=1e-9)
+    assert test["RMSE"] == pytest.approx(2.1962230572307475, abs=1e-9)
+    assert 0.0 < test["R2"] < 0.2
+    assert t.loc[t["Mô hình"] == "Naive (giữ nguyên giá)", "R2"].notna().all()
+    assert t.loc[t["Mô hình"] == "BiLSTM (bộ đặc trưng chọn)", "R2"].isna().all()
+
+
+def test_analytics_latest_quotes_are_consistent(demo):
+    """Giá mới nhất phải khớp nến cuối của chuỗi, và basis = VN30F1M − VN30."""
+    from vn30.m2_6_web_demo import analytics as A
+
+    q = A.latest_quotes(demo)
+    assert q["spot"]["close"] == pytest.approx(float(demo.spot["Close"].iloc[-1]), abs=1e-9)
+    assert q["f1m"]["close"] == pytest.approx(float(demo.fut.dropna(subset=["Close"])["Close"].iloc[-1]), abs=1e-9)
+    assert q["basis"] == pytest.approx(q["f1m"]["close"] - q["spot"]["close"], abs=1e-9)
+
+
+def test_analytics_indicators_and_range(demo):
+    """Chỉ báo kỹ thuật bám đúng công thức và không làm mất nến."""
+    from vn30.m2_6_web_demo import analytics as A
+
+    spot, fut = A.range_chart(demo, 20)
+    assert spot["day"].nunique() == 20 and len(fut) > 0
+    ind = A.with_indicators(spot)
+    assert len(ind) == len(spot)
+    assert 0 <= ind["RSI14"].dropna().iloc[-1] <= 100
+    assert ind["SMA20"].dropna().iloc[-1] == pytest.approx(spot["Close"].astype(float).tail(20).mean(), abs=1e-6)
