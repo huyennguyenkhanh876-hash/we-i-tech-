@@ -8,3 +8,5 @@ pyyaml>=6.0
 # Ghim đúng bản đã kiểm thử: từ Streamlit 1.69 tham số use_container_width (dùng trong mọi trang) có thể bị bỏ hẳn.
 streamlit==1.68.0
 plotly>=5.20
+# Gói mô hình module [5] (models/v12/*/winner_bundle.joblib) cần imputer/scaler của scikit-learn.
+scikit-learn>=1.6,<2
