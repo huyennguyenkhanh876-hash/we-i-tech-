@@ -3,7 +3,8 @@
 --extra-index-url https://download.pytorch.org/whl/cpu
 torch>=2.1
 numpy>=1.24
-pandas>=2.0
+pandas>=2.0,<4
 pyyaml>=6.0
-streamlit>=1.46,<2
+# Ghim đúng bản đã kiểm thử: từ Streamlit 1.69 tham số use_container_width (dùng trong mọi trang) có thể bị bỏ hẳn.
+streamlit==1.68.0
 plotly>=5.20

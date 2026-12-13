@@ -136,7 +136,7 @@ th{color:var(--muted);font-weight:600}
       </div>
       <div class="card">
         <h3>Lịch sử lệnh của bạn</h3>
-        <table><thead><tr><th>Giờ khớp</th><th>Lệnh</th><th>SL</th><th>Giá khớp</th><th>Phí + thuế</th><th>Lãi/lỗ chốt</th></tr></thead><tbody id="orders"><tr><td colspan="6" class="muted">Chưa có lệnh nào.</td></tr></tbody></table>
+        <table><thead><tr><th>Giờ khớp</th><th>Lệnh</th><th>Số HĐ</th><th>Giá khớp</th><th>Phí + thuế</th><th>Lãi/lỗ chốt</th></tr></thead><tbody id="orders"><tr><td colspan="6" class="muted">Chưa có lệnh nào.</td></tr></tbody></table>
       </div>
     </section>
 
@@ -593,6 +593,10 @@ function toast(msg) { const t = $('toast'); t.textContent = msg; t.style.opacity
 
 function showSummary() {
   const m = sessMetrics(me), a = sessMetrics(ai), acc = accuracyToday();
+  const ref = D.paper_ref || {};
+  const daText = (ref.spot_da != null && ref.f1m_da != null)
+    ? ` Trên 6 tháng Test, AI đoán đúng chiều VN30 ${nf1.format(ref.spot_da)}% số nến, nhưng trên hợp đồng tương lai chỉ ${nf1.format(ref.f1m_da)}%.`
+    : '';
   const row = (lab, x, y, z) => `<tr><td>${lab}</td><td>${x}</td><td>${y}</td><td>${z}</td></tr>`;
   openModal(`<h2>Kết thúc phiên ${D.day}</h2>
     <div class="muted">Mọi vị thế đã được đóng ở giá ATC. Kết quả sau phí, thuế và trượt giá:</div>
@@ -607,8 +611,8 @@ function showSummary() {
       ${row('Tỷ lệ thắng', m.win.n ? nf0.format(m.win.pct) + '% (' + fwin(m.win) + ')' : '–', a.win.n ? nf0.format(a.win.pct) + '% (' + fwin(a.win) + ')' : '–', '–')}
       ${row('Sharpe (trong phiên)', fsh(m.sharpe), fsh(a.sharpe), '–')}
     </table>
-    <p style="line-height:1.5">Hôm nay AI đoán đúng chiều VN30 <b>${acc.ok}/${acc.n}</b> lần. Trên 6 tháng Test, AI đoán VN30 đúng khoảng 59%,
-    nhưng trên hợp đồng tương lai chỉ khoảng 51%, và lợi thế đó nhỏ hơn phí, nên phần lớn thời gian AI đứng ngoài. Kết quả phiên này đã được lưu vào sổ giao dịch.</p>
+    <p style="line-height:1.5">Hôm nay AI đoán đúng chiều VN30 <b>${acc.ok}/${acc.n}</b> lần.${daText} Lợi thế dự báo nhỏ hơn phí giao dịch,
+    nên phần lớn thời gian AI đứng ngoài. Kết quả phiên này đã được lưu vào sổ giao dịch.</p>
     <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="mbtn ghost" onclick="closeModal(); $('vAll').click()">Xem sổ giao dịch</button><button class="mbtn ghost" onclick="closeModal()">Xem lại biểu đồ</button><button class="mbtn" onclick="reset()">Chơi lại phiên này</button></div>`);
 }
 

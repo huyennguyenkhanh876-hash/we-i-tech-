@@ -1,0 +1,14 @@
+{
+  "5": {
+    "label": "5 phút",
+    "steps": 1,
+    "bundle": "models/m2_5_bilstm_vn30_5m",
+    "run": "results/5_giao_dich_f1m/run_a819f54161"
+  },
+  "15": {
+    "label": "15 phút",
+    "steps": 3,
+    "bundle": "models/m2_5_bilstm_vn30_15m",
+    "run": "results/5b_giao_dich_f1m_vn30_15m/run_xxxxxxxx"
+  }
+}

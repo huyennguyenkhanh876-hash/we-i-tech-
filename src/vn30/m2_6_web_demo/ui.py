@@ -107,7 +107,9 @@ def maybe_update(force: bool = False) -> None:
     """Tự tải nến mới từ DNSE khi dữ liệu cũ (tối đa 1 lần/phút trong giờ giao dịch, 15 phút ngoài giờ)."""
     if FAKE_NOW:
         return
-    gap = 60 if market_open() else 900
+    # "Realtime": trong giờ giao dịch kiểm tra mỗi 15 giây. Chi phí mạng vẫn bị chặn bởi data_stale()
+    # — chỉ gọi DNSE khi thật sự có nến mới đóng, nên không spam API.
+    gap = 15 if market_open() else 900
     if not force and time.time() - _LIVE["last_try"] < gap:
         return
     try:

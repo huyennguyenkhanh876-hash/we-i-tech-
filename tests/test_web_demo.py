@@ -82,3 +82,14 @@ def test_analytics_indicators_and_range(demo):
     assert len(ind) == len(spot)
     assert 0 <= ind["RSI14"].dropna().iloc[-1] <= 100
     assert ind["SMA20"].dropna().iloc[-1] == pytest.approx(spot["Close"].astype(float).tail(20).mean(), abs=1e-6)
+
+
+def test_paper_reference_exposes_directional_accuracy():
+    """Màn hình giao dịch thử không được gõ cứng 59%/51%: số phải đến từ bảng chỉ số đã lưu."""
+    from vn30.m2_6_web_demo import engine as E
+
+    ref = E.paper_reference()
+    assert ref is not None
+    assert ref["trades"] == 2
+    assert 55 < ref["spot_da"] < 65          # VN30 trên Test
+    assert 45 < ref["f1m_da"] < 56           # VN30F1M trên Test

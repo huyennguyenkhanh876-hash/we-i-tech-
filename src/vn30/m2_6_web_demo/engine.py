@@ -372,5 +372,19 @@ def paper_reference() -> dict | None:
         return None
     r = b[(b["segment"] == "Test") & b["strategy"].str.startswith("BiLSTM")].iloc[0]
     nz = lambda x: None if pd.isna(x) else float(x)  # noqa: E731
-    return {"ret": nz(r["Net_Return_pct"]), "dd": nz(r["Max_Drawdown_pct"]), "win": nz(r["Win_Rate_pct"]),
-            "trades": int(r["Closed_Trades"]), "sharpe": nz(r["Daily_Sharpe"])}
+    out = {"ret": nz(r["Net_Return_pct"]), "dd": nz(r["Max_Drawdown_pct"]), "win": nz(r["Win_Rate_pct"]),
+           "trades": int(r["Closed_Trades"]), "sharpe": nz(r["Daily_Sharpe"])}
+    # Độ chính xác hướng: đọc từ bảng chỉ số đã lưu, không gõ cứng trong giao diện.
+    try:
+        m = read_csv(RUN / "du_bao_chi_so_theo_doan.csv")
+        row = m[(m["model"] == "BiLSTM_full") & (m["segment"] == "Test")]
+        out["spot_da"] = float(row["DA"].iloc[0]) if len(row) and pd.notna(row["DA"].iloc[0]) else None
+    except Exception:  # noqa: BLE001
+        out["spot_da"] = None
+    try:
+        f = read_csv(RUN / "du_bao_F1M.csv")
+        row = f[f["segment"] == "Test"]
+        out["f1m_da"] = float(row["F1M_DA_pct"].iloc[0]) if len(row) else None
+    except Exception:  # noqa: BLE001
+        out["f1m_da"] = None
+    return out

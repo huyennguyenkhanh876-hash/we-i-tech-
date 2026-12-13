@@ -1,18 +1,30 @@
-"""Trang "Hôm nay": tín hiệu cho nến kế tiếp, vì sao, và mô hình chính xác đến đâu."""
+"""Trang "Dự báo VN30": giá trị hiện tại, dự báo nến 5 phút tới, biểu đồ và giải thích "Vì sao?".
+
+Nghiên cứu chỉ có MỘT khoảng dự báo 5 phút; không có chốt lời, stop-loss hay tỷ lệ risk/reward.
+Phần tín hiệu VN30F1M và số hợp đồng nằm ở trang "Tín hiệu giao dịch".
+"""
 from __future__ import annotations
 
 import math
 
 import numpy as np
 import pandas as pd
+import plotly.graph_objects as go
 import streamlit as st
 
 from vn30.m2_5_giao_dich.strategy import cost_per_side
 from vn30.m2_6_web_demo import engine as E
+from vn30.m2_6_web_demo import horizons as H
 from vn30.m2_6_web_demo import ui
 
+BAR = pd.Timedelta(minutes=5)
+# Kỳ hạn dự báo KHÔNG gõ cứng trong giao diện: đọc từ models/horizons.json. Khi nhóm huấn luyện xong
+# mô hình 15 phút và thêm một mục vào tệp đó, trang này tự hiện lựa chọn mới (xem horizons.template_entry).
 
+
+# ----------------------------------------------------------------------------- khối dùng chung
 def _contracts(price: float, tc: dict, capital: float) -> int:
+    """Số hợp đồng ước tính với số vốn cho trước (dùng chung với trang Tín hiệu giao dịch)."""
     if not np.isfinite(price):
         return 0
     k = math.floor(capital * tc["capital_utilization"] / (price * tc["multiplier"] * tc["im_rate"]
@@ -38,97 +50,170 @@ def _replay_row(d: E.Demo) -> tuple[pd.Series, int]:
     return row, prior
 
 
+def _live_row(d: E.Demo, nxt: dict) -> tuple[pd.Series, int]:
+    row = pd.Series({**nxt, "day": pd.Timestamp(nxt["Date"]).normalize(), "entry_price": np.nan,
+                     "actual_close": np.nan, "tradable": bool(np.isfinite(nxt["threshold_bps"])),
+                     "in_test": False, "after_test": True})
+    prior = int(d.table["position"].iloc[-1]) if d.table["day"].iloc[-1] == d.last_bar.normalize() else 0
+    return row, prior
+
+
+def pick_decision(d: E.Demo) -> tuple[pd.Series, int, bool]:
+    """(dòng quyết định, vị thế trước đó, đang live). Live: dùng nến kế tiếp; ngoài giờ: chọn phiên/thời điểm."""
+    if ui.is_live(d):
+        nxt = E.forecast_next(d)
+        if nxt is not None:
+            row, prior = _live_row(d, nxt)
+            return row, prior, True
+    row, prior = _replay_row(d)
+    return row, prior, False
+
+
+# ----------------------------------------------------------------------------- phần nhỏ của trang
+def _session_change(d: E.Demo, dec_ts, close: float) -> tuple[float, float]:
+    """Thay đổi trong phiên: so với giá đóng cửa phiên trước (phiên đầu tiên: so với giá mở)."""
+    s = d.spot[d.spot["Date"] + BAR <= pd.Timestamp(dec_ts)]
+    if s.empty:
+        return float("nan"), float("nan")
+    day = s["day"].iloc[-1]
+    prev = d.spot.loc[d.spot["day"] < day, "Close"]
+    ref = float(prev.iloc[-1]) if len(prev) else float(s["Open"].iloc[0])
+    if not ref:
+        return float("nan"), float("nan")
+    return close - ref, (close / ref - 1) * 100
+
+
+def _chart(d: E.Demo, row: pd.Series) -> go.Figure:
+    day = pd.Timestamp(row["day"])
+    s = d.spot[d.spot["day"] == day]
+    r = d.table[d.table["day"] == day]
+    fig = go.Figure()
+    fig.add_trace(go.Scatter(x=s["Date"], y=s["Close"], mode="lines", name="VN30 thực tế",
+                             line=dict(color="#111827", width=1.6)))
+    fig.add_trace(go.Scatter(x=r["Date"], y=r["pred_close"], mode="lines", name="VN30 dự báo (5 phút)",
+                             line=dict(color="#2563EB", width=1.6, dash="dash")))
+    fig.add_trace(go.Scatter(x=[pd.Timestamp(row["Date"])], y=[float(row["pred_close"])], mode="markers",
+                             name="Nến đang xét",
+                             marker=dict(size=11, symbol="diamond", color="#2563EB",
+                                         line=dict(width=1, color="white"))))
+    fig.update_layout(height=340, margin=dict(l=10, r=10, t=20, b=10), hovermode="x unified",
+                      legend=dict(orientation="h", y=-0.15))
+    fig.update_xaxes(rangebreaks=[dict(bounds=[11.5, 13], pattern="hour"), dict(bounds=[15, 9], pattern="hour")])
+    fig.update_yaxes(title_text="Điểm VN30")
+    return fig
+
+
+def _expert_block(d: E.Demo, row: pd.Series, f_bps: float, thr: float) -> None:
+    tc, cal = d.tc, d.bundle["calibration"]
+    with st.expander("Chi tiết kỹ thuật của dự báo này"):
+        fee, slip, tax = cost_per_side(float(row["ref_price"]), tc)
+        notional = float(row["ref_price"]) * tc["multiplier"]
+        st.markdown(
+            f"- r̂ (log-return VN30 dự báo): `{row['r_hat']:.6f}`\n"
+            f"- f̂ = a + b·r̂ = `{cal['a']:.2e}` + `{cal['b']:.4f}`·r̂ = **{ui.num(f_bps, 2)} bps** "
+            f"(calibration trên Val-Calibration, R² = {ui.num(cal['r2'], 4)})\n"
+            f"- Giá tham chiếu VN30F1M: {ui.num(row['ref_price'], 1)}\n"
+            f"- Chi phí mỗi chiều / hợp đồng: phí {ui.vnd(fee)}, trượt giá {ui.vnd(slip)}, thuế {ui.vnd(tax)} "
+            f"→ round-trip {ui.num(2 * (fee + slip + tax) / notional * 1e4, 2)} bps\n"
+            f"- Ngưỡng = round-trip + đệm {tc['safety_buffer_bps']} bps + z·σ (z = {d.bundle['z']}, "
+            f"σ = {ui.num(cal['resid_std_bps'], 1)} bps) = **{ui.num(thr, 2)} bps**")
+        st.caption("Chi phí đúng như paper hiện tại (gồm phí VSDC mỗi lượt). "
+                   "Xem trang Hiệu quả chiến lược để thử các giả định chi phí khác.")
+
+
+# ----------------------------------------------------------------------------- trang
 def render():
     ui.setup_page()
+    try:
+        _page()
+    except Exception:  # noqa: BLE001
+        st.caption("Không dựng được trang Dự báo lúc này. Vui lòng thử tải lại trang.")
+
+
+def _page():
     d = ui.demo()
     ui.sidebar(d)
-    tc, cal = d.tc, d.bundle["calibration"]
 
-    st.title("Tín hiệu AI theo từng thời điểm")
-    live = ui.is_live(d)
-    nxt = E.forecast_next(d) if live else None
-
-    if nxt is not None:
-        row = pd.Series({**nxt, "entry_price": np.nan, "actual_close": np.nan, "after_test": True,
-                         "in_test": False})
-        prior = int(d.table["position"].iloc[-1]) if d.table["day"].iloc[-1] == d.last_bar.normalize() else 0
-        st.caption(f"Dữ liệu live · quyết định lúc {ui.hhmm(nxt['dec_ts'])} cho nến VN30 {ui.hhmm(nxt['Date'])}. "
+    st.title("Dự báo VN30")
+    live_hint = ui.is_live(d) and E.next_bar_time(d, d.last_bar) is not None
+    if live_hint:
+        st.caption(f"Dữ liệu live, quyết định lúc {ui.hhmm(d.last_bar + BAR)} cho nến "
+                   f"{ui.hhmm(E.next_bar_time(d, d.last_bar))} {ui.dmy(d.last_bar)}. "
                    "Trang tự cập nhật khi có nến mới.")
     else:
-        st.caption("Ngoài giờ giao dịch: chọn một phiên và thời điểm để phát lại đúng những gì mô hình đã thấy lúc đó.")
-        row, prior = _replay_row(d)
+        st.caption("Chế độ phát lại: chọn một phiên và thời điểm ra quyết định để xem đúng những gì mô hình "
+                   "đã thấy lúc đó.")
 
+    row, prior, _live = pick_decision(d)
     sig = int(row["signal"])
-    label, color, desc = ui.action_of(sig, prior)
-    f_bps, thr = float(row["f_hat_bps"]), float(row["threshold_bps"])
-    vmax = max(abs(f_bps), thr if np.isfinite(thr) else 0, 1e-9) * 1.15
-    tag = ui.pill("Ngoài giai đoạn kiểm định", "#B45309") if bool(row.get("after_test", False)) else \
-        ui.pill("Giai đoạn Test 06–12/2026", "#2563EB")
+    dec_ts = pd.Timestamp(row["dec_ts"])
+    closes = d.spot[d.spot["Date"] + BAR <= dec_ts]["Close"]
+    close = float(closes.iloc[-1]) if len(closes) else float(row["prev_close"])
+    chg, chg_pct = _session_change(d, dec_ts, close)
 
-    left, right = st.columns([3, 2], gap="large")
-    with left:
-        ui.card(
-            f"<div class='vf-muted'>Tín hiệu {ui.term('VN30F1M')} cho nến {ui.hhmm(row['Date'])} "
-            f"· {ui.dmy(row['Date'])} &nbsp; {tag}</div>"
-            f"<div style='margin:.5rem 0 .6rem 0'><span class='vf-badge' style='background:{color}1f; color:{color}'>"
-            f"{ui.esc(label)}</span></div>"
-            f"<div style='margin-bottom:.8rem'>{ui.esc(desc)}</div>"
-            + ui.bar("Dự báo biến động VN30F1M", f_bps, vmax, "#2563EB", f"{ui.num(abs(f_bps), 1)} bps")
-            + ui.bar("Ngưỡng để vào lệnh (phí + đệm)", thr, vmax, "#9CA3AF", f"{ui.num(thr, 1)} bps")
-        )
-        snap = E.snapshot(d, pd.Timestamp(row["dec_ts"]))
-        rs = E.reasons(snap, f_bps, thr, sig)
-        ui.card("<b>Vì sao?</b><ul style='margin:.4rem 0 0 1rem'>" + "".join(f"<li>{ui.esc(r)}</li>" for r in rs)
-                + "</ul>")
-        if sig != 0:
-            px = row["entry_price"] if np.isfinite(row.get("entry_price", np.nan)) else row["ref_price"]
-            k = _contracts(float(px), tc, tc["initial_capital"])
-            ui.card(f"<b>Nếu làm theo tín hiệu</b><br>Vào lệnh: giá mở nến VN30F1M kế tiếp "
-                    f"(≈ {ui.num(px, 1)}) · Số hợp đồng với vốn 100 triệu: {k} · Thoát: cuối phiên."
-                    f"<div class='vf-muted' style='margin-top:.3rem'>Chiến lược trong nghiên cứu không dùng "
-                    f"Stop-loss / Take-profit.</div>")
-    with right:
-        up = row["pred_close"] - row["prev_close"]
-        st.metric("VN30 dự báo cho nến tới", ui.num(row["pred_close"], 2),
-                  f"{ui.num(up, 2)} điểm ({ui.pct(100 * row['r_hat'], 3, sign=True)})")
-        if np.isfinite(row.get("actual_close", np.nan)):
-            real = row["actual_close"] - row["prev_close"]
-            right_dir = np.sign(real) == np.sign(up) if real != 0 else None
-            note = "đúng hướng" if right_dir else ("sai hướng" if right_dir is not None else "không đổi")
-            st.metric("VN30 thực tế", ui.num(row["actual_close"], 2), f"{ui.num(real, 2)} điểm · {note}",
-                      delta_color="off")
-        pt = ui.paper_tables()
-        sm = pt["spot_metrics"]
-        da_spot = float(sm[(sm["model"] == "BiLSTM_full") & (sm["segment"] == "Test")]["DA"].iloc[0])
-        f1 = pt["f1m_da"]
-        da_f1m = float(f1[f1["segment"] == "Test"]["F1M_DA_pct"].iloc[0])
-        ui.card(f"<div class='vf-muted'>Độ chính xác trên Test 01/06–04/12/2026 (5.913 nến)</div>"
-                f"<div style='display:flex; gap:1.5rem; margin-top:.3rem'>"
-                f"<div><div style='font-size:1.6rem; font-weight:600'>{round(da_spot)}/100</div>"
-                f"<div class='vf-muted'>nến đoán đúng hướng {ui.term('VN30')}</div></div>"
-                f"<div><div style='font-size:1.6rem; font-weight:600'>{round(da_f1m)}/100</div>"
-                f"<div class='vf-muted'>nến đoán đúng hướng {ui.term('VN30F1M')}</div></div></div>")
-        st.info("Mô hình đoán VN30 tốt hơn ngẫu nhiên vì VN30 đi sau hợp đồng tương lai vài phút. "
-                "Nhưng lợi thế đó gần như biến mất trên chính hợp đồng tương lai và nhỏ hơn phí giao dịch, "
-                "nên phần lớn thời gian mô hình khuyên đứng ngoài.")
+    # 3 · giá trị hiện tại
+    st.subheader("Giá trị hiện tại")
+    c1, c2 = st.columns(2)
+    c1.metric(f"VN30 đóng cửa nến {ui.hhmm(dec_ts - BAR)}", ui.num(close, 1),
+              f"{ui.num(chg, 1)} điểm ({ui.pct(chg_pct, 2, sign=True)})")
+    c2.metric("VN30F1M tham chiếu", ui.num(row["ref_price"], 1))
+    st.caption("VN30F1M tham chiếu là giá đóng cửa của hợp đồng đã biết đúng lúc ra quyết định; "
+               "mô hình dùng nó để tính ngưỡng chi phí, không dùng giá của nến tương lai.")
+
+    # 4 · khoảng dự báo
+    st.subheader("Khoảng dự báo")
+    opts = H.all_options()
+    labels = {m: cfg["label"] for m, cfg in opts.items()}
+    horizon = st.radio("Kỳ hạn dự báo", list(opts), format_func=lambda m: labels[m], index=0,
+                       horizontal=True, key="forecast_horizon")
+    cfg = opts[horizon]
+    active = horizon if cfg["ready"] else next(m for m, c in opts.items() if c["ready"])
+    if not cfg["ready"]:
+        st.info(f"Kỳ hạn {cfg['label']} chưa có gói mô hình nên chưa hiển thị số. Nhóm đang huấn luyện; khi xong chỉ "
+                f"cần thêm một mục vào models/horizons.json, trang này tự hiện lựa chọn mới.")
+
+    # 5 · dự báo của AI
+    st.subheader("Dự báo của AI")
+    tag = (ui.pill("Ngoài giai đoạn kiểm định", "#B45309") if bool(row.get("after_test", False))
+           else ui.pill("Giai đoạn Test 06–12/2026", "#2563EB"))
+    st.markdown(tag, unsafe_allow_html=True)
+    up = float(row["pred_close"]) - float(row["prev_close"])
+    st.metric(f"VN30 dự báo cho nến {labels[active]} tới", ui.num(row["pred_close"], 1),
+              f"{ui.num(up, 1)} điểm ({ui.pct(100 * float(row['r_hat']), 3, sign=True)})")
+    if horizon != active:
+        st.caption(f"Con số trên là dự báo cho kỳ hạn {labels[active]}, kỳ hạn đang có mô hình đã học.")
+
+    # 6 · biểu đồ
+    st.subheader("Biểu đồ dự báo")
+    st.plotly_chart(_chart(d, row), use_container_width=True)
+    st.caption("Đường liền: giá VN30 thực tế của phiên đang chọn. Đường nét đứt: giá VN30 mô hình dự báo "
+               "cho từng nến. Điểm kim cương: nến đang xét.")
+
+    # 7 · thời điểm dự báo
+    st.subheader("Thời điểm dự báo")
+    st.caption(f"Quyết định được ra lúc {ui.hhmm(dec_ts)} {ui.dmy(dec_ts)} cho nến VN30 "
+               f"{ui.hhmm(row['Date'])} {ui.dmy(row['Date'])}. Nguyên tắc: mô hình chỉ dùng thông tin đã đóng "
+               "tại thời điểm quyết định, không dùng giá hay khối lượng của nến tương lai.")
+
+    # 8 · vì sao
+    f_bps, thr = float(row["f_hat_bps"]), float(row["threshold_bps"])
+    snap = E.snapshot(d, dec_ts)
+    rs = E.reasons(snap, f_bps, thr, sig)
+    st.subheader("Vì sao?")
+    ui.card("<ul style='margin:.2rem 0 0 1rem'>" + "".join(f"<li>{ui.esc(r)}</li>" for r in rs) + "</ul>")
+    f_max = abs(f_bps) if np.isfinite(f_bps) else 0.0
+    vmax = max(f_max, thr if np.isfinite(thr) else 0.0, 1e-9) * 1.15
+    ui.card(
+        "<b>f̂ so với ngưỡng chi phí</b>"
+        + ui.bar("Dự báo biến động VN30F1M", f_bps, vmax, "#2563EB", f"{ui.num(abs(f_bps), 1)} bps")
+        + ui.bar("Ngưỡng để vào lệnh (phí + đệm)", thr, vmax, "#9CA3AF", f"{ui.num(thr, 1)} bps")
+        + f"<div class='vf-muted'>f̂ là biến động dự báo của {ui.term('VN30F1M')} sau khi quy đổi từ dự báo "
+          f"log-return của VN30. {ui.term('bps')} càng lớn so với ngưỡng thì tín hiệu càng rõ.</div>")
 
     if ui.expert():
-        with st.expander("Chi tiết kỹ thuật của quyết định này", expanded=True):
-            fee, slip, tax = cost_per_side(float(row["ref_price"]), tc)
-            notional = float(row["ref_price"]) * tc["multiplier"]
-            st.markdown(
-                f"- r̂ (log-return VN30 dự báo): `{row['r_hat']:.6f}`\n"
-                f"- f̂ = a + b·r̂ = `{cal['a']:.2e}` + `{cal['b']:.4f}`·r̂ = **{ui.num(f_bps, 2)} bps** "
-                f"(calibration trên Val-Calibration, R² = {ui.num(cal['r2'], 4)})\n"
-                f"- Giá tham chiếu VN30F1M: {ui.num(row['ref_price'], 1)}\n"
-                f"- Chi phí mỗi chiều / hợp đồng: phí {ui.vnd(fee)}, trượt giá {ui.vnd(slip)}, thuế {ui.vnd(tax)} "
-                f"→ round-trip {ui.num(2 * (fee + slip + tax) / notional * 1e4, 2)} bps\n"
-                f"- Ngưỡng = round-trip + đệm {tc['safety_buffer_bps']} bps + z·σ (z = {d.bundle['z']}, "
-                f"σ = {ui.num(cal['resid_std_bps'], 1)} bps) = **{ui.num(thr, 2)} bps**")
-            st.caption("Chi phí ở đây đúng như paper hiện tại (gồm phí VSDC 2.550 đ mỗi lượt). "
-                       "Xem trang Hiệu quả chiến lược để thử các giả định chi phí khác.")
+        _expert_block(d, row, f_bps, thr)
 
-    if live:
+    if _live:
         v0 = ui.data_version()
 
         @st.fragment(run_every=60)

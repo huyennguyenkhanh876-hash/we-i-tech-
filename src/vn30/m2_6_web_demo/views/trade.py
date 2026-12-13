@@ -63,7 +63,7 @@ def render():
                    "ra tín hiệu MUA/BÁN, nên thử trước để xem AI hành động.")
 
     if is_live_day:
-        @st.fragment(run_every=60)
+        @st.fragment(run_every=15)
         def _live():
             ui.maybe_update()
             p = _payload(ui.data_version(), str(today.date()), True)
@@ -72,4 +72,4 @@ def render():
     else:
         p = _payload(ui.data_version(), str(pd.Timestamp(day).date()), False)
         _embed(_html(p))
-    st.caption(ui.DISCLAIMER)
+    st.caption(ui.DISCLAIMER + " Sàn mô phỏng tính phí HNX, phí môi giới, thuế TNCN và trượt giá 1 bước giá, nhưng không tính phí VSDC 2.550 đ mỗi lượt (chiến lược đóng vị thế trong ngày); vì vậy cùng một lệnh của AI ở đây chênh với Bảng 4 của paper đúng khoản phí đó.")
