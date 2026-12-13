@@ -21,6 +21,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import sys
+import traceback
 import types
 from functools import lru_cache
 from pathlib import Path
@@ -214,6 +215,7 @@ def all_forecasts() -> list[dict]:
         try:
             out.append(forecast(h))
         except Exception as exc:                                              # noqa: BLE001 - nguồn ngoài/lệch phiên bản
+            traceback.print_exc()                                             # ghi log máy chủ để chẩn đoán
             out.append({"horizon": h, "minutes": int(h[1:]), "error": f"{type(exc).__name__}: {exc}",
                         "model": meta_of(h).get("model_family", "?")})
     return out

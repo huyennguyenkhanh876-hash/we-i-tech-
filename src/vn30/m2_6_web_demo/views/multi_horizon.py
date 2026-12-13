@@ -96,8 +96,10 @@ def render():
                    f"đúng số phút của khung.")
     _cards(items)
     if all("error" in f for f in items):
-        st.warning("Chưa chạy được mô hình module 5 trên môi trường này. Bật **Chế độ chuyên gia** ở thanh bên để "
-                   "xem chi tiết lỗi; trang vẫn dùng được các mục còn lại.")
+        st.warning("Chưa chạy được mô hình module 5 trên môi trường này; các mục còn lại vẫn dùng được.")
+        with st.expander("Chi tiết kỹ thuật của lỗi"):
+            for f in items:
+                st.code(f"{f['horizon']}: {f['error'][:400]}", language=None)
 
     out_of_session = [f for f in items if "error" not in f
                       and not _in_session(f["target_ts"], items[0]["horizon"])]
