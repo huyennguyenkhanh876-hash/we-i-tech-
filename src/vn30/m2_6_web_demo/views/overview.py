@@ -204,6 +204,13 @@ def render():
     except Exception:  # noqa: BLE001
         st.caption("Chưa đọc được dữ liệu nến để vẽ biểu đồ.")
 
+    try:
+        from vn30.m2_6_web_demo import news_section
+
+        news_section.render_block(6)
+    except Exception:  # noqa: BLE001
+        st.caption("Chưa tải được tin tức lúc này.")
+
     _quick_access()
     _accuracy()
     ui.footer()
