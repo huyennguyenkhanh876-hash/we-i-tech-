@@ -99,8 +99,9 @@ Kiểm thử: `.venv/bin/python -m pytest -q tests/test_web_demo.py`
 1. share.streamlit.io → Create app → chọn repo, nhánh, **Main file path = `web_demo/streamlit_app.py`**.
 2. Advanced settings → Python 3.11.
 3. Cloud dùng `web_demo/requirements.txt` (torch bản CPU), không dùng `requirements.txt` ở gốc.
-4. Streamlit Cloud không nạp lại module đã sửa trong tiến trình đang chạy: sau khi đẩy code, dùng **Reboot app** nếu trang
-   vẫn hiện bản cũ.
+4. Sau khi đẩy code, Cloud in "Updated app!" trong log. Nhưng **HTML nhúng** (`assets/trade.html`) được giữ trong
+   `st.cache_resource`, nên nếu sửa đúng tệp này mà trang vẫn hiện bản cũ thì phải **Manage app → ⋮ → Reboot app** để xoá
+   cache tiến trình. Đây là lỗi đã gặp thật, không phải suy đoán.
 
 ## Cấu trúc code
 
