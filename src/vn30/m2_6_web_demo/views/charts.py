@@ -16,7 +16,7 @@ TABLE_ROWS = 500        # số dòng gần nhất hiển thị trong bảng
 INDICATORS = ["SMA10", "SMA20", "SMA50", "RSI", "MACD", "Ichimoku"]
 SERIES = {"VN30": "spot", "VN30F1M": "fut"}
 RANGEBREAKS = [dict(bounds=[11.5, 13], pattern="hour"), dict(bounds=[15, 9], pattern="hour")]
-VOLUME_COLOR = "#9CA3AF"
+VOLUME_COLOR = "#94A3B8"
 
 
 # ----------------------------------------------------------------------------- dữ liệu
@@ -98,9 +98,13 @@ def _figure(bars: pd.DataFrame, ind: list[str], name: str) -> go.Figure:
 def _body() -> None:
     d = ui.demo()
     ui.sidebar(d)
-    st.title("Dữ liệu thị trường")
-    st.caption("Dữ liệu nến 5 phút của VN30 và VN30F1M dùng cho toàn bộ nghiên cứu: xây đặc trưng, "
-               "dự báo và kiểm định chiến lược.")
+    ui.page_header(
+        "Dữ liệu thị trường",
+        "Nến 5 phút của VN30 và VN30F1M dùng cho toàn bộ nghiên cứu: xây đặc trưng, dự báo và kiểm định "
+        "chiến lược. Chọn khoảng ngày và chuỗi dữ liệu để tra cứu.",
+        chips=[(f"Nến 5 phút mới nhất: {ui.hhmm(d.last_bar)} · {ui.dmy(d.last_bar)}", "info"),
+               ("Nguồn dữ liệu: HOSE/HNX qua DNSE", "info"),
+               ui.market_status(d)])
 
     lo = d.spot["Date"].iloc[0].date()
     hi = d.last_bar.date()
@@ -166,6 +170,6 @@ def render():
     ui.setup_page()
     try:
         _body()
-    except Exception as e:  # noqa: BLE001
-        st.caption(f"Chưa dựng được trang dữ liệu ({type(e).__name__}). Vui lòng tải lại trang.")
+    except Exception:  # noqa: BLE001
+        st.error("Chưa dựng được trang dữ liệu thị trường. Vui lòng tải lại trang.")
     ui.footer()

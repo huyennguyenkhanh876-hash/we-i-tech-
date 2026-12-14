@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-:root{--bg:#f6f8fb;--card:#fff;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--up:#16a34a;--down:#dc2626;--flat:#64748b;--acc:#2563eb;--warn:#b45309}
+:root{--bg:#f8fafc;--card:#fff;--ink:#1e293b;--muted:#64748b;--line:#e2e8f0;--up:#16a34a;--down:#dc2626;--flat:#64748b;--acc:#0f766e;--warn:#b45309}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Inter","Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:14px}
 button{font-family:inherit}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px;background:#0f172a;color:#fff;border-radius:14px;flex-wrap:wrap}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px;background:#1e293b;color:#fff;border-radius:14px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px;font-size:16px}
-.logo{background:#2563eb;padding:3px 8px;border-radius:8px;font-weight:800;letter-spacing:.5px}
+.logo{background:var(--acc);padding:3px 8px;border-radius:8px;font-weight:800;letter-spacing:.5px}
 .tag{background:#fbbf24;color:#422006;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700}
 .sess{display:flex;align-items:center;gap:10px;font-size:13px;color:#cbd5e1}
-.clock{font-variant-numeric:tabular-nums;background:#1e293b;color:#fff;padding:4px 10px;border-radius:8px;font-size:18px;font-weight:700}
+.clock{font-variant-numeric:tabular-nums;background:#0f172a;color:#fff;padding:4px 10px;border-radius:8px;font-size:18px;font-weight:700}
 .badge{padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"chart side" "hist side";grid-template-rows:auto 1fr;gap:0 12px;margin-top:12px;align-items:start}
 .a-chart{grid-area:chart}.a-hist{grid-area:hist}.a-side{grid-area:side;display:flex;flex-direction:column}
@@ -60,20 +60,20 @@ details ul{margin:6px 0 0 18px;padding:0;color:#334155;line-height:1.45}
 .buy:hover{filter:brightness(1.08)} .sell:hover{filter:brightness(1.08)}
 .buy:disabled,.sell:disabled{opacity:.45;cursor:not-allowed}
 .closebtn{width:100%;margin-top:8px;border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px;font-weight:700;cursor:pointer}
-.pending{margin-top:8px;padding:8px 10px;border-radius:10px;background:#eff6ff;color:#1e3a8a;font-size:12.5px;display:none}
+.pending{margin-top:8px;padding:8px 10px;border-radius:10px;background:#d1fae5;color:#0f766e;font-size:12.5px;display:none}
 .switch{display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:13px}
 .switch input{width:40px;height:22px}
 table{width:100%;border-collapse:collapse;font-size:12.5px}
 th,td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
 th{color:var(--muted);font-weight:600}
 .up{color:var(--up)} .down{color:var(--down)}
-#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90%;z-index:50}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#1e293b;color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90%;z-index:50}
 .overlay{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;z-index:40;padding:16px}
 .modal{background:#fff;border-radius:18px;max-width:min(520px,calc(100vw - 20px));width:100%;padding:22px 22px 18px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
 .modal h2{margin:0 0 6px;font-size:20px}
 .steps{margin:12px 0;padding:0;list-style:none}
 .steps li{display:flex;gap:10px;margin:10px 0;line-height:1.45}
-.steps .n{flex:0 0 26px;height:26px;border-radius:50%;background:#dbeafe;color:#1d4ed8;font-weight:800;display:flex;align-items:center;justify-content:center}
+.steps .n{flex:0 0 26px;height:26px;border-radius:50%;background:#d1fae5;color:#0f766e;font-weight:800;display:flex;align-items:center;justify-content:center}
 .sumgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
 .sumgrid div{border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
 .sumgrid b{display:block;font-size:18px;margin-top:4px}
@@ -82,7 +82,7 @@ th{color:var(--muted);font-weight:600}
 .disc{font-size:11.5px;color:var(--muted);text-align:center;margin:4px 0 0}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .seg button{border:none;background:#fff;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer;color:var(--muted)}
-.seg button.on{background:#0f172a;color:#fff}
+.seg button.on{background:var(--acc);color:#fff}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
 @media (max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* Điện thoại: hộp thoại và thanh điều khiển không được rộng hơn màn hình */
@@ -92,7 +92,7 @@ th{color:var(--muted);font-weight:600}
 .kpi .t abbr{text-decoration:none;cursor:help;border:1px solid #cbd5e1;border-radius:50%;width:15px;height:15px;font-size:10px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 15px}
 .kpi .v{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:2px}
 .kpi .s{font-size:11.5px;color:var(--muted);margin-top:2px}
-.kpi .ai{font-size:12px;color:#6d28d9;margin-top:4px;border-top:1px dashed var(--line);padding-top:4px}
+.kpi .ai{font-size:12px;color:#0f766e;margin-top:4px;border-top:1px dashed var(--line);padding-top:4px}
 .eqchart{height:170px}
 .ref{font-size:12px;color:var(--muted);background:#f8fafc;border-radius:10px;padding:8px 10px;margin-top:8px}
 .linkbtn{border:none;background:none;color:var(--acc);cursor:pointer;font-size:12px;padding:0}
@@ -113,7 +113,7 @@ th{color:var(--muted);font-weight:600}
       <div class="card">
         <div class="charthead">
           <div><span class="muted">Hợp đồng tương lai VN30F1M</span><br><span id="lastPx" class="px">–</span><span id="chg" class="chg"></span></div>
-          <div class="legend"><span><i style="background:#16a34a"></i>Nến VN30F1M</span><span><i style="background:#94a3b8"></i>Chỉ số VN30</span><span><i style="background:#2563eb"></i>AI dự báo VN30</span></div>
+          <div class="legend"><span><i style="background:#16a34a"></i>Nến VN30F1M</span><span><i style="background:#94a3b8"></i>Chỉ số VN30</span><span><i style="background:#0f766e"></i>AI dự báo VN30</span></div>
         </div>
         <div id="chart"><div id="empty" class="empty">Phiên chưa bắt đầu.<br>Bấm ▶ Phát để thị trường chạy, mỗi bước là 5 phút.</div></div>
         <div class="controls">
@@ -244,7 +244,7 @@ function fill(a, side, n, rawPx, when, who) {
   }
   a.fees += fee;
   a.log.push({t: hhmm(when), side, n, px, fee, realized});
-  if (who) markers.push({time: T(when), position: side > 0 ? 'belowBar' : 'aboveBar', color: who === 'ai' ? '#2563eb' : (side > 0 ? '#16a34a' : '#dc2626'),
+  if (who) markers.push({time: T(when), position: side > 0 ? 'belowBar' : 'aboveBar', color: who === 'ai' ? '#0f766e' : (side > 0 ? '#16a34a' : '#dc2626'),
                          shape: side > 0 ? 'arrowUp' : 'arrowDown', text: (who === 'ai' ? 'AI ' : 'Bạn ') + (side > 0 ? 'mua' : 'bán')});
 }
 
@@ -298,7 +298,7 @@ const chart = LightweightCharts.createChart($('chart'), {
 });
 const sF = chart.addCandlestickSeries({upColor: '#16a34a', downColor: '#dc2626', borderVisible: false, wickUpColor: '#16a34a', wickDownColor: '#dc2626'});
 const sV = chart.addLineSeries({color: '#94a3b8', lineWidth: 2, priceLineVisible: false, lastValueVisible: false});
-const sA = chart.addLineSeries({color: '#2563eb', lineWidth: 2, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, pointMarkersVisible: true, pointMarkersRadius: 3});
+const sA = chart.addLineSeries({color: '#0f766e', lineWidth: 2, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, pointMarkersVisible: true, pointMarkersRadius: 3});
 let avgLine = null;
 
 function drawChart() {
@@ -470,13 +470,13 @@ const eqS = LightweightCharts.createChart($('eqSess'), {...eqOpts, timeScale: {b
 const eqSme = eqS.addBaselineSeries({baseValue: {type: 'price', price: 0}, topLineColor: '#16a34a', bottomLineColor: '#dc2626',
   topFillColor1: 'rgba(22,163,74,.18)', topFillColor2: 'rgba(22,163,74,.02)', bottomFillColor1: 'rgba(220,38,38,.02)', bottomFillColor2: 'rgba(220,38,38,.18)',
   lineWidth: 2, priceLineVisible: false, title: 'Bạn'});
-const eqSai = eqS.addLineSeries({color: '#7c3aed', lineWidth: 2, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, title: 'AI'});
+const eqSai = eqS.addLineSeries({color: '#0f766e', lineWidth: 2, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, title: 'AI'});
 const eqA = LightweightCharts.createChart($('eqAll'), {...eqOpts, timeScale: {borderVisible: false, tickMarkFormatter: dmyOf, barSpacing: 40},
   localization: {...eqOpts.localization, timeFormatter: dmyOf}});
 const eqAme = eqA.addBaselineSeries({baseValue: {type: 'price', price: 0}, topLineColor: '#16a34a', bottomLineColor: '#dc2626',
   topFillColor1: 'rgba(22,163,74,.18)', topFillColor2: 'rgba(22,163,74,.02)', bottomFillColor1: 'rgba(220,38,38,.02)', bottomFillColor2: 'rgba(220,38,38,.18)',
   lineWidth: 2, priceLineVisible: false, title: 'Bạn', pointMarkersVisible: true});
-const eqAai = eqA.addLineSeries({color: '#7c3aed', lineWidth: 2, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, title: 'AI', pointMarkersVisible: true});
+const eqAai = eqA.addLineSeries({color: '#0f766e', lineWidth: 2, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, title: 'AI', pointMarkersVisible: true});
 
 const TIPS = {
   pnl: 'Tổng lãi hoặc lỗ sau phí, thuế và trượt giá.',

@@ -38,6 +38,10 @@ def _num(v, nd: int = 1) -> str:
 
 def _signals_block() -> None:
     df = _signals()
+    if df.empty:
+        st.subheader("Tín hiệu có kế hoạch rủi ro")
+        st.info("Giai đoạn này không có lần nào AI gợi ý vào lệnh, nên chưa có bảng tín hiệu.")
+        return
     n_risk = int(df["SL"].notna().sum())
     st.subheader("Tín hiệu có kế hoạch rủi ro")
     st.caption(f"Trong {len(df)} lần AI gợi ý vào lệnh, **{n_risk} lần** đủ xác nhận (≥3/4 chỉ báo) và có kế hoạch "
@@ -114,6 +118,9 @@ def _backtest_block() -> None:
 
     st.markdown("**Lệnh của chiến lược AI + xác nhận**")
     t = M.trades("ai_bilstm")
+    if t.empty:
+        st.info("Chiến lược AI + xác nhận chưa mở lệnh nào trong giai đoạn Val_Select này.")
+        return
     st.dataframe(pd.DataFrame({
         "Vào": t["entry_time"].dt.strftime("%d/%m %H:%M"), "Ra": t["exit_time"].dt.strftime("%d/%m %H:%M"),
         "Chiều": t["side"].map({"BUY": "MUA", "SELL": "BÁN"}).fillna(t["side"]),
@@ -155,11 +162,15 @@ def render():
     ui.setup_page()
     d = ui.demo()
     ui.sidebar(d)
-    st.title("Tín hiệu và backtest (module 6)")
     start, end = M.period()
-    st.markdown("Kết quả của module **[6] Trading signal support & Backtesting**: tín hiệu BiLSTM H05 phải được "
-                "**4 chỉ báo xác nhận** (RSI, MACD, SMA20/50, Ichimoku) và đi kèm **kế hoạch rủi ro** "
-                "(Entry, Stop-loss, Take-profit, R/R).")
+    ui.page_header(
+        "Tín hiệu và backtest (module 6)",
+        "Kết quả của module <b>[6] Trading signal support &amp; Backtesting</b>: tín hiệu BiLSTM H05 phải được "
+        "<b>4 chỉ báo xác nhận</b> (RSI, MACD, SMA20/50, Ichimoku) và đi kèm <b>kế hoạch rủi ro</b> "
+        "(Entry, Stop-loss, Take-profit, R/R).",
+        chips=[(f"Giai đoạn: Val_Select {start:%d/%m/%Y}–{end:%d/%m/%Y}", "info"),
+               ("Nguồn: results bàn giao của module 6", "info"),
+               ui.market_status(d)])
     st.warning(f"Trang này **không phải kết quả của bài báo**. Bài báo (bước 5) không dùng chốt lời, không dùng "
                f"cắt lỗ và đánh giá trên tập Test đã khóa. Module 6 chạy trên giai đoạn Val_Select "
                f"{start:%d/%m/%Y}–{end:%d/%m/%Y} với quy tắc riêng.")
@@ -168,6 +179,6 @@ def render():
         _backtest_block()
         _replication_block()
         _config_block()
-    except Exception as exc:                                    # noqa: BLE001
-        st.error(f"Chưa đọc được kết quả module 6 ({type(exc).__name__}).")
+    except Exception:  # noqa: BLE001
+        st.error("Chưa đọc được kết quả module 6. Vui lòng tải lại trang.")
     ui.footer()

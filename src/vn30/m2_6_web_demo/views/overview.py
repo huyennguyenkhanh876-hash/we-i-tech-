@@ -25,6 +25,11 @@ def _signed(x: float, nd: int = 1) -> str:
     return (("+" if x > 0 else "") + ui.num(x, nd)) if np.isfinite(x) else "–"
 
 
+def _kind(x: float) -> str:
+    """Chiều của một con số để tô màu; dấu +/- đã nằm trong chữ nên màu chỉ là phụ."""
+    return "" if not np.isfinite(x) else ("up" if x >= 0 else "down")
+
+
 def _latest_forecast(d: E.Demo) -> tuple[pd.Series, int, bool]:
     """Dự báo mới nhất: dòng cuối bảng khi phát lại, dự báo nến kế tiếp khi đang live. Trả (dòng, vị thế trước, live)."""
     t = d.table
@@ -52,20 +57,29 @@ def _style(fig: go.Figure, height: int = 380) -> go.Figure:
 
 
 def _quotes(d: E.Demo) -> None:
+    """Bốn thẻ KPI rời: VN30, mức thay đổi trong phiên, VN30F1M, basis."""
     q = A.latest_quotes(d)
     s, f = q["spot"], q["f1m"]
-    c1, c2, c3, c4 = st.columns(4)
-    c1.metric(f"VN30 · {ui.hhmm(s['bar_ts'])}", ui.num(s["close"], 1))
-    c2.metric("Thay đổi VN30 trong phiên", f"{_signed(s['chg_pts'], 1)} điểm",
-              ui.pct(s["chg_pct"], 2, sign=True), delta_color="normal")
+    when = f"{ui.hhmm(s['bar_ts'])} · {ui.dmy(s['bar_ts'])}"
+    cards = [
+        ui.kpi("VN30 · chỉ số cơ sở", ui.num(s["close"], 1), note=f"Nến 5 phút {when}"),
+        ui.kpi("Thay đổi VN30 trong phiên", f"{_signed(s['chg_pts'], 1)} điểm",
+               ui.pct(s["chg_pct"], 2, sign=True), _kind(s["chg_pts"]),
+               note="So với giá đóng cửa phiên trước"),
+    ]
     if f is None:
-        c3.metric("VN30F1M", "–")
-        c4.metric("Basis (VN30F1M − VN30)", "–")
-        return
-    c3.metric(f"VN30F1M · {ui.hhmm(f['bar_ts'])}", ui.num(f["close"], 1),
-              f"{_signed(f['chg_pts'], 1)} điểm · {ui.pct(f['chg_pct'], 2, sign=True)}", delta_color="normal")
-    c4.metric("Basis (VN30F1M − VN30)", f"{_signed(q['basis'], 1)} điểm",
-              "F1M cao hơn chỉ số" if q["basis"] >= 0 else "F1M thấp hơn chỉ số", delta_color="off")
+        cards.append(ui.kpi("VN30F1M · hợp đồng tương lai", "–",
+                            note="Chưa có nến VN30F1M khớp thời điểm này"))
+        cards.append(ui.kpi("Basis (VN30F1M − VN30)", "–", note="Cần giá VN30F1M để tính basis"))
+    else:
+        fwhen = f"{ui.hhmm(f['bar_ts'])} · {ui.dmy(f['bar_ts'])}"
+        cards.append(ui.kpi("VN30F1M · hợp đồng tương lai", ui.num(f["close"], 1),
+                            f"{_signed(f['chg_pts'], 1)} điểm · {ui.pct(f['chg_pct'], 2, sign=True)}",
+                            _kind(f["chg_pts"]), note=f"Nến 5 phút {fwhen}"))
+        cards.append(ui.kpi("Basis (VN30F1M − VN30)", f"{_signed(q['basis'], 1)} điểm",
+                            "F1M cao hơn chỉ số" if q["basis"] >= 0 else "F1M thấp hơn chỉ số",
+                            _kind(q["basis"]), note=f"Cùng thời điểm {when}"))
+    ui.kpi_row(cards)
 
 
 def _forecast(d: E.Demo) -> None:
@@ -83,8 +97,8 @@ def _forecast(d: E.Demo) -> None:
             f"<div style='margin:.5rem 0 .4rem 0'><span class='vf-badge' style='background:{color}1f; "
             f"color:{color}'>{ui.esc(label)}</span></div>"
             f"<div style='margin-bottom:.8rem'>{ui.esc(desc)}</div>"
-            + ui.bar("Dự báo biến động VN30F1M", f_bps, vmax, "#2563EB", f"{ui.num(abs(f_bps), 1)} bps")
-            + ui.bar("Ngưỡng để vào lệnh (phí + đệm)", thr, vmax, "#9CA3AF", f"{ui.num(thr, 1)} bps")
+            + ui.bar("Dự báo biến động VN30F1M", f_bps, vmax, ui.TEAL, f"{ui.num(abs(f_bps), 1)} bps")
+            + ui.bar("Ngưỡng để vào lệnh (phí + đệm)", thr, vmax, "#94A3B8", f"{ui.num(thr, 1)} bps")
         )
     with right:
         change = (float(row["pred_close"]) / float(row["prev_close"]) - 1) * 100
@@ -122,7 +136,7 @@ def _chart(d: E.Demo) -> None:
         fig.add_trace(_candle(f, "VN30F1M"), 2, 1)
         m = pd.merge(spot[["Date", "Close"]], f[["Date", "Close"]], on="Date", suffixes=("_spot", "_fut"))
         fig.add_trace(go.Scatter(x=m["Date"], y=m["Close_fut"] - m["Close_spot"], mode="lines", name="Basis (điểm)",
-                                 line=dict(color="#2563EB", width=1.2)), 2, 1, secondary_y=True)
+                                 line=dict(color=ui.TEAL, width=1.2)), 2, 1, secondary_y=True)
         fig.update_yaxes(title_text="Điểm", secondary_y=True, row=2, col=1, showgrid=False)
         fig = _style(fig, height=460)
     st.plotly_chart(fig, use_container_width=True)
@@ -159,7 +173,7 @@ def _quick_access() -> None:
     except Exception:  # noqa: BLE001
         shown = False
     if not shown:
-        st.caption("Mở các trang bằng menu phía trên.")
+        st.caption("Mở các trang bằng menu bên trái.")
 
 
 def _accuracy() -> None:
@@ -184,32 +198,37 @@ def render():
     d = ui.demo()
     ui.sidebar(d)
 
-    st.title("Tổng quan thị trường")
-    st.caption(f"Nến 5 phút mới nhất: {ui.hhmm(d.last_bar)} ngày {ui.dmy(d.last_bar)} · {ui.live_status()}")
+    ui.page_header(
+        "Tổng quan thị trường",
+        "Giá mới nhất của VN30 và hợp đồng tương lai VN30F1M, dự báo cho nến 5 phút kế tiếp và biểu đồ một "
+        "tháng gần nhất.",
+        chips=[(f"Nến 5 phút mới nhất: {ui.hhmm(d.last_bar)} · {ui.dmy(d.last_bar)}", "info"),
+               ("Nguồn dữ liệu: HOSE/HNX qua DNSE", "info"),
+               ui.market_status(d)])
 
     try:
         _quotes(d)
     except Exception:  # noqa: BLE001
-        st.caption("Chưa đọc được giá mới nhất của VN30 và VN30F1M.")
+        st.error("Chưa đọc được giá mới nhất của VN30 và VN30F1M. Vui lòng tải lại trang.")
 
     st.subheader("Dự báo mới nhất của mô hình")
     try:
         _forecast(d)
     except Exception:  # noqa: BLE001
-        st.caption("Chưa đọc được dự báo mới nhất của mô hình.")
+        st.error("Chưa đọc được dự báo mới nhất của mô hình. Vui lòng tải lại trang.")
 
     st.subheader("Biểu đồ thị trường (1 tháng gần nhất)")
     try:
         _chart(d)
     except Exception:  # noqa: BLE001
-        st.caption("Chưa đọc được dữ liệu nến để vẽ biểu đồ.")
+        st.error("Chưa đọc được dữ liệu nến để vẽ biểu đồ. Vui lòng tải lại trang.")
 
     try:
         from vn30.m2_6_web_demo import news_section
 
         news_section.render_block(6)
     except Exception:  # noqa: BLE001
-        st.caption("Chưa tải được tin tức lúc này.")
+        st.error("Chưa tải được tin tức lúc này. Vui lòng tải lại trang.")
 
     _quick_access()
     _accuracy()

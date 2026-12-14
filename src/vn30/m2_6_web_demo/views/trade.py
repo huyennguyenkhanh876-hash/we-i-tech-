@@ -58,6 +58,7 @@ def _html(payload: dict) -> str:
 
 def render():
     st.markdown("<style>.block-container{padding-top:1.2rem; max-width:1280px}</style>", unsafe_allow_html=True)
+    ui.setup_page()
     d = ui.demo()
     live = ui.is_live(d)
     days = d.table["day"].drop_duplicates().sort_values(ascending=False).tolist()
@@ -65,6 +66,14 @@ def render():
     if live and today not in days:                 # đầu phiên: chưa có nến VN30 nào được dự báo
         days = [today] + days
     sig_days = set(d.table.loc[d.table["signal"] != 0, "day"])
+
+    ui.sidebar(d)
+    ui.page_header(
+        "Sàn giao dịch thử",
+        "Đặt lệnh VN30F1M bằng 100 triệu tiền ảo trên dữ liệu nến 5 phút thật; AI gợi ý ngay trong bảng giá, "
+        "lệnh khớp theo đúng quy tắc của nghiên cứu (phí, thuế, trượt giá).",
+        chips=[(f"Phiên mới nhất: {ui.dmy(today)}", "info"), ("Nguồn dữ liệu: HOSE/HNX qua DNSE", "info"),
+               ui.market_status(d)])
 
     c1, c2 = st.columns([2, 3], vertical_alignment="bottom")
     label = lambda x: ui.dmy(x) + ("  ● LIVE" if live and x == today else "") + \
@@ -78,14 +87,17 @@ def render():
         c2.caption("Mẹo: AI hiếm khi vào lệnh vì lợi thế dự báo thường nhỏ hơn phí. Các phiên có dấu ★ là lúc AI "
                    "ra tín hiệu MUA/BÁN, nên thử trước để xem AI hành động.")
 
-    if is_live_day:
-        @st.fragment(run_every=15)
-        def _live():
-            ui.maybe_update()
-            p = _payload(ui.data_version(), str(today.date()), True)
+    try:
+        if is_live_day:
+            @st.fragment(run_every=15)
+            def _live():
+                ui.maybe_update()
+                p = _payload(ui.data_version(), str(today.date()), True)
+                _embed(_html(p))
+            _live()
+        else:
+            p = _payload(ui.data_version(), str(pd.Timestamp(day).date()), False)
             _embed(_html(p))
-        _live()
-    else:
-        p = _payload(ui.data_version(), str(pd.Timestamp(day).date()), False)
-        _embed(_html(p))
+    except Exception:  # noqa: BLE001
+        st.error("Chưa dựng được sàn giao dịch cho phiên này. Vui lòng chọn phiên khác hoặc tải lại trang.")
     st.caption(ui.DISCLAIMER + " Sàn mô phỏng tính phí HNX, phí môi giới, thuế TNCN và trượt giá 1 bước giá, nhưng không tính phí VSDC 2.550 đ mỗi lượt (chiến lược đóng vị thế trong ngày); vì vậy cùng một lệnh của AI ở đây chênh với Bảng 4 của paper đúng khoản phí đó.")

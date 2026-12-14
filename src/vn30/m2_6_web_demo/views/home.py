@@ -89,12 +89,12 @@ def _chart(d: E.Demo, row: pd.Series) -> go.Figure:
     r = d.table[d.table["day"] == day]
     fig = go.Figure()
     fig.add_trace(go.Scatter(x=s["Date"], y=s["Close"], mode="lines", name="VN30 thực tế",
-                             line=dict(color="#111827", width=1.6)))
+                             line=dict(color=ui.SLATE, width=1.6)))
     fig.add_trace(go.Scatter(x=r["Date"], y=r["pred_close"], mode="lines", name="VN30 dự báo (5 phút)",
-                             line=dict(color="#2563EB", width=1.6, dash="dash")))
+                             line=dict(color=ui.TEAL, width=1.6, dash="dash")))
     fig.add_trace(go.Scatter(x=[pd.Timestamp(row["Date"])], y=[float(row["pred_close"])], mode="markers",
                              name="Nến đang xét",
-                             marker=dict(size=11, symbol="diamond", color="#2563EB",
+                             marker=dict(size=11, symbol="diamond", color=ui.TEAL,
                                          line=dict(width=1, color="white"))))
     fig.update_layout(height=340, margin=dict(l=10, r=10, t=20, b=10), hovermode="x unified",
                       legend=dict(orientation="h", y=-0.15))
@@ -127,22 +127,23 @@ def render():
     try:
         _page()
     except Exception:  # noqa: BLE001
-        st.caption("Không dựng được trang Dự báo lúc này. Vui lòng thử tải lại trang.")
+        st.error("Không dựng được trang Dự báo lúc này. Vui lòng tải lại trang.")
 
 
 def _page():
     d = ui.demo()
     ui.sidebar(d)
 
-    st.title("Dự báo VN30")
     live_hint = ui.is_live(d) and E.next_bar_time(d, d.last_bar) is not None
-    if live_hint:
-        st.caption(f"Dữ liệu live, quyết định lúc {ui.hhmm(d.last_bar + BAR)} cho nến "
-                   f"{ui.hhmm(E.next_bar_time(d, d.last_bar))} {ui.dmy(d.last_bar)}. "
-                   "Trang tự cập nhật khi có nến mới.")
-    else:
-        st.caption("Chế độ phát lại: chọn một phiên và thời điểm ra quyết định để xem đúng những gì mô hình "
-                   "đã thấy lúc đó.")
+    subtitle = ("Dữ liệu live, quyết định lúc "
+                f"{ui.hhmm(d.last_bar + BAR)} cho nến {ui.hhmm(E.next_bar_time(d, d.last_bar))} {ui.dmy(d.last_bar)}. "
+                "Trang tự cập nhật khi có nến mới." if live_hint else
+                "Chế độ phát lại: chọn một phiên và thời điểm ra quyết định để xem đúng những gì mô hình đã thấy "
+                "lúc đó.")
+    ui.page_header("Dự báo VN30", subtitle,
+                   chips=[(f"Nến 5 phút mới nhất: {ui.hhmm(d.last_bar)} · {ui.dmy(d.last_bar)}", "info"),
+                          ("Khung dự báo: 5 phút", "info"),
+                          ui.market_status(d)])
 
     row, prior, _live = pick_decision(d)
     sig = int(row["signal"])
@@ -174,7 +175,7 @@ def _page():
     # 5 · dự báo của AI
     st.subheader("Dự báo của AI")
     tag = (ui.pill("Ngoài giai đoạn kiểm định", "#B45309") if bool(row.get("after_test", False))
-           else ui.pill("Giai đoạn Test 06–12/2026", "#2563EB"))
+           else ui.pill("Giai đoạn Test 06–12/2026", ui.TEAL))
     st.markdown(tag, unsafe_allow_html=True)
     up = float(row["pred_close"]) - float(row["prev_close"])
     st.metric(f"VN30 dự báo cho nến {labels[active]} tới", ui.num(row["pred_close"], 1),
@@ -203,8 +204,8 @@ def _page():
     vmax = max(f_max, thr if np.isfinite(thr) else 0.0, 1e-9) * 1.15
     ui.card(
         "<b>f̂ so với ngưỡng chi phí</b>"
-        + ui.bar("Dự báo biến động VN30F1M", f_bps, vmax, "#2563EB", f"{ui.num(abs(f_bps), 1)} bps")
-        + ui.bar("Ngưỡng để vào lệnh (phí + đệm)", thr, vmax, "#9CA3AF", f"{ui.num(thr, 1)} bps")
+        + ui.bar("Dự báo biến động VN30F1M", f_bps, vmax, ui.TEAL, f"{ui.num(abs(f_bps), 1)} bps")
+        + ui.bar("Ngưỡng để vào lệnh (phí + đệm)", thr, vmax, "#94A3B8", f"{ui.num(thr, 1)} bps")
         + f"<div class='vf-muted'>f̂ là biến động dự báo của {ui.term('VN30F1M')} sau khi quy đổi từ dự báo "
           f"log-return của VN30. {ui.term('bps')} càng lớn so với ngưỡng thì tín hiệu càng rõ.</div>")
 

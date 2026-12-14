@@ -11,7 +11,11 @@ import streamlit as st
 from vn30.m2_6_web_demo import engine as E
 
 TZ = "Asia/Ho_Chi_Minh"
-UP, DOWN, FLAT = "#15803D", "#B91C1C", "#6B7280"
+# Bảng màu "Option 3 – Premium Financial". Tăng/giảm KHÔNG bao giờ đứng một mình: mọi chỗ dùng
+# UP/DOWN đều kèm nhãn chữ hoặc dấu +/- để người đọc không phụ thuộc vào màu.
+SLATE, TEAL, PALE = "#1E293B", "#0F766E", "#D1FAE5"
+BG, SURFACE, LINE, MUTED = "#F8FAFC", "#FFFFFF", "#E2E8F0", "#64748B"
+UP, DOWN, FLAT = "#16A34A", "#DC2626", "#64748B"
 DISCLAIMER = ("Kết quả nghiên cứu, không phải khuyến nghị đầu tư. "
               "Sau phí giao dịch, chiến lược của mô hình chưa tạo ra lợi nhuận trên giai đoạn kiểm định.")
 
@@ -32,14 +36,94 @@ GLOSSARY = {
 
 CSS = """
 <style>
-.block-container {padding-top: 2.2rem; max-width: 1100px;}
-.vf-card {border: 1px solid rgba(128,128,128,.25); border-radius: 14px; padding: 1rem 1.2rem; margin-bottom: .8rem;}
-.vf-muted {color: rgba(128,128,128,1); font-size: .85rem;}
-.vf-badge {display:inline-block; padding:.35rem .9rem; border-radius:10px; font-weight:600; font-size:1.6rem;}
-.vf-pill {display:inline-block; padding:.15rem .6rem; border-radius:999px; font-size:.8rem; font-weight:600;}
-.vf-bar {height:10px; border-radius:5px; background: rgba(128,128,128,.18); margin:.2rem 0 .6rem 0;}
-.vf-bar > div {height:10px; border-radius:5px;}
-.vf-row {display:flex; justify-content:space-between; font-size:.88rem;}
+:root{--vf-slate:#1E293B;--vf-teal:#0F766E;--vf-pale:#D1FAE5;--vf-bg:#F8FAFC;--vf-surface:#FFFFFF;
+      --vf-line:#E2E8F0;--vf-muted:#64748B;--vf-up:#16A34A;--vf-down:#DC2626;}
+
+/* ---------- khung trang ---------- */
+.stApp{background:var(--vf-bg);}
+.block-container{padding-top:1.6rem;padding-bottom:2.4rem;max-width:1180px;}
+h1,h2,h3,h4{color:var(--vf-slate);letter-spacing:-.01em;}
+
+/* ---------- đầu trang dùng chung ---------- */
+.vf-head{margin:0 0 1rem 0;}
+.vf-head h1{font-size:1.9rem;line-height:1.2;font-weight:700;color:var(--vf-slate);margin:0 0 .3rem 0;}
+.vf-sub{color:var(--vf-muted);font-size:.95rem;line-height:1.55;margin:0 0 .7rem 0;max-width:80ch;}
+.vf-chips{display:flex;flex-wrap:wrap;gap:.4rem;}
+.vf-chip{display:inline-flex;align-items:center;gap:.35rem;padding:.24rem .65rem;border-radius:999px;
+         border:1px solid transparent;font-size:.78rem;font-weight:600;line-height:1.5;}
+.vf-dot{width:.45rem;height:.45rem;border-radius:50%;display:inline-block;flex:0 0 auto;}
+
+/* ---------- hệ thẻ ---------- */
+.vf-card{background:var(--vf-surface);border:1px solid var(--vf-line);border-radius:16px;padding:1rem 1.15rem;
+         margin-bottom:.9rem;box-shadow:0 1px 2px rgba(15,23,42,.05);}
+.vf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.7rem;margin:.2rem 0 1.1rem 0;}
+.vf-kpi{background:var(--vf-surface);border:1px solid var(--vf-line);border-radius:16px;padding:.85rem 1rem;
+        box-shadow:0 1px 2px rgba(15,23,42,.05);}
+.vf-kpi .k-label{font-size:.78rem;font-weight:600;color:var(--vf-muted);line-height:1.35;}
+.vf-kpi .k-value{font-size:1.75rem;font-weight:700;color:var(--vf-slate);font-variant-numeric:tabular-nums;
+                 line-height:1.15;margin:.25rem 0 .15rem 0;}
+.vf-kpi .k-delta{font-size:.85rem;font-weight:600;}
+.vf-kpi .k-note{font-size:.72rem;color:var(--vf-muted);margin-top:.35rem;line-height:1.4;}
+
+/* ---------- nhãn, thanh so sánh ---------- */
+.vf-muted{color:var(--vf-muted);font-size:.85rem;}
+.vf-badge{display:inline-block;padding:.35rem .9rem;border-radius:12px;font-weight:700;font-size:1.45rem;}
+.vf-pill{display:inline-block;padding:.15rem .6rem;border-radius:999px;font-size:.78rem;font-weight:600;}
+.vf-bar{height:10px;border-radius:5px;background:var(--vf-line);margin:.2rem 0 .6rem 0;overflow:hidden;}
+.vf-bar > div{height:10px;border-radius:5px;}
+.vf-row{display:flex;justify-content:space-between;gap:1rem;font-size:.88rem;color:var(--vf-slate);}
+
+/* ---------- widget số liệu của Streamlit theo cùng hệ thẻ ---------- */
+[data-testid="stMetric"]{background:var(--vf-surface);border:1px solid var(--vf-line);border-radius:16px;
+                         padding:.8rem 1rem;box-shadow:0 1px 2px rgba(15,23,42,.05);}
+[data-testid="stMetricLabel"] p{font-size:.8rem;font-weight:600;color:var(--vf-muted);}
+[data-testid="stMetricValue"]{font-size:1.65rem;font-weight:700;color:var(--vf-slate);
+                              font-variant-numeric:tabular-nums;}
+[data-testid="stMetricDelta"]{font-size:.82rem;font-weight:600;}
+[data-testid="stDataFrame"]{border:1px solid var(--vf-line);border-radius:12px;}
+
+/* ---------- sidebar: nền slate, mục đang chọn tô teal ---------- */
+section[data-testid="stSidebar"]{background:var(--vf-slate);border-right:1px solid #0F172A;}
+section[data-testid="stSidebar"] [data-testid="stSidebarNav"] a,
+section[data-testid="stSidebar"] [data-testid="stSidebarNav"] span,
+section[data-testid="stSidebar"] [data-testid="stSidebarNav"] p{color:#E2E8F0 !important;}
+section[data-testid="stSidebar"] [data-testid="stSidebarNav"] a:hover{background:rgba(255,255,255,.08) !important;}
+section[data-testid="stSidebar"] [data-testid="stSidebarNav"] a[aria-current="page"]{
+  background:var(--vf-teal) !important;border-radius:10px;}
+section[data-testid="stSidebar"] [data-testid="stSidebarNav"] a[aria-current="page"] span{
+  color:#FFFFFF !important;font-weight:600;}
+section[data-testid="stSidebar"] [data-testid="stNavSectionHeader"]{color:#94A3B8 !important;font-size:.7rem;
+  font-weight:700;letter-spacing:.08em;text-transform:uppercase;}
+section[data-testid="stSidebar"] [data-testid="stMarkdownContainer"],
+section[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p,
+section[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] li{color:#E2E8F0;}
+section[data-testid="stSidebar"] [data-testid="stCaptionContainer"],
+section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p{color:#94A3B8 !important;}
+section[data-testid="stSidebar"] [data-testid="stWidgetLabel"] p{color:#E2E8F0;}
+section[data-testid="stSidebar"] hr{border-color:#334155;margin:.7rem 0;}
+section[data-testid="stSidebar"] button[data-testid="stBaseButton-secondary"]{background:rgba(255,255,255,.08);
+  border:1px solid rgba(226,232,240,.28);color:#F8FAFC;}
+section[data-testid="stSidebar"] button[data-testid="stBaseButton-secondary"]:hover{
+  border-color:var(--vf-teal);color:#FFFFFF;}
+
+/* ---------- khối thương hiệu trong sidebar ---------- */
+.vf-brand{background:rgba(248,250,252,.06);border:1px solid rgba(226,232,240,.16);border-radius:14px;
+          padding:.85rem 1rem;margin:0 0 1rem 0;}
+.vf-brand-name{color:#FFFFFF;font-size:1.05rem;font-weight:700;letter-spacing:.01em;}
+.vf-brand-sub{color:#94A3B8;font-size:.74rem;line-height:1.5;margin:.25rem 0 .6rem 0;}
+.vf-status{display:inline-flex;align-items:center;gap:.4rem;padding:.22rem .6rem;border-radius:999px;
+           font-size:.74rem;font-weight:700;}
+.vf-status.live{background:rgba(209,250,229,.14);border:1px solid rgba(209,250,229,.32);color:#D1FAE5;}
+.vf-status.idle{background:rgba(148,163,184,.16);border:1px solid rgba(148,163,184,.30);color:#E2E8F0;}
+
+/* ---------- màn hình hẹp: một cột, không tràn ---------- */
+@media (max-width:640px){
+  .block-container{padding-left:.85rem;padding-right:.85rem;padding-top:1.2rem;}
+  .vf-head h1{font-size:1.45rem;}
+  .vf-sub{font-size:.9rem;}
+  .vf-grid{grid-template-columns:1fr;}
+  .vf-kpi .k-value{font-size:1.5rem;}
+}
 </style>
 """
 
@@ -234,6 +318,59 @@ def term(t: str) -> str:
     return f"<abbr title='{esc(tip)}' style='text-decoration: underline dotted'>{esc(t)}</abbr>" if tip else esc(t)
 
 
+# ----------------------------------------------------------------------------- khối giao diện dùng chung
+CHIP_STYLES = {                     # (màu chữ, màu nền, màu chấm — chấm None thì không vẽ)
+    "info": (SLATE, "#F1F5F9", None),
+    "live": (TEAL, PALE, UP),
+    "idle": ("#475569", "#F1F5F9", "#94A3B8"),
+    "warn": ("#B45309", "#FEF3C7", "#D97706"),
+}
+
+
+def chip(text: str, kind: str = "info") -> str:
+    """Chip trạng thái: luôn có chữ, màu chỉ là phụ (kèm chấm màu khi cần)."""
+    fg, bg, dot = CHIP_STYLES.get(kind, CHIP_STYLES["info"])
+    mark = f"<span class='vf-dot' style='background:{dot}'></span>" if dot else ""
+    return (f"<span class='vf-chip' style='background:{bg};color:{fg};border-color:{fg}33'>"
+            f"{mark}{esc(text)}</span>")
+
+
+def page_header(title: str, subtitle: str = "", chips=None) -> None:
+    """Đầu trang dùng chung cho cả 11 trang: tiêu đề, một dòng phụ đề, hàng chip trạng thái.
+
+    `chips` nhận danh sách chuỗi hoặc (chữ, loại) với loại ∈ info/live/idle/warn.
+    `subtitle` là chuỗi HTML do chính mã nguồn soạn (không nhận dữ liệu người dùng).
+    """
+    out = [f"<div class='vf-head'><h1>{esc(title)}</h1>"]
+    if subtitle:
+        out.append(f"<p class='vf-sub'>{subtitle}</p>")
+    if chips:
+        out.append("<div class='vf-chips'>"
+                   + "".join(chip(*c) if isinstance(c, (tuple, list)) else chip(c) for c in chips)
+                   + "</div>")
+    out.append("</div>")
+    st.markdown("".join(out), unsafe_allow_html=True)
+
+
+def kpi(label: str, value: str, delta: str = "", delta_kind: str = "", note: str = "") -> str:
+    """Một thẻ KPI (trả HTML, ghép hàng bằng `kpi_row`)."""
+    color = {"up": UP, "down": DOWN}.get(delta_kind, MUTED)
+    delta_html = f"<div class='k-delta' style='color:{color}'>{esc(delta)}</div>" if delta else ""
+    note_html = f"<div class='k-note'>{esc(note)}</div>" if note else ""
+    return (f"<div class='vf-kpi'><div class='k-label'>{esc(label)}</div>"
+            f"<div class='k-value'>{esc(value)}</div>{delta_html}{note_html}</div>")
+
+
+def kpi_row(cards: list[str]) -> None:
+    """Hàng thẻ KPI: tự co giãn thành một cột trên màn hình hẹp."""
+    st.markdown("<div class='vf-grid'>" + "".join(cards) + "</div>", unsafe_allow_html=True)
+
+
+def market_status(d: E.Demo) -> tuple[str, str]:
+    """(nhãn, loại chip) của trạng thái phiên — chữ luôn nói rõ, không dựa vào màu."""
+    return ("Đang giao dịch · dữ liệu live", "live") if is_live(d) else ("Ngoài giờ · chế độ phát lại", "idle")
+
+
 def expert() -> bool:
     return bool(st.session_state.get("expert", False))
 
@@ -245,13 +382,19 @@ def setup_page():
 
 def sidebar(d: E.Demo):
     with st.sidebar:
-        st.markdown("### VN30Forecast AI")
-        st.caption("Dự báo VN30 nến 5 phút và tín hiệu VN30F1M · Đề tài NCKH, nhóm WE, I-TECH INNOVATORS")
+        label, kind = market_status(d)
+        dot = UP if kind == "live" else "#94A3B8"
+        st.markdown(
+            "<div class='vf-brand'>"
+            "<div class='vf-brand-name'>VN30Forecast AI</div>"
+            "<div class='vf-brand-sub'>Dự báo VN30 nến 5 phút và tín hiệu VN30F1M · "
+            "Đề tài NCKH, nhóm WE, I-TECH INNOVATORS</div>"
+            f"<div class='vf-status {kind}'><span class='vf-dot' style='background:{dot}'></span>"
+            f"{esc(label)}</div>"
+            "</div>", unsafe_allow_html=True)
         st.toggle("Chế độ chuyên gia", key="expert",
                   help="Hiện thêm số liệu kỹ thuật: kiểm định thống kê, chi tiết chi phí, bảng đầy đủ.")
         st.divider()
-        live = is_live(d)
-        st.markdown(("🟢 **Đang giao dịch** · dữ liệu live" if live else "⚪ **Ngoài giờ** · chế độ phát lại"))
         st.caption(f"Nến mới nhất: {hhmm(d.last_bar)} {dmy(d.last_bar)}")
         st.caption(live_status())
         if st.button("Tải nến mới từ DNSE", use_container_width=True):

@@ -48,9 +48,9 @@ def _daily(fit: pd.DataFrame) -> pd.DataFrame:
 def _plot_daily(daily: pd.DataFrame) -> go.Figure:
     fig = go.Figure()
     fig.add_trace(go.Scatter(x=daily["Ngày"], y=daily["actual_close"], name="Giá thực tế",
-                             line=dict(color="#111827", width=2)))
+                             line=dict(color=ui.SLATE, width=2)))
     fig.add_trace(go.Scatter(x=daily["Ngày"], y=daily["pred_close"], name="Dự báo (5 phút tới)",
-                             line=dict(color="#2563EB", width=2)))
+                             line=dict(color=ui.TEAL, width=2)))
     fig.update_layout(height=340, margin=dict(l=10, r=10, t=30, b=10), yaxis_title="Điểm chỉ số VN30",
                       title="Đóng cửa cuối ngày trên đoạn Test", legend=dict(orientation="h", y=-0.2))
     return fig
@@ -60,9 +60,9 @@ def _plot_session(fit: pd.DataFrame, day: pd.Timestamp) -> go.Figure:
     s = fit[fit["Date"].dt.normalize() == day]
     fig = go.Figure()
     fig.add_trace(go.Scatter(x=s["Date"], y=s["actual_close"], name="Giá thực tế",
-                             line=dict(color="#111827", width=2)))
+                             line=dict(color=ui.SLATE, width=2)))
     fig.add_trace(go.Scatter(x=s["Date"], y=s["pred_close"], name="Dự báo (5 phút tới)",
-                             line=dict(color="#2563EB", width=2)))
+                             line=dict(color=ui.TEAL, width=2)))
     fig.update_layout(height=340, margin=dict(l=10, r=10, t=30, b=10), yaxis_title="Điểm chỉ số VN30",
                       title=f"Nến 5 phút phiên {ui.dmy(day)}", legend=dict(orientation="h", y=-0.2))
     fig.update_xaxes(tickformat="%H:%M")
@@ -73,7 +73,7 @@ def _plot_session(fit: pd.DataFrame, day: pd.Timestamp) -> go.Figure:
 def _cards(df: pd.DataFrame) -> None:
     r = _row(df, MODEL_FULL)
     if r is None:
-        st.caption("Không tìm thấy dòng Test của mô hình trong bảng chỉ số đã lưu.")
+        st.info("Bảng chỉ số đã lưu chưa có dòng Test của mô hình, nên chưa hiện được các thẻ chỉ số.")
         return
     c1, c2, c3 = st.columns(3)
     c1.metric("MAE (điểm)", ui.num(r["MAE"], 4),
@@ -172,7 +172,7 @@ def _module5_block() -> None:
     try:
         table, cards, meta = _m5_data()
     except Exception:  # noqa: BLE001
-        st.caption("Chưa đọc được số liệu module 5.")
+        st.error("Chưa đọc được số liệu ba mô hình đa khung của module 5 (models/v12).")
         return
 
     st.subheader("Ba mô hình đa khung (module 5)")
@@ -222,12 +222,18 @@ def render():
     d = ui.demo()
     ui.sidebar(d)
 
-    st.title("Hiệu năng mô hình")
+    ui.page_header(
+        "Hiệu năng mô hình",
+        "Mô hình dự báo VN30 tốt đến đâu, đo bằng các chỉ số đã lưu của bước 5 trên đoạn Test 06–12/2026 — "
+        "kèm so sánh với mô hình đơn giản nhất (Naive) và ba mô hình đa khung của module 5.",
+        chips=[(f"Nến 5 phút mới nhất: {ui.hhmm(d.last_bar)} · {ui.dmy(d.last_bar)}", "info"),
+               ("Nguồn: results/5_giao_dich_f1m", "info"),
+               ui.market_status(d)])
 
     try:
         df = _metrics()
-    except Exception as e:  # noqa: BLE001
-        st.caption(f"Chưa đọc được bảng chỉ số đã lưu ({type(e).__name__}).")
+    except Exception:  # noqa: BLE001
+        st.error("Chưa đọc được bảng chỉ số đã lưu của mô hình. Vui lòng tải lại trang.")
         ui.footer()
         return
 
@@ -248,7 +254,7 @@ def render():
     try:
         fit = _fit()
         if fit.empty:
-            st.caption("Chưa có chuỗi dự báo từng nến của đoạn Test.")
+            st.info("Chưa có chuỗi dự báo từng nến của đoạn Test nên chưa vẽ được biểu đồ.")
         else:
             daily = _daily(fit)
             view = st.radio("Cách xem", ["Theo ngày", "Một phiên"], horizontal=True, key="perf_fit_view",
@@ -261,8 +267,8 @@ def render():
                 st.plotly_chart(_plot_daily(daily), use_container_width=True)
             st.caption("Đường dự báo bám sát giá vì mỗi dự báo chỉ cho 5 phút tới: nhìn bằng mắt gần như không "
                        "thấy khác biệt. Vì vậy phải nhìn MAE, RMSE và R² ở trên mới biết mô hình hơn Naive bao nhiêu.")
-    except Exception as e:  # noqa: BLE001
-        st.caption(f"Chưa vẽ được biểu đồ thực tế so với dự báo ({type(e).__name__}).")
+    except Exception:  # noqa: BLE001
+        st.error("Chưa vẽ được biểu đồ thực tế so với dự báo. Vui lòng tải lại trang.")
 
     st.subheader("Sai số theo từng đoạn")
     st.dataframe(df.rename(columns={"R2": "R²"}).round(4), hide_index=True, use_container_width=True)

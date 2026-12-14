@@ -15,7 +15,8 @@ import streamlit as st  # noqa: E402
 from vn30.m2_6_web_demo.views import (charts, home, model, module6, multi_horizon,  # noqa: E402
                                      overview, performance, signals, strategy, trade, upload)
 
-st.set_page_config(page_title="VN30Forecast AI", page_icon="📈", layout="wide")
+st.set_page_config(page_title="VN30Forecast AI", page_icon="📈", layout="wide",
+                   initial_sidebar_state="expanded")
 
 pages = {
     "Trang chủ": [
@@ -40,4 +41,4 @@ pages = {
         st.Page(upload.render, title="Thử với dữ liệu của bạn", icon=":material/upload_file:", url_path="thu-du-lieu"),
     ],
 }
-st.navigation(pages, position="top").run()
+st.navigation(pages, position="sidebar", expanded=True).run()

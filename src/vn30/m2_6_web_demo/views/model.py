@@ -15,8 +15,8 @@ STEPS = ["Nến 5 phút VN30 + VN30F1M", "24 đặc trưng: giá, chỉ báo, ph
 
 def _flow() -> str:
     chips = [f"<span style='display:inline-block; padding:.45rem .7rem; margin:.2rem; border-radius:10px; "
-             f"background:#EEF2FF; border:1px solid #C7D2FE; font-size:.9rem'>{ui.esc(t)}</span>" for t in STEPS]
-    return "<div style='line-height:2.4'>" + " <b style='color:#6366F1'>→</b> ".join(chips) + "</div>"
+             f"background:#F1F5F9; border:1px solid #CBD5E1; font-size:.9rem'>{ui.esc(t)}</span>" for t in STEPS]
+    return ("<div style='line-height:2.4'>" + f" <b style='color:{ui.TEAL}'>→</b> ".join(chips) + "</div>")
 
 
 @st.cache_data(show_spinner=False)
@@ -35,20 +35,30 @@ def render():
     ui.setup_page()
     d = ui.demo()
     ui.sidebar(d)
-    st.title("Về mô hình")
+    ui.page_header(
+        "Về mô hình",
+        "Mô hình dự báo gì, so với gì, và điều gì thực sự giúp: kiến trúc, các nguồn thông tin được thử, và cách "
+        "nhóm kiểm tra một cải thiện là thật.",
+        chips=[("Khung dự báo: 5 phút", "info"), ("Nguồn: kết quả đã lưu của bước 5", "info"),
+               ui.market_status(d)])
     st.success("**Thông điệp chính:** nguồn thông tin quan trọng hơn kiến trúc mô hình. Chỉ có dữ liệu hợp đồng "
                "tương lai VN30F1M giúp dự báo VN30 tốt hơn rõ rệt; mô hình phức tạp hơn, chỉ báo kỹ thuật và tin tức "
                "đều không giúp thêm.")
     st.markdown(_flow(), unsafe_allow_html=True)
 
-    tables = _tables()
+    try:
+        tables = _tables()
+    except Exception:  # noqa: BLE001
+        st.error("Chưa đọc được các bảng số liệu của mô hình. Vui lòng tải lại trang.")
+        ui.footer()
+        return
     abl = _find(tables, "2.")
     if abl is not None:
         st.subheader("Thêm từng nguồn thông tin một (ablation study)")
         mae = abl["MAE BiLSTM"].str.split("±").str[0].astype(float)
         names = ["Giá OHLCV", "+ Chỉ báo kỹ thuật", "+ Phái sinh VN30F1M", "+ Tin tức"]
         passed = abl["Kết luận"].str.contains("đạt cả ba", case=False)
-        colors = ["#16A34A" if p else "#9CA3AF" for p in passed]
+        colors = [ui.UP if p else "#94A3B8" for p in passed]
         fig = go.Figure(go.Bar(x=names[:len(mae)], y=mae, marker_color=colors,
                                text=[f"{ui.num(v, 4)}" for v in mae], textposition="outside"))
         fig.add_hline(y=2.2881, line_dash="dot", annotation_text="Naive (đoán bằng giá hiện tại): 2,2881")

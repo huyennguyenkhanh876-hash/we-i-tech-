@@ -22,8 +22,8 @@ def _bars(row: pd.Series) -> str:
     vmax = max(f_max, thr if np.isfinite(thr) else 0.0, 1e-9) * 1.15
     return (
         "<b>f̂ so với ngưỡng chi phí</b>"
-        + ui.bar("Dự báo biến động VN30F1M", f_bps, vmax, "#2563EB", f"{ui.num(abs(f_bps), 1)} bps")
-        + ui.bar("Ngưỡng để vào lệnh (phí + đệm)", thr, vmax, "#9CA3AF", f"{ui.num(thr, 1)} bps")
+        + ui.bar("Dự báo biến động VN30F1M", f_bps, vmax, ui.TEAL, f"{ui.num(abs(f_bps), 1)} bps")
+        + ui.bar("Ngưỡng để vào lệnh (phí + đệm)", thr, vmax, "#94A3B8", f"{ui.num(thr, 1)} bps")
         + f"<div class='vf-muted'>Chỉ khi f̂ vượt ngưỡng theo một trong hai chiều thì mới có lệnh; "
           f"còn lại là đứng ngoài.</div>"
     )
@@ -72,7 +72,7 @@ def render():
     try:
         _page()
     except Exception:  # noqa: BLE001
-        st.caption("Không dựng được trang Tín hiệu lúc này. Vui lòng thử tải lại trang.")
+        st.error("Không dựng được trang Tín hiệu lúc này. Vui lòng tải lại trang.")
 
 
 def _page():
@@ -80,16 +80,20 @@ def _page():
     ui.sidebar(d)
     tc = d.tc
 
-    st.title("Tín hiệu giao dịch")
-    st.caption("Tín hiệu cho hợp đồng tương lai VN30F1M, quy tắc chốt trước: dự báo biến động vượt ngưỡng "
-               "chi phí thì vào lệnh, ngược lại đứng ngoài.")
+    ui.page_header(
+        "Tín hiệu giao dịch",
+        "Tín hiệu cho hợp đồng tương lai VN30F1M, quy tắc chốt trước: dự báo biến động vượt ngưỡng chi phí thì "
+        "vào lệnh, ngược lại đứng ngoài.",
+        chips=[(f"Nến 5 phút mới nhất: {ui.hhmm(d.last_bar)} · {ui.dmy(d.last_bar)}", "info"),
+               ("Chỉ 3 trạng thái: MUA · BÁN · ĐỨNG NGOÀI", "info"),
+               ui.market_status(d)])
 
     row, prior, live = pick_decision(d)
     sig = int(row["signal"])
     dec_ts = pd.Timestamp(row["dec_ts"])
     label, color, desc = ui.action_of(sig, prior)
     tag = (ui.pill("Ngoài giai đoạn kiểm định", "#B45309") if bool(row.get("after_test", False))
-           else ui.pill("Giai đoạn Test 06–12/2026", "#2563EB"))
+           else ui.pill("Giai đoạn Test 06–12/2026", ui.TEAL))
 
     # 3 · hướng giao dịch
     st.subheader("Hướng giao dịch")

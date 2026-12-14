@@ -23,6 +23,8 @@
 \usepackage{fancyhdr}
 \usepackage[hidelinks,unicode]{hyperref}
 \usepackage{titlesec}
+\usepackage{float}
+\usepackage[font=small,labelfont=bf,labelsep=period,skip=3pt]{caption}
 
 \definecolor{webblue}{HTML}{2563EB}
 \definecolor{weborange}{HTML}{D97706}
@@ -30,11 +32,28 @@
 \definecolor{webgray}{HTML}{6B7280}
 \definecolor{weblight}{HTML}{F1F5F9}
 
-\titleformat{\section}{\Large\bfseries\color{webblue}}{\thesection}{0.6em}{}
-\titleformat{\subsection}{\large\bfseries\color{webblue!80!black}}{\thesubsection}{0.5em}{}
+% ------------------------------------------------ tiêu đề, khoảng cách
+\titleformat{\section}{\Large\bfseries\color{webblue}}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\large\bfseries\color{webblue!80!black}}{\thesubsection.}{0.4em}{}
+\titlespacing*{\section}{0pt}{1.7ex plus .4ex minus .2ex}{0.9ex}
+\titlespacing*{\subsection}{0pt}{1.3ex plus .3ex minus .2ex}{0.6ex}
 
-\setlist[enumerate]{itemsep=2pt,topsep=3pt}
-\setlist[itemize]{itemsep=2pt,topsep=3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2pt}
+\setlist[enumerate]{itemsep=2pt,topsep=3pt,parsep=0pt}
+\setlist[itemize]{itemsep=2pt,topsep=3pt,parsep=0pt}
+
+% hạn chế trang chỉ có một hình rồi trống
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
+
+% tên mục tiếng Việt: đặt lại sau \begin{document} vì polyglossia ghi đè lúc bắt đầu
+\setcounter{tocdepth}{2}
 
 \pagestyle{fancy}
 \fancyhf{}
@@ -42,13 +61,29 @@
 \fancyhead[R]{\small\color{webgray}\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
 
-\newcommand{\shot}[2][0.88]{%
-  \begin{center}
-    \includegraphics[width=#1\textwidth,height=0.62\textheight,keepaspectratio]{img/#2}
-  \end{center}
+% ------------------------------------------------ macro ảnh
+% \shot[tỉ lệ rộng]{tên tệp trong img/}{chú thích hình}
+% Bắt buộc theo sau bằng đúng một \shotlegend{...} (để trống nếu không có khoanh đỏ);
+% \shotlegend in dòng ghi chú ngay dưới ảnh rồi mới đóng hình bằng \caption + \label.
+\def\shotcap{}
+\def\shotlab{}
+\def\shotpending{0}
+\newcommand{\shot}[3][0.9]{%
+  \begin{figure}[H]
+  \centering
+  \includegraphics[width=#1\textwidth,height=0.52\textheight,keepaspectratio]{img/#2}%
+  \par
+  \gdef\shotcap{#3}\gdef\shotlab{fig:#2}\gdef\shotpending{1}%
 }
 \newcommand{\shotlegend}[1]{%
-  \begin{center}\small\color{webgray}Khoanh \textcolor{red}{\textbf{đỏ}}: #1\end{center}
+  \ifnum\shotpending=1\relax
+    \if\relax\detokenize{#1}\relax\else
+      \par\vspace{1pt}{\small\color{webgray}Khoanh \textcolor{red}{\textbf{đỏ}}: #1\par}%
+    \fi
+    \caption{\shotcap}\label{\shotlab}%
+    \end{figure}%
+    \gdef\shotpending{0}%
+  \fi
 }
 \newcommand{\caution}[1]{%
   \begin{tcolorbox}[colback=orange!6,colframe=weborange,boxrule=0.6pt,arc=2mm,left=2mm,right=2mm,top=1.5mm,bottom=1.5mm]
@@ -63,33 +98,68 @@
 
 \begin{document}
 
+\renewcommand{\contentsname}{MỤC LỤC}
+\renewcommand{\listfigurename}{DANH MỤC HÌNH}
+\renewcommand{\listtablename}{DANH MỤC BẢNG}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\addto\captionsvietnamese{%
+  \renewcommand{\contentsname}{MỤC LỤC}%
+  \renewcommand{\listfigurename}{DANH MỤC HÌNH}%
+  \renewcommand{\listtablename}{DANH MỤC BẢNG}%
+}
+
 % ---------------------------------------------------------------- bìa
 \begin{titlepage}
+\thispagestyle{empty}
 \centering
-\vspace*{2.2cm}
-{\color{webblue}\rule{\textwidth}{1.6pt}}\\[0.6cm]
-{\Huge\bfseries Web Demo VN30Forecast AI}\\[0.35cm]
-{\Large Hướng dẫn sử dụng chi tiết}\\[0.6cm]
-{\color{webblue}\rule{\textwidth}{1.6pt}}\\[1.6cm]
+{\large\bfseries BỘ GIÁO DỤC VÀ ĐÀO TẠO}\\[0.1cm]
+{\large\bfseries TRƯỜNG ĐẠI HỌC NGOẠI THƯƠNG}\\[0.28cm]
+{\small\bfseries CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM}\\[0.06cm]
+{\small\bfseries Độc lập -- Tự do -- Hạnh phúc}\\[-0.02cm]
+{\color{webgray}\rule{5.0cm}{0.4pt}}\\[0.42cm]
+\includegraphics[width=3.2cm]{img/logo_ftu.png}\\[0.3cm]
+{\large\bfseries KHOA CÔNG NGHỆ VÀ KHOA HỌC DỮ LIỆU}\\[0.55cm]
+{\color{webblue}\rule{0.7\textwidth}{1.2pt}}\\[0.35cm]
+{\LARGE\bfseries TÀI LIỆU HƯỚNG DẪN SỬ DỤNG}\\[0.18cm]
+{\Huge\bfseries\color{webblue}VN30Forecast AI}\\[0.18cm]
+{\large Hệ thống dự báo chỉ số VN30 và hỗ trợ giao dịch\\ trong hợp đồng tương lai}\\[0.35cm]
+{\color{webblue}\rule{0.7\textwidth}{1.2pt}}\\[0.55cm]
 
-{\large Đề tài nghiên cứu khoa học sinh viên — nhóm WE, I-TECH INNOVATORS}\\[0.3cm]
-{\large Dự báo chỉ số VN30 và tín hiệu giao dịch hợp đồng tương lai VN30F1M}\\[2.4cm]
+{\small Đề tài nghiên cứu khoa học sinh viên:}\\[0.06cm]
+{\itshape ``Dự đoán chỉ số VN30 nhằm phục vụ cho các nhà đầu tư\\
+phái sinh trên thị trường chứng khoán Việt Nam''}\\[0.45cm]
 
-\begin{tcolorbox}[colback=weblight,colframe=webblue,width=0.86\textwidth,arc=2mm]
-\centering
-{\large\bfseries Địa chỉ truy cập}\\[0.25cm]
-\url{https://vn30forecast-ai-ftu.streamlit.app}
-\end{tcolorbox}
+{\normalsize Nhóm: \textbf{Oops We Code}}\\[0.06cm]
+{\small Chương trình Sinh viên nghiên cứu khoa học We, I-Tech Innovators 2026}\\[0.45cm]
 
+{\small Giảng viên hướng dẫn: \textbf{TS. Vũ Xuân Tùng}}\\[0.08cm]
+{\small Thành viên thực hiện:}\\[0.04cm]
+{\small
+\begin{tabular}{@{}c@{}}
+Nguyễn Khánh Huyền --- 2412960012 --- Chủ nhiệm đề tài\\
+Võ Hữu Đức Chiến --- 2415110056 --- Thành viên chính\\
+Đỗ Nhật Quang --- 2412960021 --- Thành viên\\
+Đinh Tiến Thành --- 2413960023 --- Thành viên
+\end{tabular}}\\[0.45cm]
+
+{\small Địa chỉ truy cập: \url{https://vn30forecast-ai-ftu.streamlit.app}}\\[0.5cm]
 \vfill
-{\large Phiên bản tài liệu: 14/12/2026}\\[0.2cm]
-{\color{webgray}Website chạy trên Streamlit Community Cloud, dữ liệu nến 5 phút lấy từ API công khai của DNSE.}
+{\normalsize\bfseries Hà Nội, tháng 12 năm 2026}
 \end{titlepage}
 
+% ---------------------------------------------------------------- mục lục
+\pagenumbering{roman}
+\pagestyle{plain}
 \tableofcontents
-\newpage
+\clearpage
+\listoffigures
+\listoftables
+\clearpage
 
 % ---------------------------------------------------------------- 1
+\pagenumbering{arabic}
+\pagestyle{fancy}
 \section{Giới thiệu}
 
 Web Demo trình bày toàn bộ kết quả của đề tài trên một website chạy được trên điện thoại và máy tính:
@@ -98,7 +168,10 @@ tương lai VN30F1M, và cho người xem tự giao dịch thử bằng tiền �
 
 Website gồm \textbf{11 trang}, chia bốn nhóm trên thanh menu:
 
-\begin{center}
+\begin{table}[htbp]
+\centering
+\caption{Bốn nhóm menu và 11 trang của website}
+\label{tab:menu}
 \small
 \begin{tabular}{@{}p{3.6cm}p{4.4cm}p{7.2cm}@{}}
 \toprule
@@ -117,7 +190,7 @@ Kết quả nghiên cứu & Tín hiệu và backtest (module 6) & Tín hiệu c�
  & Thử với dữ liệu của bạn & Tải CSV nến 5 phút lên, nhận dự báo và tín hiệu\\
 \bottomrule
 \end{tabular}
-\end{center}
+\end{table}
 
 \caution{\textbf{Website là kết quả nghiên cứu, không phải khuyến nghị đầu tư.} Sau khi trừ phí giao dịch, chiến lược
 của mô hình chưa tạo ra lợi nhuận trên giai đoạn kiểm định của bài báo. Các con số trên web lấy nguyên từ kết quả
@@ -168,15 +241,15 @@ Sơ đồ dưới đây là đường đi ngắn nhất để hiểu và trình 
 \item \textbf{Tín hiệu và backtest (module 6)} — bản có xác nhận chỉ báo và có stop-loss/take-profit.
 \item \textbf{Thử với dữ liệu của bạn} — tải CSV lên để tự kiểm tra mô hình trên dữ liệu khác.
 \end{enumerate}
+\normalsize
 
-\newpage
 % ---------------------------------------------------------------- 3
 \section{Hướng dẫn chi tiết từng trang}
 
 \subsection{Trang chủ — Tổng quan thị trường}
 
-\shot{overview}
-\shotlegend{(1) menu nhóm ``Kết quả nghiên cứu (cho hội đồng)''.}
+\shot{overview}{Trang Tổng quan thị trường với menu nhóm kết quả nghiên cứu}
+\shotlegend{(1) nhóm menu ``Kết quả nghiên cứu (cho hội đồng)''; (2) công tắc ``Chế độ chuyên gia''.}
 
 \begin{enumerate}
 \item \textbf{Mở menu nhóm ``Kết quả nghiên cứu (cho hội đồng)''} khi cần trình bày các trang học thuật:
@@ -194,7 +267,7 @@ của mô hình} (tín hiệu và hai thanh so sánh dự báo với ngưỡng c
 
 \subsection{Sàn giao dịch thử}
 
-\shot{trade}
+\shot{trade}{Sàn giao dịch thử và ô chọn phiên cần chơi}
 \shotlegend{(1) ô chọn phiên cần chơi.}
 
 \begin{enumerate}
@@ -209,10 +282,9 @@ khi trình diễn để thấy AI hành động.
 \note{Bật công tắc \textbf{Tự động làm theo AI} để so sánh trực tiếp: kết quả của bạn, kết quả của AI và kết quả
 đứng ngoài. Khung ``AI gợi ý'' giải thích bằng tiền: lời dự kiến mỗi hợp đồng so với phí mua cộng bán.}
 
-\newpage
 \subsection{Dữ liệu thị trường}
 
-\shot{market}
+\shot{market}{Trang Dữ liệu thị trường và bộ lọc khoảng thời gian}
 \shotlegend{(1) Từ ngày, (2) Đến ngày, (3) chỉ báo kỹ thuật cần vẽ thêm.}
 
 \begin{enumerate}
@@ -227,7 +299,7 @@ Phía dưới là bảng ``Dữ liệu lịch sử'' (500 nến gần nhất) k�
 
 \subsection{Dự báo VN30 (mô hình của bài báo)}
 
-\shot{forecast}
+\shot{forecast}{Trang Dự báo VN30 của mô hình bước 5}
 \shotlegend{(1) ô chọn phiên khi xem lại.}
 
 \begin{enumerate}
@@ -239,10 +311,9 @@ lộ thông tin tương lai.
 \note{Mục ``Khoảng dự báo'' ghi rõ: trang này chỉ có khung 5 phút của bài báo. Ba khung 5/30/60 phút của module 5
 nằm ở trang riêng.}
 
-\newpage
 \subsection{Dự báo đa khung (module 5)}
 
-\shot{multih}
+\shot{multih}{Trang Dự báo đa khung của module 5}
 \shotlegend{(1) khung 5 phút, (2) khung 30 phút, (3) khung 60 phút.}
 
 \begin{enumerate}
@@ -257,8 +328,8 @@ có dữ liệu tin tức hay không (bảng tin hiện có đến 04/12/2026).}
 
 \subsection{Tín hiệu giao dịch (mô hình của bài báo)}
 
-\shot{signals}
-\shotlegend{(1) ô chọn phiên, (2) mở danh sách lệnh đã đóng.}
+\shot{signals}{Trang Tín hiệu giao dịch và danh sách lệnh đã đóng}
+\shotlegend{(1) ô chọn phiên cần xem.}
 
 \begin{enumerate}
 \item \textbf{Chọn phiên và thời điểm} giống trang Dự báo.
@@ -268,10 +339,9 @@ có dữ liệu tin tức hay không (bảng tin hiện có đến 04/12/2026).}
 \caution{Bài báo \textbf{không dùng chốt lời và cắt lỗ}: vị thế đóng ở cuối phiên. Bản có SL/TP theo ATR nằm ở
 trang ``Tín hiệu và backtest (module 6)''.}
 
-\newpage
 \subsection{Hiệu năng mô hình}
 
-\shot{perf}
+\shot{perf}{Trang Hiệu năng mô hình với biểu đồ thực tế so với dự báo}
 \shotlegend{(1) chọn cách xem: theo ngày hay một phiên.}
 
 \begin{enumerate}
@@ -283,7 +353,7 @@ Năm thẻ đầu là chỉ số trên đoạn Test: MAE 1,5969 điểm, RMSE 2,
 
 \subsection{Tín hiệu và backtest (module 6)}
 
-\shot{module6}
+\shot{module6}{Trang Tín hiệu và backtest của module 6}
 \shotlegend{(1) mở bảng 4 chỉ báo xác nhận của một tín hiệu.}
 
 \begin{enumerate}
@@ -296,10 +366,9 @@ RSI, MACD, MA, Ichimoku và kế hoạch rủi ro.
 khoá; module 6 chạy trên giai đoạn Val\_Select 03/09--04/12/2026 với quy tắc riêng (xác nhận $\geq$ 3/4 chỉ báo,
 stop-loss 1,5×ATR, take-profit 3×ATR, rủi ro 1\% vốn).}
 
-\newpage
 \subsection{Hiệu quả chiến lược}
 
-\shot{strategy}
+\shot{strategy}{Trang Hiệu quả chiến lược và công cụ thử chi phí}
 \shotlegend{(1) thanh trượt giá, (2) thanh phí môi giới.}
 
 \begin{enumerate}
@@ -312,7 +381,8 @@ nên số khớp Bảng 5 của bài báo ở kịch bản tương ứng.}
 
 \subsection{Về mô hình}
 
-\shot{model}
+\shot{model}{Trang Về mô hình: ablation và quy tắc kiểm định}
+\shotlegend{}
 
 Trang giải thích mô hình dự báo gì, so với gì, và điều gì thực sự giúp: chỉ có dữ liệu hợp đồng tương lai VN30F1M
 cải thiện dự báo; kiến trúc phức tạp hơn, chỉ báo kỹ thuật và tin tức đều không giúp thêm. Bật chế độ chuyên gia để
@@ -320,7 +390,7 @@ xem bảng ablation đầy đủ và thông tin gói mô hình.
 
 \subsection{Thử với dữ liệu của bạn}
 
-\shot{upload}
+\shot{upload}{Trang Thử với dữ liệu của bạn và ô tải tệp CSV}
 \shotlegend{(1) ô tải tệp CSV lên.}
 
 \begin{enumerate}
@@ -330,7 +400,6 @@ xem bảng ablation đầy đủ và thông tin gói mô hình.
 
 \caution{Tệp chỉ được xử lý trong phiên làm việc và không được lưu lại trên máy chủ.}
 
-\newpage
 % ---------------------------------------------------------------- 4
 \section{Câu hỏi thường gặp và giới hạn}
 
@@ -373,7 +442,10 @@ từng công ty chứng khoán.
 \section*{Phụ lục: thuật ngữ}
 \addcontentsline{toc}{section}{Phụ lục: thuật ngữ}
 
-\begin{center}
+\begin{table}[htbp]
+\centering
+\caption{Thuật ngữ dùng trong tài liệu}
+\label{tab:glossary}
 \small
 \begin{tabular}{@{}p{3.4cm}p{11.6cm}@{}}
 \toprule
@@ -397,9 +469,9 @@ Val\_Select & Giai đoạn kiểm định dùng để xếp hạng chiến lư�
 TEST\_LOCK & Cơ chế khoá tập Test: mỗi tập chỉ chạy một lần với thiết kế đã chốt trước.\\
 \bottomrule
 \end{tabular}
-\end{center}
+\end{table}
 
-\vfill
+\vspace{0.8cm}
 \begin{center}
 \small\color{webgray}
 Tài liệu này đi kèm mã nguồn tại thư mục \texttt{docs/huong\_dan/} trong repository của nhóm.\\

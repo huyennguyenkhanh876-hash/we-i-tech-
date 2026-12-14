@@ -10,7 +10,7 @@ from vn30.m2_6_web_demo import ui
 
 NAMES = {"BiLSTM": "Theo tín hiệu mô hình", "EMA9_21": "EMA 9/21", "Daily_BuyHold": "Mua giữ trong ngày",
          "NoTrade": "Đứng ngoài"}
-COLORS = {"BiLSTM": "#2563EB", "EMA9_21": "#D97706", "Daily_BuyHold": "#7C3AED", "NoTrade": "#6B7280"}
+COLORS = {"BiLSTM": ui.TEAL, "EMA9_21": "#D97706", "Daily_BuyHold": "#7C3AED", "NoTrade": "#6B7280"}
 
 
 @st.cache_data(show_spinner="Đang chạy lại backtest…")
@@ -37,12 +37,22 @@ def render():
     ui.setup_page()
     d = ui.demo()
     ui.sidebar(d)
-    st.title("Hiệu quả chiến lược")
-    st.markdown("**Nếu có 100 triệu đồng từ 01/06/2026 và làm theo tín hiệu, đến 04/12/2026 bạn còn bao nhiêu?** "
-                "So sánh với ba cách khác trên cùng giai đoạn Test (6 tháng dữ liệu mô hình chưa từng thấy).")
+    ui.page_header(
+        "Hiệu quả chiến lược",
+        "Nếu có 100 triệu đồng từ 01/06/2026 và làm theo tín hiệu, đến 04/12/2026 bạn còn bao nhiêu? So sánh với "
+        "ba cách khác trên cùng giai đoạn Test (6 tháng dữ liệu mô hình chưa từng thấy).",
+        chips=[("Nguồn: backtest trên dự báo đã lưu của bước 5", "info"),
+               ("Khung thời gian: 06–12/2026", "info"),
+               ui.market_status(d)])
 
     version = ui.data_version()
-    base = _run(version, True, 1, int(d.tc["broker_fee_side"]), True)
+    try:
+        with st.spinner("Đang chạy lại backtest…"):
+            base = _run(version, True, 1, int(d.tc["broker_fee_side"]), True)
+    except Exception:  # noqa: BLE001
+        st.error("Chưa chạy lại được backtest trên dữ liệu hiện tại. Vui lòng tải lại trang.")
+        ui.footer()
+        return
     df = _summary_df(base, 0.0).sort_values("Lãi/lỗ ròng (triệu đồng)")
     fig = go.Figure(go.Bar(x=df["Lãi/lỗ ròng (triệu đồng)"], y=df["Chiến lược"], orientation="h",
                            marker_color=[COLORS[k] for k in df["key"]],
@@ -84,7 +94,13 @@ def render():
                      help="Phí quản lý vị thế VSDC thực tế chỉ thu trên vị thế giữ qua đêm; chiến lược đóng hết trong "
                           "ngày nên khoản này lẽ ra bằng 0.")
     margin = b2.toggle("Trừ phí quản lý tài sản ký quỹ 100.000 đ/tháng", value=False)
-    res = _run(version, who.startswith("Cá nhân"), slip, broker, vsdc)
+    try:
+        with st.spinner("Đang tính lại kịch bản chi phí…"):
+            res = _run(version, who.startswith("Cá nhân"), slip, broker, vsdc)
+    except Exception:  # noqa: BLE001
+        st.error("Chưa tính lại được kịch bản chi phí này. Hãy chọn giả định khác hoặc tải lại trang.")
+        ui.footer()
+        return
     months = E.monthly_margin_fee(E.test_slice(d)["Date"], 1) if margin else 0
     sdf = _summary_df(res, 100_000 * months)
     show = sdf.drop(columns=["key", "Lợi nhuận"]).copy()

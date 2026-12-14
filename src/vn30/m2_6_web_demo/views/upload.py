@@ -77,9 +77,12 @@ def render():
     ui.setup_page()
     d = ui.demo()
     ui.sidebar(d)
-    st.title("Thử với dữ liệu của bạn")
-    st.markdown("Tải lên một file CSV nến 5 phút gồm cả VN30 và VN30F1M; app chạy đúng mô hình và quy tắc tín hiệu "
-                "của nghiên cứu trên dữ liệu đó.")
+    ui.page_header(
+        "Thử với dữ liệu của bạn",
+        "Tải lên một file CSV nến 5 phút gồm cả VN30 và VN30F1M; app chạy đúng mô hình và quy tắc tín hiệu của "
+        "nghiên cứu trên dữ liệu đó. File chỉ được xử lý trong phiên làm việc này.",
+        chips=[(f"Tối thiểu {MIN_ROWS} nến", "info"), ("Định dạng: CSV · UTF-8 · dấu phẩy", "info"),
+               ("Không lưu file lên máy chủ", "info")])
     c1, c2 = st.columns(2)
     c1.download_button("Tải file mẫu (3 phiên gần nhất)", sample_csv(d), "vn30_mau.csv", "text/csv",
                        use_container_width=True)
@@ -98,6 +101,8 @@ def render():
         st.session_state["use_sample"] = True
         raw = sample_csv(d)
     if raw is None:
+        st.info("Chưa có file nào được chọn. Hãy tải file CSV của bạn lên, hoặc bấm “Dùng dữ liệu mẫu” để xem "
+                "cách app hoạt động.")
         ui.footer()
         return
     try:
@@ -115,10 +120,14 @@ def render():
     with st.spinner("Đang tính đặc trưng và dự báo…"):
         try:
             res = predict_upload(d, df)
-        except Exception as e:  # noqa: BLE001
-            st.error(f"Không xử lý được dữ liệu: {e}")
+        except Exception:  # noqa: BLE001
+            st.error("Không xử lý được dữ liệu này. Hãy kiểm tra lại định dạng file rồi thử lại.")
             ui.footer()
             return
+    if res.empty:
+        st.info("File hợp lệ nhưng chưa đủ nến để dự báo sau khi khởi động chỉ báo. Hãy gửi thêm phiên dữ liệu.")
+        ui.footer()
+        return
     n_sig = int((res["signal"] != 0).sum())
     moved = res[res["actual_close"] != res["prev_close"]]
     hit = (np.sign(moved["pred_close"] - moved["prev_close"]) == np.sign(moved["actual_close"] - moved["prev_close"]))
@@ -127,8 +136,8 @@ def render():
     b.metric("Đúng hướng VN30", f"{ui.pct(100 * hit.mean(), 1)}" if len(moved) else "–")
     c.metric("Tín hiệu MUA/BÁN", n_sig)
     fig = go.Figure()
-    fig.add_trace(go.Scatter(x=res["Date"], y=res["actual_close"], name="VN30 thực tế", line=dict(color="#111827")))
-    fig.add_trace(go.Scatter(x=res["Date"], y=res["pred_close"], name="Dự báo", line=dict(color="#2563EB", dash="dot")))
+    fig.add_trace(go.Scatter(x=res["Date"], y=res["actual_close"], name="VN30 thực tế", line=dict(color=ui.SLATE)))
+    fig.add_trace(go.Scatter(x=res["Date"], y=res["pred_close"], name="Dự báo", line=dict(color=ui.TEAL, dash="dot")))
     fig.update_layout(height=340, margin=dict(l=10, r=10, t=10, b=10), legend=dict(orientation="h", y=-0.2))
     fig.update_xaxes(rangebreaks=[dict(bounds=[11.5, 13], pattern="hour"), dict(bounds=[15, 9], pattern="hour")])
     st.plotly_chart(fig, use_container_width=True)

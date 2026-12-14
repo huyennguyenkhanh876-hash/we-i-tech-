@@ -16,7 +16,7 @@ from vn30.m2_6_web_demo import ui
 from vn30.m2_6_web_demo import v12
 
 SIGN = {"BUY": 1, "SELL": -1, "HOLD": 0}
-COLORS = {"BiLSTM": "#2563EB", "PatchTST": "#7C3AED", "TiDE": "#D97706"}
+COLORS = {"BiLSTM": ui.TEAL, "PatchTST": "#7C3AED", "TiDE": "#D97706"}
 
 
 @st.cache_data(show_spinner="Đang chạy ba mô hình…", ttl=300)
@@ -70,15 +70,24 @@ def render():
     ui.setup_page()
     d = ui.demo()
     ui.sidebar(d)
-    st.title("Dự báo đa khung (module 5)")
-    st.markdown("Ba mô hình của module **[5] Module dự báo chỉ số VN30** cho ba khung 5 / 30 / 60 phút. "
-                "Mỗi khung là **một kiến trúc khác nhau**, dùng đặc trưng riêng và được khóa riêng — "
-                "không phải cùng một mô hình chạy ba khung.")
+    ui.page_header(
+        "Dự báo đa khung (module 5)",
+        "Ba mô hình của module <b>[5] Module dự báo chỉ số VN30</b> cho ba khung 5 / 30 / 60 phút. Mỗi khung là "
+        "<b>một kiến trúc khác nhau</b>, dùng đặc trưng riêng và được khóa riêng — không phải cùng một mô hình "
+        "chạy ba khung.",
+        chips=[(f"Nến 5 phút mới nhất: {ui.hhmm(d.last_bar)} · {ui.dmy(d.last_bar)}", "info"),
+               ("Ba kiến trúc: BiLSTM · PatchTST · TiDE", "info"),
+               ui.market_status(d)])
 
     try:
-        items = _forecasts(ui.data_version())
+        with st.spinner("Đang chạy ba mô hình đa khung…"):
+            items = _forecasts(ui.data_version())
     except Exception:                                     # noqa: BLE001
-        st.error("Chưa nạp được ba mô hình của module 5.")
+        st.error("Chưa nạp được ba mô hình của module 5. Vui lòng tải lại trang.")
+        ui.footer()
+        return
+    if not items:
+        st.info("Chưa có gói mô hình nào của module 5 trong thư mục models/v12.")
         ui.footer()
         return
 
