@@ -53,7 +53,7 @@ def _style(fig: go.Figure, height: int = 380) -> go.Figure:
                       legend=dict(orientation="h", yanchor="top", y=-0.08, x=0),
                       hovermode="x unified")
     fig.update_xaxes(rangebreaks=RANGEBREAKS, rangeslider_visible=False)
-    return fig
+    return ui.plotly_theme(fig)
 
 
 def _quotes(d: E.Demo) -> None:
@@ -90,31 +90,37 @@ def _forecast(d: E.Demo) -> None:
     vmax = max(abs(f_bps), thr if np.isfinite(thr) else 0.0, 1e-9) * 1.15
     when = (f"nến kế tiếp {ui.hhmm(row['Date'])} · {ui.dmy(row['Date'])}" if live
             else f"nến {ui.hhmm(row['Date'])} · {ui.dmy(row['Date'])} (dự báo đã lưu)")
-    left, right = st.columns([3, 2], gap="large")
-    with left:
-        ui.card(
-            f"<div class='vf-muted'>Tín hiệu {ui.term('VN30F1M')} cho {when}</div>"
-            f"<div style='margin:.5rem 0 .4rem 0'><span class='vf-badge' style='background:{color}1f; "
-            f"color:{color}'>{ui.esc(label)}</span></div>"
-            f"<div style='margin-bottom:.8rem'>{ui.esc(desc)}</div>"
-            + ui.bar("Dự báo biến động VN30F1M", f_bps, vmax, ui.TEAL, f"{ui.num(abs(f_bps), 1)} bps")
-            + ui.bar("Ngưỡng để vào lệnh (phí + đệm)", thr, vmax, "#94A3B8", f"{ui.num(thr, 1)} bps")
-        )
-    with right:
-        change = (float(row["pred_close"]) / float(row["prev_close"]) - 1) * 100
-        st.metric(f"VN30 dự báo cho nến {ui.hhmm(row['Date'])}", ui.num(row["pred_close"], 1),
-                  f"{_signed(float(row['pred_close']) - float(row['prev_close']), 1)} điểm · "
-                  f"{ui.pct(change, 2, sign=True)}", delta_color="normal")
-        st.caption(f"Giá đóng cửa trước nến dự báo: {ui.num(row['prev_close'], 1)} điểm"
-                   + ("" if live else " · dự báo đã lưu, tạo từ dữ liệu có trước nến này."))
-
     try:
         snap = E.snapshot(d, pd.Timestamp(row["dec_ts"]))
         bullets = E.reasons(snap, f_bps, thr, sig)[:2]
-        if bullets:
-            ui.card("<b>Vì sao?</b><ul style='margin:.4rem 0 0 1rem'>"
-                    + "".join(f"<li>{ui.esc(b)}</li>" for b in bullets) + "</ul>")
     except Exception:  # noqa: BLE001
+        bullets = []
+    why = ""
+    if bullets:
+        why = ("<div class='vf-why'><div class='vf-why-title'>Vì sao?</div><ul>"
+               + "".join(f"<li>{ui.esc(b)}</li>" for b in bullets) + "</ul></div>")
+    left, right = st.columns([3, 2], gap="large")
+    with left:
+        st.markdown(
+            "<div class='vf-hero'>"
+            f"<div class='vf-eyebrow'>Tín hiệu AI · {ui.term('VN30F1M')} · cho {ui.esc(when)}</div>"
+            f"<div style='margin:.5rem 0 .35rem 0'><span class='vf-badge-lg' "
+            f"style='background:{color}1a;color:{color};border:1px solid {color}33'>"
+            f"<span class='vf-dot' style='background:{color}'></span>{ui.esc(label)}</span></div>"
+            f"<div class='vf-hero-desc'>{ui.esc(desc)}</div>"
+            + ui.bar("Dự báo biến động VN30F1M", f_bps, vmax, ui.TEAL, f"{ui.num(abs(f_bps), 1)} bps")
+            + ui.bar("Ngưỡng để vào lệnh (phí + đệm)", thr, vmax, "#94A3B8", f"{ui.num(thr, 1)} bps")
+            + why + "</div>", unsafe_allow_html=True)
+    with right:
+        change = (float(row["pred_close"]) / float(row["prev_close"]) - 1) * 100
+        note = (f"Giá đóng cửa trước nến dự báo: {ui.num(row['prev_close'], 1)} điểm"
+                + ("" if live else " · dự báo đã lưu, tạo từ dữ liệu có trước nến này."))
+        st.markdown(ui.kpi(
+            f"VN30 dự báo cho nến {ui.hhmm(row['Date'])}", ui.num(row["pred_close"], 1),
+            f"{_signed(float(row['pred_close']) - float(row['prev_close']), 1)} điểm · "
+            f"{ui.pct(change, 2, sign=True)}", _kind(float(row["pred_close"]) - float(row["prev_close"])),
+            note=note), unsafe_allow_html=True)
+    if not bullets:
         st.caption("Chưa đọc được giải thích của mô hình cho nến này.")
 
 

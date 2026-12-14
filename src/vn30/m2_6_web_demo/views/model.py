@@ -64,7 +64,7 @@ def render():
         fig.add_hline(y=2.2881, line_dash="dot", annotation_text="Naive (đoán bằng giá hiện tại): 2,2881")
         fig.update_layout(height=320, margin=dict(l=10, r=10, t=20, b=10), yaxis_title="MAE (điểm VN30), càng thấp càng tốt",
                           yaxis_range=[2.1, 2.32])
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(ui.plotly_theme(fig), use_container_width=True)
         view = pd.DataFrame({"Bước": names[:len(abl)], "MAE": abl["MAE BiLSTM"], "Đúng hướng (%)": abl["DA (%)"],
                              "Δ MAE so với bước trước (%)": abl["Δ MAE so với bước trước (%)"],
                              "DM p": abl["DM p so với bước trước"], "Thắng walk-forward": abl["Thắng walk-forward"],
@@ -91,7 +91,7 @@ def render():
                              hovertemplate=f"{n}: {ui.dmy(a)} → {ui.dmy(pd.Timestamp(b) - pd.Timedelta(days=1))}<extra></extra>"))
     fig.update_layout(height=220, margin=dict(l=10, r=10, t=10, b=10), xaxis_type="date",
                       yaxis=dict(autorange="reversed"))
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(ui.plotly_theme(fig), use_container_width=True)
 
     if ui.expert():
         t1, t3 = _find(tables, "1."), _find(tables, "3.")

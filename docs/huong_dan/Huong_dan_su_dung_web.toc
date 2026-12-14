@@ -1,0 +1,16 @@
+\xpg@aux {}{vietnamese}
+\contentsline {section}{\numberline {1}Giới thiệu}{1}{section.1}%
+\contentsline {section}{\numberline {2}Bảng luồng sử dụng}{1}{section.2}%
+\contentsline {section}{\numberline {3}Hướng dẫn chi tiết từng trang}{2}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Trang chủ — Tổng quan thị trường}{2}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}Sàn giao dịch thử}{3}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}Dữ liệu thị trường}{4}{subsection.3.3}%
+\contentsline {subsection}{\numberline {3.4}Dự báo VN30}{5}{subsection.3.4}%
+\contentsline {subsection}{\numberline {3.5}Dự báo đa khung}{6}{subsection.3.5}%
+\contentsline {subsection}{\numberline {3.6}Tín hiệu giao dịch}{7}{subsection.3.6}%
+\contentsline {subsection}{\numberline {3.7}Hiệu năng mô hình}{8}{subsection.3.7}%
+\contentsline {subsection}{\numberline {3.8}Tín hiệu và backtest}{8}{subsection.3.8}%
+\contentsline {subsection}{\numberline {3.9}Hiệu quả chiến lược}{9}{subsection.3.9}%
+\contentsline {subsection}{\numberline {3.10}Về mô hình}{10}{subsection.3.10}%
+\contentsline {subsection}{\numberline {3.11}Thử với dữ liệu của bạn}{10}{subsection.3.11}%
+\contentsline {section}{\numberline {4}Câu hỏi thường gặp}{11}{section.4}%

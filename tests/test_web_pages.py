@@ -129,10 +129,10 @@ def test_prediction_page_points_to_the_multi_horizon_page():
 def test_multi_horizon_page_shows_three_models():
     """Ba mô hình đa khung phải hiện đủ, kèm cảnh báo trung thực về đặc trưng cảm xúc."""
     at = rendered("multi_horizon")
-    labels = [m.label for m in at.metric]
-    assert len(labels) == 3, labels
+    cards = [str(m.value) for m in at.markdown if "class='vf-hcard'" in str(m.value)]
+    assert len(cards) == 3, len(cards)
     for name in ("BiLSTM", "PatchTST", "TiDE"):
-        assert any(name in x for x in labels), labels
+        assert any(name in x for x in cards), name
     text = _text(at).lower()
     assert "cảm xúc" in text or "tin tức" in text        # nói rõ tin đang được điền trung vị
     assert "không phải" in text or "khác" in text

@@ -100,7 +100,7 @@ def _chart(d: E.Demo, row: pd.Series) -> go.Figure:
                       legend=dict(orientation="h", y=-0.15))
     fig.update_xaxes(rangebreaks=[dict(bounds=[11.5, 13], pattern="hour"), dict(bounds=[15, 9], pattern="hour")])
     fig.update_yaxes(title_text="Điểm VN30")
-    return fig
+    return ui.plotly_theme(fig)
 
 
 def _expert_block(d: E.Demo, row: pd.Series, f_bps: float, thr: float) -> None:
