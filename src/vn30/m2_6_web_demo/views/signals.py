@@ -10,7 +10,6 @@ import pandas as pd
 import streamlit as st
 
 from vn30.m2_6_web_demo import engine as E
-from vn30.m2_6_web_demo import levels
 from vn30.m2_6_web_demo import ui
 from vn30.m2_6_web_demo.views.home import _contracts, pick_decision
 
@@ -118,18 +117,13 @@ def _page():
 
     # 5 · chốt lời / stop-loss / risk-reward
     st.subheader("Chốt lời / Stop-loss / Risk-Reward")
-    lv = levels.for_signal(dec_ts, sig)
-    if lv:
-        c1, c2, c3 = st.columns(3)
-        c1.metric("Chốt lời tham khảo", ui.num(lv["tp"], 1))
-        c2.metric("Stop-loss tham khảo", ui.num(lv["sl"], 1))
-        c3.metric("Risk/reward", ui.num(lv["rr"], 2) if lv["rr"] is not None else "–")
-        st.caption("Mức giá do nhóm cung cấp trong results/m2_6_web_demo/muc_giao_dich.csv; "
-                   "chiến lược trong paper vẫn đóng vị thế ở cuối phiên.")
-    else:
-        st.info("Nghiên cứu chưa có chốt lời và stop-loss; vị thế được đóng ở cuối phiên. "
-                "Vì vậy tỷ lệ risk/reward không áp dụng. Khi nhóm có quy tắc, chỉ cần xuất "
-                "results/m2_6_web_demo/muc_giao_dich.csv là trang này tự hiện các mức giá.")
+    st.info("Chiến lược trong bài báo không dùng chốt lời hay cắt lỗ: vị thế đóng ở cuối phiên, nên trang này "
+            "không có mức SL/TP và tỷ lệ risk/reward. Bản có SL/TP (theo ATR) và xác nhận 4 chỉ báo nằm ở trang "
+            "“Tín hiệu và backtest (module 6)”.")
+    try:
+        st.page_link("module-6", label="Xem tín hiệu có kế hoạch rủi ro (module 6)")
+    except Exception:                                     # noqa: BLE001
+        pass
 
     # 6 · giải thích tín hiệu
     st.subheader("Giải thích tín hiệu")

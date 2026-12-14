@@ -1,0 +1,173 @@
+"""Trang "Tín hiệu và backtest (module 6)": kết quả bàn giao của module [6].
+
+Khác hẳn trang "Tín hiệu giao dịch" của bài báo: ở đây tín hiệu phải qua xác nhận của 4 chỉ báo và có kế hoạch
+rủi ro (Entry / SL / TP / R:R). Giai đoạn là Val_Select, không phải tập Test đã khóa của bước 5.
+"""
+from __future__ import annotations
+
+import pandas as pd
+import plotly.graph_objects as go
+import streamlit as st
+
+from vn30.m2_6_web_demo import module6 as M
+from vn30.m2_6_web_demo import ui
+
+
+@st.cache_data(show_spinner=False)
+def _signals() -> pd.DataFrame:
+    return M.signals()
+
+
+@st.cache_data(show_spinner=False)
+def _comparison() -> pd.DataFrame:
+    return M.comparison()
+
+
+@st.cache_data(show_spinner=False)
+def _equity_all() -> dict[str, pd.DataFrame]:
+    return {s: M.equity(s) for s in M.STRATEGIES}
+
+
+def _money(v) -> str:
+    return "—" if v is None or pd.isna(v) else ui.money(v)
+
+
+def _num(v, nd: int = 1) -> str:
+    return "—" if v is None or pd.isna(v) else ui.num(v, nd)
+
+
+def _signals_block() -> None:
+    df = _signals()
+    n_risk = int(df["SL"].notna().sum())
+    st.subheader("Tín hiệu có kế hoạch rủi ro")
+    st.caption(f"Trong {len(df)} lần AI gợi ý vào lệnh, **{n_risk} lần** đủ xác nhận (≥3/4 chỉ báo) và có kế hoạch "
+               "rủi ro; số còn lại bị chỉ báo loại nên thành ĐỨNG NGOÀI. Không có lần nào AI gợi ý MUA đủ xác nhận "
+               "trong giai đoạn này.")
+    show = pd.DataFrame({
+        "Thời điểm": df["Thời điểm quyết định"].dt.strftime("%d/%m/%Y %H:%M"),
+        "AI gợi ý": df["AI gợi ý"], "Tín hiệu": df["Tín hiệu"], "Xác nhận": df["Xác nhận"],
+        "Điểm kỳ vọng": df["Điểm kỳ vọng"].map(lambda v: _num(v, 2)),
+        "Ngưỡng": df["Ngưỡng"].map(lambda v: _num(v, 2)),
+        "Entry": df["Entry"].map(_num), "SL": df["SL"].map(_num), "TP": df["TP"].map(_num),
+        "R/R": df["R/R"].map(lambda v: _num(v, 2)), "Số HĐ": df["Số HĐ"].map(lambda v: _num(v, 0)),
+        "Rủi ro": df["Rủi ro (đ)"].map(_money),
+    })
+    st.dataframe(show, hide_index=True, use_container_width=True)
+    st.caption("Rủi ro tính theo 1% vốn và khoảng cách SL = 1,5 × ATR; TP = 3 × ATR nên R/R luôn bằng 2,0. "
+               "Giá tính bằng điểm chỉ số, tiền theo nghìn đồng.")
+
+    with st.expander("Xem 4 chỉ báo xác nhận và lời giải thích của một tín hiệu"):
+        labels = df["Thời điểm quyết định"].dt.strftime("%d/%m/%Y %H:%M").tolist()
+        pick = st.selectbox("Chọn tín hiệu", labels, index=0)
+        det = M.signal_detail(df.iloc[labels.index(pick)]["id"])
+        if det is None:
+            st.caption("Không tìm thấy bản ghi.")
+            return
+        st.markdown(f"**{det['signal']}** · AI gợi ý {det['ai_raw_signal']} · xác nhận "
+                    f"{det['confirmations']}/{len(det['indicator_checks'])} (cần {det['min_confirmations']})")
+        st.dataframe(pd.DataFrame([{"Chỉ báo": c["indicator"], "Đạt": "Có" if c["passed"] else "Không",
+                                    "Chi tiết": c["detail"]} for c in det["indicator_checks"]]),
+                     hide_index=True, use_container_width=True)
+        st.info(det["explanation"])
+        r = det.get("risk")
+        if r:
+            c1, c2, c3, c4 = st.columns(4)
+            c1.metric("Entry", _num(r["entry_price"]))
+            c2.metric("Stop-loss", _num(r["stop_loss"]))
+            c3.metric("Take-profit", _num(r["take_profit"]))
+            c4.metric("R/R", _num(r["risk_reward"], 2))
+            st.caption(f"Số hợp đồng {r['contracts']} (giới hạn bởi {r['sizing_limited_by']}) · "
+                       f"rủi ro {_money(r['risk_vnd'])} = {ui.pct(r['risk_pct_of_capital'], 2)} vốn · "
+                       f"ký quỹ {_money(r['margin_vnd'])}.")
+
+
+def _backtest_block() -> None:
+    comp = _comparison()
+    st.subheader("Backtest 5 chiến lược")
+    show = pd.DataFrame({
+        "Chiến lược": comp["Chiến lược"],
+        "Lợi nhuận": comp["total_return_pct"].map(lambda v: ui.pct(v, 2, sign=True)),
+        "Năm hoá": comp["annualized_return_pct"].map(lambda v: ui.pct(v, 2, sign=True)),
+        "Tỷ lệ thắng": comp["win_rate_pct"].map(lambda v: ui.pct(v, 1)),
+        "Max drawdown": comp["max_drawdown_pct"].map(lambda v: ui.pct(v, 2)),
+        "Sharpe": comp["sharpe_ratio"].map(lambda v: _num(v, 2)),
+        "Profit factor": comp["profit_factor"].map(lambda v: _num(v, 2)),
+        "Số lệnh": comp["total_trades"].astype(int),
+        "Lãi/lỗ ròng": comp["net_pnl_vnd"].map(_money),
+    })
+    st.dataframe(show, hide_index=True, use_container_width=True)
+    ai = comp[comp["strategy"] == "ai_bilstm"].iloc[0]
+    st.caption(f"Chiến lược AI + xác nhận: {ui.pct(ai['total_return_pct'], 2, sign=True)} sau {int(ai['total_trades'])} "
+               f"lệnh, thắng {ui.pct(ai['win_rate_pct'], 1)}, lỗ sâu nhất {ui.pct(ai['max_drawdown_pct'], 2)}. "
+               "Bốn chiến lược còn lại đều lỗ trên cùng giai đoạn.")
+
+    eq = _equity_all()
+    fig = go.Figure()
+    for s in M.STRATEGIES:
+        d = eq[s]
+        fig.add_trace(go.Scatter(x=d["time"], y=d["equity"] / 1e6, name=M.LABELS[s],
+                                 line=dict(color=M.COLORS[s], width=2 if s == "ai_bilstm" else 1.2)))
+    fig.update_layout(height=360, margin=dict(l=10, r=10, t=10, b=10), yaxis_title="Vốn (triệu đồng)",
+                      legend=dict(orientation="h", y=-0.22))
+    fig.update_xaxes(rangebreaks=[dict(bounds=[11.5, 13], pattern="hour"), dict(bounds=[15, 9], pattern="hour")])
+    st.plotly_chart(fig, use_container_width=True)
+
+    st.markdown("**Lệnh của chiến lược AI + xác nhận**")
+    t = M.trades("ai_bilstm")
+    st.dataframe(pd.DataFrame({
+        "Vào": t["entry_time"].dt.strftime("%d/%m %H:%M"), "Ra": t["exit_time"].dt.strftime("%d/%m %H:%M"),
+        "Chiều": t["side"].map({"BUY": "MUA", "SELL": "BÁN"}).fillna(t["side"]),
+        "Số HĐ": t["contracts"], "Giá vào": t["entry_fill"].map(_num), "Giá ra": t["exit_fill"].map(_num),
+        "SL": t["stop_loss"].map(_num), "TP": t["take_profit"].map(_num),
+        "Lý do thoát": t["Lý do thoát"], "Lãi/lỗ ròng": t["net_pnl"].map(_money),
+    }), hide_index=True, use_container_width=True)
+
+
+def _replication_block() -> None:
+    rep = M.replication()
+    st.subheader("Đối chiếu với module 5")
+    if rep.get("all_match"):
+        m = rep["metrics"]
+        st.success("Module 6 tái lập **đúng** kết quả Val_Select H05 của module 5: "
+                   f"lãi/lỗ ròng {_money(m['net_pnl_vnd']['forecast_module'])}, "
+                   f"{int(m['total_trades']['forecast_module'])} lệnh, "
+                   f"Sharpe {_num(m['daily_sharpe']['forecast_module'], 2)}.")
+    else:
+        st.warning("Module 6 chưa khớp hoàn toàn với kết quả của module 5.")
+    st.caption("Lưu ý để không nhầm: con số +1.461.234 đ ở trên là kết quả Val_Select của module 5 (thoát đúng kỳ hạn, "
+               "không SL/TP). Còn dòng “AI thô” trong bảng backtest của module 6 bị âm vì module 6 áp dụng SL/TP và "
+               "thoát cuối phiên cho cả tín hiệu thô — hai cách thoát khác nhau, không phải mâu thuẫn số liệu.")
+
+
+def _config_block() -> None:
+    c = M.config()
+    with st.expander("Cấu hình của lần chạy"):
+        st.markdown(f"- Vốn ban đầu: {_money(c['initial_capital'])} · phí {ui.vnd(c['fee_per_side'])} mỗi chiều · "
+                    f"thuế {ui.pct(c['pit_rate'] * 100, 2)} · trượt giá {c['slippage_ticks']} tick · "
+                    f"phí ký quỹ {ui.vnd(c['monthly_collateral_fee'])}/tháng\n"
+                    f"- Dùng SL/TP: {'có' if c['use_sl_tp'] else 'không'} · thoát: {c['exit_mode']} · "
+                    f"cần {c['signal']['min_confirmations']}/4 chỉ báo xác nhận\n"
+                    f"- SL = {c['risk']['sl_atr_mult']} × ATR · TP = {c['risk']['tp_atr_mult']} × ATR · "
+                    f"rủi ro {c['risk']['risk_pct']}% vốn mỗi lệnh · tối đa {c['risk']['contract_cap']} hợp đồng")
+
+
+def render():
+    ui.setup_page()
+    d = ui.demo()
+    ui.sidebar(d)
+    st.title("Tín hiệu và backtest (module 6)")
+    start, end = M.period()
+    st.markdown("Kết quả của module **[6] Trading signal support & Backtesting**: tín hiệu BiLSTM H05 phải được "
+                "**4 chỉ báo xác nhận** (RSI, MACD, SMA20/50, Ichimoku) và đi kèm **kế hoạch rủi ro** "
+                "(Entry, Stop-loss, Take-profit, R/R).")
+    st.warning(f"Trang này **không phải kết quả của bài báo**. Bài báo (bước 5) không dùng chốt lời, không dùng "
+               f"cắt lỗ và đánh giá trên tập Test đã khóa. Module 6 chạy trên giai đoạn Val_Select "
+               f"{start:%d/%m/%Y}–{end:%d/%m/%Y} với quy tắc riêng.")
+    try:
+        _signals_block()
+        _backtest_block()
+        _replication_block()
+        _config_block()
+    except Exception as exc:                                    # noqa: BLE001
+        st.error(f"Chưa đọc được kết quả module 6 ({type(exc).__name__}).")
+    ui.footer()

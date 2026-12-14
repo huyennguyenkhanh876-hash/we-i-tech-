@@ -14,8 +14,8 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from streamlit.testing.v1 import AppTest  # noqa: E402
 
-PAGES = ("overview", "charts", "home", "multi_horizon", "signals", "performance", "strategy", "model",
-         "upload", "trade")
+PAGES = ("overview", "charts", "home", "multi_horizon", "signals", "module6", "performance",
+         "strategy", "model", "upload", "trade")
 
 
 def _run(module: str, timeout: int = 600) -> AppTest:
@@ -28,8 +28,11 @@ V.render()
 
 
 def _text(at: AppTest) -> str:
+    """Mọi chữ hiển thị trên trang, kể cả hộp info/warning/success/error."""
     parts = [str(m.value) for m in at.markdown] + [str(c.value) for c in at.caption]
     parts += [str(x.value) for x in at.subheader] + [str(x.value) for x in at.title]
+    for box in (at.info, at.warning, at.success, at.error):
+        parts += [str(x.value) for x in box]
     return "\n".join(parts)
 
 
@@ -62,11 +65,35 @@ def test_strategy_page_uses_one_money_unit():
     assert not any(c.endswith("(đ)") for c in cols), cols
 
 
-def test_signals_page_is_honest_about_missing_levels():
-    """Chốt lời / stop-loss chưa có trong nghiên cứu: trang phải nói rõ, không bịa giá."""
+def test_signals_page_keeps_paper_strategy_without_sl_tp():
+    """Trang Tín hiệu của bài báo phải nói rõ không dùng SL/TP và trỏ sang module 6."""
     text = _text(rendered("signals")).lower()
-    assert "chốt lời" in text and "stop-loss" in text
-    assert "chưa có" in text or "không áp dụng" in text or "chưa" in text
+    assert "chốt lời" in text and "cắt lỗ" in text
+    assert "module 6" in text
+
+
+def test_module6_page_separates_itself_from_the_paper():
+    """Trang module 6 phải tự nói là không phải kết quả bài báo, nêu giai đoạn Val_Select."""
+    text = _text(rendered("module6"))
+    assert "không phải kết quả của bài báo" in text
+    assert "Val_Select" in text
+    assert "module 6" in text.lower()
+
+
+def test_module6_data_matches_the_handover_files():
+    """Số trên web phải đúng tệp bàn giao của module 6 (không gõ tay, không làm tròn khác nguồn)."""
+    from vn30.m2_6_web_demo import module6 as M
+
+    sig = M.signals()
+    assert len(sig) == 22
+    assert int(sig["SL"].notna().sum()) == 12          # chỉ dòng đủ xác nhận mới có kế hoạch rủi ro
+    assert set(sig.loc[sig["SL"].notna(), "R/R"].unique()) == {2.0}
+    comp = M.comparison()
+    ai = comp[comp["strategy"] == "ai_bilstm"].iloc[0]
+    assert ai["net_pnl_vnd"] == pytest.approx(868454.85, abs=0.01)
+    assert int(ai["total_trades"]) == 8
+    assert M.trades("ai_bilstm").shape[0] == 8
+    assert M.replication()["all_match"] is True
 
 
 def test_prediction_page_points_to_the_multi_horizon_page():
@@ -147,13 +174,9 @@ def test_news_filtering_rules():
     assert news.classify("Giá vàng thế giới tăng mạnh") is None
 
 
-def test_horizon_registry_and_levels_plug():
-    from vn30.m2_6_web_demo import horizons, levels
+def test_horizon_registry():
+    from vn30.m2_6_web_demo import horizons
 
     reg = horizons.all_options()
     assert 5 in reg and reg[5]["ready"] is True
     assert horizons.template_entry(15)["steps"] == 3
-    # Chưa có file mức giá → luồng nối trả None thay vì bịa
-    assert levels.for_signal("2026-11-02 09:35", 1) is None
-    assert levels.rr_ratio(100, 110, 95, 1) == pytest.approx(2.0)
-    assert levels.rr_ratio(100, 90, 105, -1) == pytest.approx(2.0)

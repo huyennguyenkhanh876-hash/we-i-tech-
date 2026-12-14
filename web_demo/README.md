@@ -15,7 +15,8 @@ chiến lược và thông tin mô hình. Web Demo **không train lại**: nạp
 | | Dự báo đa khung (module 5) | Ba mô hình của module [5]: BiLSTM 5 phút, PatchTST 30 phút, TiDE 60 phút — mỗi khung một kiến trúc, đọc thẳng gói deployment đã khóa |
 | | Tín hiệu giao dịch | Hướng Long / Short / Đứng ngoài, giá vào lệnh tham chiếu, giải thích tín hiệu, lịch sử tín hiệu, các lệnh đã đóng |
 | | Hiệu năng mô hình | MAE / RMSE / MAPE / R² / đúng hướng, thực tế so với dự báo, sai số theo từng đoạn |
-| Kết quả nghiên cứu | Hiệu quả chiến lược | 100 triệu theo tín hiệu so với EMA 9/21, mua giữ trong ngày, đứng ngoài; công cụ thử giả định chi phí |
+| Kết quả nghiên cứu | Tín hiệu và backtest (module 6) | 22 tín hiệu có xác nhận 4 chỉ báo và kế hoạch rủi ro (Entry/SL/TP/R:R); backtest 5 chiến lược; đối chiếu với module 5 |
+| | Hiệu quả chiến lược | 100 triệu theo tín hiệu so với EMA 9/21, mua giữ trong ngày, đứng ngoài; công cụ thử giả định chi phí |
 | | Về mô hình | Ablation study, decision rule, timeline chia dữ liệu |
 | | Thử với dữ liệu của bạn | Upload CSV nến 5 phút VN30 + VN30F1M, nhận dự báo và tín hiệu |
 
@@ -65,6 +66,19 @@ Hai điểm phải biết khi đọc kết quả:
   tin nên đặc trưng cảm xúc nhận trung vị lúc huấn luyện; thẻ trên trang ghi rõ "có tin" / "chưa có tin". Cập nhật
   tệp là số tự đổi.
 
+## Tín hiệu và backtest (module [6])
+
+`results/6_trading_signal_backtest/` chứa kết quả bàn giao của module 6 (tải từ Drive mục [6] ngày 14/12/2026):
+`signals_actionable.json` (22 tín hiệu), `strategy_comparison.csv`, `trades/*.csv`, `equity/*.csv`,
+`run_config.json`, `forecast_module_replication.json`. Quy tắc: `docs/module6/ALGORITHM.md`, hợp đồng dữ liệu:
+`docs/module6/API.md`. Web chỉ **đọc** các tệp này, không chạy lại backtest và không gọi REST API của module 6.
+
+Ba điểm khác với bài báo, được ghi ngay trên trang:
+
+- Tín hiệu phải qua **xác nhận ≥ 3/4 chỉ báo** (RSI, MACD, SMA20/50, Ichimoku).
+- Có **Stop-loss / Take-profit** theo ATR (SL 1,5×ATR, TP 3×ATR, rủi ro 1% vốn, tối đa 1 hợp đồng).
+- Giai đoạn là **Val_Select 03/09–04/12/2026**, không phải tập Test đã khóa của bước 5.
+
 ## Những gì cố ý KHÔNG có trên web
 
 Yêu cầu mô tả một số mục mà nghiên cứu chưa có kết quả. Web ghi rõ thay vì bịa số:
@@ -72,7 +86,7 @@ Yêu cầu mô tả một số mục mà nghiên cứu chưa có kết quả. We
 | Mục | Trạng thái |
 |---|---|
 | Dự báo 15 phút | Nghiên cứu không có khung 15 phút. Ba khung 5 / 30 / 60 phút của module 5 nằm ở trang riêng. |
-| Chốt lời / stop-loss / risk-reward | Chiến lược trong nghiên cứu đóng vị thế cuối phiên, không dùng chốt lời hay stop-loss. |
+| Chốt lời / stop-loss trên trang của bài báo | Bài báo đóng vị thế cuối phiên, không dùng SL/TP. Bản có SL/TP nằm ở trang module 6. |
 | Tin tức nổi bật | Chưa có nguồn tin trong repo; paper kết luận tin tức không cải thiện dự báo. |
 
 ## Quy ước hiển thị
