@@ -140,7 +140,7 @@ def render():
     fig.add_trace(go.Scatter(x=res["Date"], y=res["pred_close"], name="Dự báo", line=dict(color=ui.TEAL, dash="dot")))
     fig.update_layout(height=340, margin=dict(l=10, r=10, t=10, b=10), legend=dict(orientation="h", y=-0.2))
     fig.update_xaxes(rangebreaks=[dict(bounds=[11.5, 13], pattern="hour"), dict(bounds=[15, 9], pattern="hour")])
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(ui.plotly_theme(fig), use_container_width=True)
     out = pd.DataFrame({"timestamp": res["Date"], "quyet_dinh_luc": res["dec_ts"],
                         "vn30_du_bao": res["pred_close"].round(3), "vn30_thuc_te": res["actual_close"],
                         "f1m_du_bao_bps": res["f_hat_bps"].round(3), "nguong_bps": res["threshold_bps"].round(3),

@@ -129,10 +129,10 @@ def test_prediction_page_points_to_the_multi_horizon_page():
 def test_multi_horizon_page_shows_three_models():
     """Ba mô hình đa khung 5m / 30m / 60m phải hiện đủ và nêu rõ bộ đặc trưng price-only."""
     at = rendered("multi_horizon")
-    labels = [m.label for m in at.metric]
-    assert len(labels) == 3, labels
+    cards = [str(m.value) for m in at.markdown if "class='vf-hcard'" in str(m.value)]
+    assert len(cards) == 3, len(cards)
     for name in ("BiLSTM", "PatchTST", "TiDE"):
-        assert any(name in x for x in labels), labels
+        assert any(name in x for x in cards), name
     text = _text(at).lower()
     assert "price-only" in text or "giá & phái sinh" in text
     assert "hai cổng" in text or "cổng 1" in text

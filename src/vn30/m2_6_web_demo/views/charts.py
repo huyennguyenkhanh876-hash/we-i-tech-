@@ -91,7 +91,7 @@ def _figure(bars: pd.DataFrame, ind: list[str], name: str) -> go.Figure:
                       bargap=0.1, showlegend=True)
     fig.update_xaxes(rangebreaks=RANGEBREAKS)
     fig.update_xaxes(rangeslider_visible=False)
-    return fig
+    return ui.plotly_theme(fig)
 
 
 # ----------------------------------------------------------------------------- trang

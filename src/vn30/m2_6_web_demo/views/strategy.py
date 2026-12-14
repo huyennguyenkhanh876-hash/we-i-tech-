@@ -61,7 +61,7 @@ def render():
     lo = min(0.0, float(df["Lãi/lỗ ròng (triệu đồng)"].min()))
     fig.update_layout(height=260, margin=dict(l=10, r=40, t=10, b=10), xaxis_title="Lãi/lỗ ròng (triệu đồng)",
                       xaxis_range=[lo * 1.25 - 1, max(2.0, float(df["Lãi/lỗ ròng (triệu đồng)"].max()) * 1.25)])
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(ui.plotly_theme(fig), use_container_width=True)
     m = base["BiLSTM"]["summary"]
     c1, c2, c3 = st.columns(3)
     c1.metric("Theo tín hiệu: còn lại", f"{ui.num((1e8 + m['Net_PnL_VND']) / 1e6, 2)} triệu",
@@ -78,7 +78,7 @@ def render():
         fig2.add_trace(go.Scatter(x=daily.index, y=daily / 1e6, name=NAMES[k], line=dict(color=COLORS[k])))
     fig2.update_layout(height=320, margin=dict(l=10, r=10, t=30, b=10), yaxis_title="Vốn (triệu đồng)",
                        title="Diễn biến vốn theo ngày", legend=dict(orientation="h", y=-0.2))
-    st.plotly_chart(fig2, use_container_width=True)
+    st.plotly_chart(ui.plotly_theme(fig2), use_container_width=True)
 
     st.subheader("Thử giả định chi phí khác")
     st.caption("Phân tích độ nhạy, tính sau khi mở tập Test, không dùng để chọn mô hình. Ngưỡng z giữ nguyên = 0. "

@@ -160,7 +160,7 @@ def _backtest_block(rules: str) -> None:
     fig.update_layout(height=360, margin=dict(l=10, r=10, t=10, b=10), yaxis_title="Vốn (triệu đồng)",
                       legend=dict(orientation="h", y=-0.22))
     fig.update_xaxes(rangebreaks=[dict(bounds=[11.5, 13], pattern="hour"), dict(bounds=[15, 9], pattern="hour")])
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(ui.plotly_theme(fig), use_container_width=True)
 
     st.markdown("**Lệnh của chiến lược AI + xác nhận**")
     t = _call(M.trades, rules, "ai_bilstm")

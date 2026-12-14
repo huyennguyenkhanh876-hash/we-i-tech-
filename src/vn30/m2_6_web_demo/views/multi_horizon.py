@@ -30,28 +30,35 @@ def _cards(items: list[dict]) -> None:
     for col, f in zip(cols, items):
         with col:
             if "error" in f:
-                st.metric(f"{f.get('model', '?')} · {f['minutes']} phút", "lỗi")
-                st.caption("Không tính được dự báo cho khung này.")
+                st.markdown(
+                    "<div class='vf-hcard'>"
+                    f"<div class='vf-hcard-top'><span class='vf-hcard-name'>{ui.esc(f.get('model', '?'))}"
+                    f" · lỗi</span></div>"
+                    f"<div class='vf-hcard-note'>Không tính được dự báo cho khung {f['minutes']} phút.</div>"
+                    "</div>", unsafe_allow_html=True)
                 if ui.expert():
                     st.caption(f"Chi tiết: {f['error'][:200]}")
                 continue
             sig = SIGN.get(f["signal"], 0)
             label, color, _desc = ui.action_of(sig, 0)
-            st.metric(
-                f"{f['model']} · {f['minutes']} phút",
-                ui.num(f["spot_forecast"], 1),
-                f"{ui.num(f['spot_forecast'] - f['anchor_spot_close'], 1)} điểm "
-                f"({ui.pct(100 * f['spot_log_return'], 2, sign=True)})",
-            )
+            delta = float(f["spot_forecast"]) - float(f["anchor_spot_close"])
+            kind = "up" if delta >= 0 else "down"
+            mark = "▲" if delta >= 0 else "▼"
+            pct_txt = ui.pct(100 * float(f["spot_log_return"]), 2, sign=True)
+            delta_txt = f"{ui.num(delta, 1)} điểm ({pct_txt})"
             st.markdown(
+                "<div class='vf-hcard'>"
+                f"<div class='vf-hcard-top'><span class='vf-hcard-name'>{ui.esc(f['model'])}</span>"
+                f"<span class='vf-hcard-horizon'>{int(f['minutes'])} phút</span></div>"
+                f"<div class='vf-hcard-price'>{ui.num(f['spot_forecast'], 1)}</div>"
+                "<div class='vf-hcard-chips'>"
+                f"<span class='k-chip {kind}' style='background:{ui.PALE if kind == 'up' else '#FEE2E2'};"
+                f"color:{'#166534' if kind == 'up' else '#B91C1C'}'>{mark} {ui.esc(delta_txt)}</span>"
                 f"<span class='vf-pill' style='background:{color}22;color:{color};"
-                f"border:1px solid {color}55'>{ui.esc(label)}</span>",
-                unsafe_allow_html=True,
-            )
-            st.caption(
-                f"VN30F1M kỳ vọng {ui.num(f['expected_points'], 2)} điểm · "
-                f"nến đích {f['target_ts']:%H:%M} · chỉ dùng giá & phái sinh"
-            )
+                f"border:1px solid {color}55'>{ui.esc(label)}</span></div>"
+                f"<div class='vf-hcard-note'>VN30F1M kỳ vọng {ui.num(f['expected_points'], 2)} điểm · "
+                f"nến đích {f['target_ts']:%H:%M} · chỉ dùng giá &amp; phái sinh"
+                "</div></div>", unsafe_allow_html=True)
 
 
 def _chart(items: list[dict]) -> None:
@@ -91,7 +98,7 @@ def _chart(items: list[dict]) -> None:
         yaxis_title="Điểm VN30",
     )
     fig.update_xaxes(rangebreaks=[dict(bounds=[11.5, 13], pattern="hour"), dict(bounds=[15, 9], pattern="hour")])
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(ui.plotly_theme(fig), use_container_width=True)
 
 
 def render():
