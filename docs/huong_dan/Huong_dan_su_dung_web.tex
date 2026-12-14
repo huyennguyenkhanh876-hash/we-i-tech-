@@ -47,6 +47,9 @@
     \includegraphics[width=#1\textwidth,height=0.62\textheight,keepaspectratio]{img/#2}
   \end{center}
 }
+\newcommand{\shotlegend}[1]{%
+  \begin{center}\small\color{webgray}Khoanh \textcolor{red}{\textbf{đỏ}}: #1\end{center}
+}
 \newcommand{\caution}[1]{%
   \begin{tcolorbox}[colback=orange!6,colframe=weborange,boxrule=0.6pt,arc=2mm,left=2mm,right=2mm,top=1.5mm,bottom=1.5mm]
   \small #1
@@ -173,6 +176,7 @@ Sơ đồ dưới đây là đường đi ngắn nhất để hiểu và trình 
 \subsection{Trang chủ — Tổng quan thị trường}
 
 \shot{overview}
+\shotlegend{(1) menu nhóm ``Kết quả nghiên cứu (cho hội đồng)''.}
 
 \begin{enumerate}
 \item \textbf{Mở menu nhóm ``Kết quả nghiên cứu (cho hội đồng)''} khi cần trình bày các trang học thuật:
@@ -191,6 +195,7 @@ của mô hình} (tín hiệu và hai thanh so sánh dự báo với ngưỡng c
 \subsection{Sàn giao dịch thử}
 
 \shot{trade}
+\shotlegend{(1) ô chọn phiên cần chơi.}
 
 \begin{enumerate}
 \item \textbf{Chọn phiên} muốn chơi. Các phiên có dấu $\star$ là lúc AI thực sự ra tín hiệu MUA/BÁN — nên chọn phiên này
@@ -208,6 +213,7 @@ khi trình diễn để thấy AI hành động.
 \subsection{Dữ liệu thị trường}
 
 \shot{market}
+\shotlegend{(1) Từ ngày, (2) Đến ngày, (3) chỉ báo kỹ thuật cần vẽ thêm.}
 
 \begin{enumerate}
 \item \textbf{Chọn ``Từ ngày''} để bắt đầu khoảng muốn xem.
@@ -222,6 +228,7 @@ Phía dưới là bảng ``Dữ liệu lịch sử'' (500 nến gần nhất) k�
 \subsection{Dự báo VN30 (mô hình của bài báo)}
 
 \shot{forecast}
+\shotlegend{(1) ô chọn phiên khi xem lại.}
 
 \begin{enumerate}
 \item \textbf{Chọn phiên} khi đang ở chế độ phát lại (ngoài giờ giao dịch).
@@ -236,6 +243,7 @@ nằm ở trang riêng.}
 \subsection{Dự báo đa khung (module 5)}
 
 \shot{multih}
+\shotlegend{(1) khung 5 phút, (2) khung 30 phút, (3) khung 60 phút.}
 
 \begin{enumerate}
 \item \textbf{BiLSTM — 5 phút}: mô hình của module 5 cho khung ngắn nhất.
@@ -250,6 +258,7 @@ có dữ liệu tin tức hay không (bảng tin hiện có đến 04/12/2026).}
 \subsection{Tín hiệu giao dịch (mô hình của bài báo)}
 
 \shot{signals}
+\shotlegend{(1) ô chọn phiên, (2) mở danh sách lệnh đã đóng.}
 
 \begin{enumerate}
 \item \textbf{Chọn phiên và thời điểm} giống trang Dự báo.
@@ -263,6 +272,7 @@ trang ``Tín hiệu và backtest (module 6)''.}
 \subsection{Hiệu năng mô hình}
 
 \shot{perf}
+\shotlegend{(1) chọn cách xem: theo ngày hay một phiên.}
 
 \begin{enumerate}
 \item \textbf{Chọn ``Theo ngày'' hoặc ``Một phiên''} để đổi cách xem biểu đồ thực tế so với dự báo.
@@ -274,6 +284,7 @@ Năm thẻ đầu là chỉ số trên đoạn Test: MAE 1,5969 điểm, RMSE 2,
 \subsection{Tín hiệu và backtest (module 6)}
 
 \shot{module6}
+\shotlegend{(1) mở bảng 4 chỉ báo xác nhận của một tín hiệu.}
 
 \begin{enumerate}
 \item \textbf{Mở ``Xem 4 chỉ báo xác nhận và lời giải thích của một tín hiệu''} rồi chọn một thời điểm để xem chi tiết
@@ -289,6 +300,7 @@ stop-loss 1,5×ATR, take-profit 3×ATR, rủi ro 1\% vốn).}
 \subsection{Hiệu quả chiến lược}
 
 \shot{strategy}
+\shotlegend{(1) thanh trượt giá, (2) thanh phí môi giới.}
 
 \begin{enumerate}
 \item \textbf{Kéo thanh ``Trượt giá mỗi chiều''} để thử giả định trượt giá 0, 1 hoặc 2 tick.
@@ -309,6 +321,7 @@ xem bảng ablation đầy đủ và thông tin gói mô hình.
 \subsection{Thử với dữ liệu của bạn}
 
 \shot{upload}
+\shotlegend{(1) ô tải tệp CSV lên.}
 
 \begin{enumerate}
 \item \textbf{Bấm ``Tải file mẫu''} để lấy CSV đúng định dạng, hoặc ``Dùng dữ liệu mẫu'' để chạy thử ngay.
