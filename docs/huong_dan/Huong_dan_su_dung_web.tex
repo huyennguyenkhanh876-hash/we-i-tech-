@@ -1,0 +1,396 @@
+% Hướng dẫn sử dụng Web Demo VN30Forecast AI
+% Biên dịch: xelatex -interaction=nonstopmode Huong_dan_su_dung_web.tex  (chạy 2 lần để có mục lục)
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{fontspec}
+\setmainfont{NotoSans-Regular.ttf}[
+  Path=/usr/share/fonts/google-noto/,
+  BoldFont=NotoSans-Bold.ttf,
+  ItalicFont=NotoSans-Italic.ttf
+]
+\usepackage{polyglossia}
+\setdefaultlanguage{vietnamese}
+
+\usepackage[a4paper,margin=2.2cm,top=2.4cm,bottom=2.2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\usepackage[most]{tcolorbox}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage[hidelinks,unicode]{hyperref}
+\usepackage{titlesec}
+
+\definecolor{webblue}{HTML}{2563EB}
+\definecolor{weborange}{HTML}{D97706}
+\definecolor{webgreen}{HTML}{15803D}
+\definecolor{webgray}{HTML}{6B7280}
+\definecolor{weblight}{HTML}{F1F5F9}
+
+\titleformat{\section}{\Large\bfseries\color{webblue}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries\color{webblue!80!black}}{\thesubsection}{0.5em}{}
+
+\setlist[enumerate]{itemsep=2pt,topsep=3pt}
+\setlist[itemize]{itemsep=2pt,topsep=3pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{webgray}Hướng dẫn sử dụng Web Demo VN30Forecast AI}
+\fancyhead[R]{\small\color{webgray}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newcommand{\shot}[2][0.88]{%
+  \begin{center}
+    \includegraphics[width=#1\textwidth,height=0.62\textheight,keepaspectratio]{img/#2}
+  \end{center}
+}
+\newcommand{\caution}[1]{%
+  \begin{tcolorbox}[colback=orange!6,colframe=weborange,boxrule=0.6pt,arc=2mm,left=2mm,right=2mm,top=1.5mm,bottom=1.5mm]
+  \small #1
+  \end{tcolorbox}
+}
+\newcommand{\note}[1]{%
+  \begin{tcolorbox}[colback=weblight,colframe=webblue!40,boxrule=0.5pt,arc=2mm,left=2mm,right=2mm,top=1.5mm,bottom=1.5mm]
+  \small #1
+  \end{tcolorbox}
+}
+
+\begin{document}
+
+% ---------------------------------------------------------------- bìa
+\begin{titlepage}
+\centering
+\vspace*{2.2cm}
+{\color{webblue}\rule{\textwidth}{1.6pt}}\\[0.6cm]
+{\Huge\bfseries Web Demo VN30Forecast AI}\\[0.35cm]
+{\Large Hướng dẫn sử dụng chi tiết}\\[0.6cm]
+{\color{webblue}\rule{\textwidth}{1.6pt}}\\[1.6cm]
+
+{\large Đề tài nghiên cứu khoa học sinh viên — nhóm WE, I-TECH INNOVATORS}\\[0.3cm]
+{\large Dự báo chỉ số VN30 và tín hiệu giao dịch hợp đồng tương lai VN30F1M}\\[2.4cm]
+
+\begin{tcolorbox}[colback=weblight,colframe=webblue,width=0.86\textwidth,arc=2mm]
+\centering
+{\large\bfseries Địa chỉ truy cập}\\[0.25cm]
+\url{https://vn30forecast-ai-ftu.streamlit.app}
+\end{tcolorbox}
+
+\vfill
+{\large Phiên bản tài liệu: 14/12/2026}\\[0.2cm]
+{\color{webgray}Website chạy trên Streamlit Community Cloud, dữ liệu nến 5 phút lấy từ API công khai của DNSE.}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ---------------------------------------------------------------- 1
+\section{Giới thiệu}
+
+Web Demo trình bày toàn bộ kết quả của đề tài trên một website chạy được trên điện thoại và máy tính:
+dự báo chỉ số VN30 cho nến 5 phút tiếp theo, chuyển dự báo đó thành tín hiệu MUA / BÁN / ĐỨNG NGOÀI cho hợp đồng
+tương lai VN30F1M, và cho người xem tự giao dịch thử bằng tiền ảo để hiểu vì sao mô hình hiếm khi vào lệnh.
+
+Website gồm \textbf{11 trang}, chia bốn nhóm trên thanh menu:
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{3.6cm}p{4.4cm}p{7.2cm}@{}}
+\toprule
+\textbf{Nhóm menu} & \textbf{Trang} & \textbf{Nội dung chính}\\
+\midrule
+Trang chủ & Tổng quan thị trường & Giá VN30 và VN30F1M, mức tăng giảm trong phiên, basis, dự báo mới nhất, tin tức\\
+Giao dịch thử & Sàn giao dịch thử & Sàn mô phỏng VN30F1M bằng 100 triệu tiền ảo, có AI gợi ý\\
+Phân tích và dự báo & Dữ liệu thị trường & Nến, khối lượng, chỉ báo kỹ thuật, bảng dữ liệu lịch sử\\
+ & Dự báo VN30 (bài báo) & Khung 5 phút của mô hình bước 5, biểu đồ dự báo, giải thích\\
+ & Dự báo đa khung (module 5) & Ba mô hình: BiLSTM 5 phút, PatchTST 30 phút, TiDE 60 phút\\
+ & Tín hiệu giao dịch & Hướng lệnh, giá vào tham chiếu, lịch sử tín hiệu\\
+ & Hiệu năng mô hình & MAE, RMSE, MAPE, R², đúng hướng, thực tế so với dự báo\\
+Kết quả nghiên cứu & Tín hiệu và backtest (module 6) & Tín hiệu có xác nhận 4 chỉ báo, Entry/SL/TP, backtest 5 chiến lược\\
+ & Hiệu quả chiến lược & 100 triệu theo tín hiệu so với ba cách khác, công cụ thử chi phí\\
+ & Về mô hình & Ablation, quy tắc kiểm định, cách chia dữ liệu\\
+ & Thử với dữ liệu của bạn & Tải CSV nến 5 phút lên, nhận dự báo và tín hiệu\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\caution{\textbf{Website là kết quả nghiên cứu, không phải khuyến nghị đầu tư.} Sau khi trừ phí giao dịch, chiến lược
+của mô hình chưa tạo ra lợi nhuận trên giai đoạn kiểm định của bài báo. Các con số trên web lấy nguyên từ kết quả
+đã lưu của nhóm, không phải số minh hoạ.}
+
+% ---------------------------------------------------------------- 2
+\section{Bảng luồng sử dụng}
+
+Sơ đồ dưới đây là đường đi ngắn nhất để hiểu và trình diễn website trong khoảng 5 phút.
+
+\begin{center}
+\begin{tikzpicture}[
+  node distance=7mm and 6mm,
+  box/.style={draw=webblue!60,fill=weblight,rounded corners=2pt,align=center,
+              text width=3.5cm,minimum height=1.15cm,font=\small},
+  key/.style={box,draw=weborange,fill=orange!8},
+  ar/.style={-{Latex[length=2.2mm]},draw=webblue!70,thick}
+]
+\node[key] (s1) {\textbf{1.} Mở link\\Xem Tổng quan};
+\node[box,right=of s1] (s2) {\textbf{2.} Xem dự báo\\và tín hiệu};
+\node[box,right=of s2] (s3) {\textbf{3.} Vào sàn\\giao dịch thử};
+
+\node[key,below=of s1] (s4) {\textbf{4.} Bật chuyên gia\\xem chi tiết kỹ thuật};
+\node[box,right=of s4] (s5) {\textbf{5.} Xem Hiệu năng\\và Hiệu quả};
+\node[box,right=of s5] (s6) {\textbf{6.} Xem module 5\\ba khung 5/30/60};
+
+\node[box,below=of s4] (s7) {\textbf{7.} Xem module 6\\tín hiệu có SL/TP};
+\node[box,right=of s7] (s8) {\textbf{8.} Thử dữ liệu\\của bạn (tuỳ chọn)};
+
+\draw[ar] (s1) -- (s2);
+\draw[ar] (s2) -- (s3);
+\draw[ar] (s3) -- (s6);
+\draw[ar] (s6) -- (s5);
+\draw[ar] (s5) -- (s4);
+\draw[ar] (s4) -- (s7);
+\draw[ar] (s7) -- (s8);
+\end{tikzpicture}
+\end{center}
+
+\small
+\begin{enumerate}[leftmargin=1.2em]
+\item \textbf{Tổng quan thị trường} — nhìn giá VN30, VN30F1M, mức thay đổi trong phiên và dự báo mới nhất trong 10 giây đầu.
+\item \textbf{Dự báo VN30} — xem mô hình dự báo giá bao nhiêu cho nến 5 phút tới và vì sao.
+\item \textbf{Sàn giao dịch thử} — bấm Phát để thị trường chạy lại, tự đặt lệnh MUA/BÁN, so với AI và với việc đứng ngoài.
+\item \textbf{Chế độ chuyên gia} — bật công tắc ở thanh bên để hiện thêm bảng kỹ thuật, chi phí, kiểm định.
+\item \textbf{Hiệu năng mô hình} và \textbf{Hiệu quả chiến lược} — trả lời câu hỏi của hội đồng: mô hình chính xác đến đâu và sau phí thì lãi hay lỗ.
+\item \textbf{Dự báo đa khung (module 5)} — ba mô hình khác kiến trúc cho ba khung thời gian.
+\item \textbf{Tín hiệu và backtest (module 6)} — bản có xác nhận chỉ báo và có stop-loss/take-profit.
+\item \textbf{Thử với dữ liệu của bạn} — tải CSV lên để tự kiểm tra mô hình trên dữ liệu khác.
+\end{enumerate}
+
+\newpage
+% ---------------------------------------------------------------- 3
+\section{Hướng dẫn chi tiết từng trang}
+
+\subsection{Trang chủ — Tổng quan thị trường}
+
+\shot{overview}
+
+\begin{enumerate}
+\item \textbf{Mở menu nhóm ``Kết quả nghiên cứu (cho hội đồng)''} khi cần trình bày các trang học thuật:
+Hiệu quả chiến lược, module 6, Về mô hình.
+\item \textbf{Bật ``Chế độ chuyên gia''} ở thanh bên trái để hiện thêm số liệu kỹ thuật trên mọi trang. Trạng thái này
+được giữ khi chuyển trang.
+\end{enumerate}
+
+\caution{Trang chủ tự làm mới khi thị trường đang mở. Dòng ``Nến mới nhất'' phải trùng với giờ trên biểu đồ.
+Nếu thấy chữ ``Chưa tải dữ liệu mới trong lần chạy này'' thì bấm nút \textbf{Tải nến mới từ DNSE} ở thanh bên.}
+
+Nội dung đọc theo thứ tự: bốn thẻ giá (VN30, thay đổi trong phiên, VN30F1M, basis) $\rightarrow$ khối \textbf{Dự báo mới nhất
+của mô hình} (tín hiệu và hai thanh so sánh dự báo với ngưỡng chi phí) $\rightarrow$ biểu đồ một tháng $\rightarrow$ tin tức tham khảo $\rightarrow$
+điều hướng nhanh.
+
+\subsection{Sàn giao dịch thử}
+
+\shot{trade}
+
+\begin{enumerate}
+\item \textbf{Chọn phiên} muốn chơi. Các phiên có dấu $\star$ là lúc AI thực sự ra tín hiệu MUA/BÁN — nên chọn phiên này
+khi trình diễn để thấy AI hành động.
+\item \textbf{Bấm ``Phát''} để thị trường chạy lại từng nến 5 phút (chọn tốc độ Chậm / Vừa / Nhanh). Có thể bấm
+``+5 phút'' để đi từng bước, hoặc ``Cuối phiên'' để nhảy tới cuối.
+\item \textbf{Đặt lệnh MUA hoặc BÁN} ở cột phải. Lệnh khớp ở giá mở nến VN30F1M kế tiếp; cuối phiên hệ thống tự
+đóng vị thế ở giá ATC.
+\end{enumerate}
+
+\note{Bật công tắc \textbf{Tự động làm theo AI} để so sánh trực tiếp: kết quả của bạn, kết quả của AI và kết quả
+đứng ngoài. Khung ``AI gợi ý'' giải thích bằng tiền: lời dự kiến mỗi hợp đồng so với phí mua cộng bán.}
+
+\newpage
+\subsection{Dữ liệu thị trường}
+
+\shot{market}
+
+\begin{enumerate}
+\item \textbf{Chọn ``Từ ngày''} để bắt đầu khoảng muốn xem.
+\item \textbf{Chọn ``Đến ngày''} để kết thúc khoảng. Nếu đặt ngày bắt đầu sau ngày kết thúc, web sẽ cảnh báo và giữ
+khoảng cũ, không bị lỗi.
+\item \textbf{Chọn chỉ báo kỹ thuật} (SMA, RSI, MACD, Ichimoku) để vẽ thêm. Mặc định để trống cho gọn.
+\end{enumerate}
+
+Phía dưới là bảng ``Dữ liệu lịch sử'' (500 nến gần nhất) kèm nút tải CSV đúng khoảng đang lọc, và khối
+``Thông tin dữ liệu'' ghi nguồn, tần suất, số nến và thời điểm cập nhật.
+
+\subsection{Dự báo VN30 (mô hình của bài báo)}
+
+\shot{forecast}
+
+\begin{enumerate}
+\item \textbf{Chọn phiên} khi đang ở chế độ phát lại (ngoài giờ giao dịch).
+\item \textbf{Kéo thanh ``Thời điểm ra quyết định''} để xem đúng những gì mô hình đã thấy tại thời điểm đó — không
+lộ thông tin tương lai.
+\end{enumerate}
+
+\note{Mục ``Khoảng dự báo'' ghi rõ: trang này chỉ có khung 5 phút của bài báo. Ba khung 5/30/60 phút của module 5
+nằm ở trang riêng.}
+
+\newpage
+\subsection{Dự báo đa khung (module 5)}
+
+\shot{multih}
+
+\begin{enumerate}
+\item \textbf{BiLSTM — 5 phút}: mô hình của module 5 cho khung ngắn nhất.
+\item \textbf{PatchTST — 30 phút}: kiến trúc Transformer, bộ đặc trưng riêng.
+\item \textbf{TiDE — 60 phút}: mô hình dài hạn nhất trong ba khung.
+\end{enumerate}
+
+\caution{Ba khung là \textbf{ba kiến trúc khác nhau}, không phải một mô hình chạy ba khung. Khung 30 và 60 phút có
+thể vượt quá giờ đóng cửa 14:45 nên mốc đích chỉ để tham khảo. Dòng ``có tin'' / ``chưa có tin'' cho biết nến đó
+có dữ liệu tin tức hay không (bảng tin hiện có đến 04/12/2026).}
+
+\subsection{Tín hiệu giao dịch (mô hình của bài báo)}
+
+\shot{signals}
+
+\begin{enumerate}
+\item \textbf{Chọn phiên và thời điểm} giống trang Dự báo.
+\item \textbf{Mở ``Các lệnh đã đóng trên tập Test''} để xem hai lệnh thật của chiến lược trong bài báo.
+\end{enumerate}
+
+\caution{Bài báo \textbf{không dùng chốt lời và cắt lỗ}: vị thế đóng ở cuối phiên. Bản có SL/TP theo ATR nằm ở
+trang ``Tín hiệu và backtest (module 6)''.}
+
+\newpage
+\subsection{Hiệu năng mô hình}
+
+\shot{perf}
+
+\begin{enumerate}
+\item \textbf{Chọn ``Theo ngày'' hoặc ``Một phiên''} để đổi cách xem biểu đồ thực tế so với dự báo.
+\end{enumerate}
+
+Năm thẻ đầu là chỉ số trên đoạn Test: MAE 1,5969 điểm, RMSE 2,1962 điểm, MAPE 8,4114\%, R² 0,0586, đúng hướng
+59,43\%. Bảng phía dưới so sánh ba mô hình đa khung với đúng hướng 59,80\% / 54,96\% / 53,10\%.
+
+\subsection{Tín hiệu và backtest (module 6)}
+
+\shot{module6}
+
+\begin{enumerate}
+\item \textbf{Mở ``Xem 4 chỉ báo xác nhận và lời giải thích của một tín hiệu''} rồi chọn một thời điểm để xem chi tiết
+RSI, MACD, MA, Ichimoku và kế hoạch rủi ro.
+\item \textbf{Đọc dòng ``AI + xác nhận 4 chỉ báo''} trong bảng backtest: đây là chiến lược của module 6.
+\end{enumerate}
+
+\note{Trang này ghi rõ ngay trên cùng: \textbf{không phải kết quả của bài báo}. Bài báo đánh giá trên tập Test đã
+khoá; module 6 chạy trên giai đoạn Val\_Select 03/09--04/12/2026 với quy tắc riêng (xác nhận $\geq$ 3/4 chỉ báo,
+stop-loss 1,5×ATR, take-profit 3×ATR, rủi ro 1\% vốn).}
+
+\newpage
+\subsection{Hiệu quả chiến lược}
+
+\shot{strategy}
+
+\begin{enumerate}
+\item \textbf{Kéo thanh ``Trượt giá mỗi chiều''} để thử giả định trượt giá 0, 1 hoặc 2 tick.
+\item \textbf{Kéo thanh ``Phí môi giới''} để thử mức 2.000, 3.000 hoặc 4.000 đồng mỗi hợp đồng mỗi lượt.
+\end{enumerate}
+
+\note{Mọi kịch bản được tính lại trên đúng dự báo đã lưu của bước 5 — không train lại, không chạy lại tập Test —
+nên số khớp Bảng 5 của bài báo ở kịch bản tương ứng.}
+
+\subsection{Về mô hình}
+
+\shot{model}
+
+Trang giải thích mô hình dự báo gì, so với gì, và điều gì thực sự giúp: chỉ có dữ liệu hợp đồng tương lai VN30F1M
+cải thiện dự báo; kiến trúc phức tạp hơn, chỉ báo kỹ thuật và tin tức đều không giúp thêm. Bật chế độ chuyên gia để
+xem bảng ablation đầy đủ và thông tin gói mô hình.
+
+\subsection{Thử với dữ liệu của bạn}
+
+\shot{upload}
+
+\begin{enumerate}
+\item \textbf{Bấm ``Tải file mẫu''} để lấy CSV đúng định dạng, hoặc ``Dùng dữ liệu mẫu'' để chạy thử ngay.
+\item \textbf{Bấm ``Upload''} để chọn tệp CSV nến 5 phút của bạn (cần ít nhất 100 nến, cột thời gian là giờ Việt Nam).
+\end{enumerate}
+
+\caution{Tệp chỉ được xử lý trong phiên làm việc và không được lưu lại trên máy chủ.}
+
+\newpage
+% ---------------------------------------------------------------- 4
+\section{Câu hỏi thường gặp và giới hạn}
+
+\subsection*{Vì sao phần lớn thời gian AI khuyên đứng ngoài?}
+Vì lợi thế dự báo chỉ vài bps trong khi chi phí một lần mua bán (phí, thuế, trượt giá) lớn hơn. Quy tắc của mô hình
+là chỉ vào lệnh khi biến động kỳ vọng vượt ngưỡng chi phí cộng biên an toàn, nên đa số nến là ĐỨNG NGOÀI.
+
+\subsection*{Vì sao có hai chỗ nói kết quả khác nhau?}
+Ba nguồn kết quả khác nhau về bản chất, được ghi rõ trên từng trang:
+\begin{itemize}
+\item \textbf{Bài báo (bước 5)}: tập Test đã khoá 01/06--04/12/2026, không stop-loss, không chốt lời. Kết quả:
+lỗ 0,76\%.
+\item \textbf{Module 5}: ba mô hình đa khung, đánh giá trên Val\_Select.
+\item \textbf{Module 6}: thêm xác nhận 4 chỉ báo và SL/TP; giai đoạn Val\_Select 03/09--04/12/2026. Kết quả:
++0,87\% với 8 lệnh, và tái lập đúng kết quả Val\_Select của module 5.
+\end{itemize}
+
+\subsection*{Dữ liệu có phải thời gian thực không?}
+Trong giờ giao dịch, web gọi API công khai của DNSE mỗi 15 giây và chỉ nối thêm khi có nến mới đóng; nến 5 phút
+được ghép từ dữ liệu 1 phút. Ngoài giờ, web chuyển sang chế độ phát lại trên dữ liệu đã lưu.
+
+\subsection*{Tin tức có được mô hình dùng không?}
+Không. Bài báo kết luận tin tức không cải thiện dự báo. Khối ``Tin tức thị trường'' ở trang chủ chỉ để tham khảo,
+lọc theo đúng phạm vi tin của môđun cảm xúc (vĩ mô, doanh nghiệp VN30, phái sinh).
+
+\subsection*{Trang hiện bản cũ sau khi nhóm cập nhật code thì làm gì?}
+Vào \textbf{Manage app} ở góc dưới phải, mở menu ba chấm và chọn \textbf{Reboot app}. Streamlit Cloud giữ tiến trình
+cũ nên đôi khi cần khởi động lại mới thấy bản mới.
+
+\subsection*{Giới hạn cần nói khi bảo vệ}
+\begin{itemize}
+\item Kết quả của bài báo \textbf{không phải} bằng chứng có lãi: chiến lược lỗ sau phí trên tập Test đã khoá.
+\item Chi phí trong tín hiệu là giả định (phí HNX, thuế TNCN, trượt giá 1 tick), không phải biểu phí đã xác minh của
+từng công ty chứng khoán.
+\item Bảng tin FiNTA hiện có đến 04/12/2026; nến sau mốc đó dùng trung vị lúc huấn luyện cho đặc trưng cảm xúc.
+\item Module 6 là kết quả trên giai đoạn Val\_Select, chưa phải kiểm định độc lập.
+\end{itemize}
+
+% ---------------------------------------------------------------- 5
+\section*{Phụ lục: thuật ngữ}
+\addcontentsline{toc}{section}{Phụ lục: thuật ngữ}
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{3.4cm}p{11.6cm}@{}}
+\toprule
+\textbf{Thuật ngữ} & \textbf{Giải thích}\\
+\midrule
+VN30 & Chỉ số 30 cổ phiếu vốn hoá lớn nhất sàn HOSE.\\
+VN30F1M & Hợp đồng tương lai chỉ số VN30 đáo hạn gần nhất.\\
+basis & Chênh lệch giữa giá VN30F1M và chỉ số VN30, tính bằng điểm.\\
+bps & Đơn vị 0,01\%. 100 bps = 1\%.\\
+Ngưỡng chi phí & Chi phí một lần mua bán quy ra điểm, cộng biên an toàn; dự báo phải vượt ngưỡng mới vào lệnh.\\
+ĐỨNG NGOÀI & Không mở vị thế vì lợi nhuận kỳ vọng không đủ bù phí.\\
+MAE / RMSE & Sai số tuyệt đối trung bình / căn bậc hai sai số bình phương trung bình, tính bằng điểm chỉ số.\\
+MAPE & Sai số phần trăm tuyệt đối trung bình.\\
+R² & Phần biến động của lợi suất mà mô hình giải thích được (có thể âm nếu mô hình kém hơn đoán trung bình).\\
+Max drawdown & Mức sụt giảm sâu nhất của vốn so với đỉnh trước đó.\\
+Sharpe ratio & Lợi nhuận trên mỗi đơn vị rủi ro; càng cao càng tốt.\\
+Profit factor & Tổng lãi chia tổng lỗ.\\
+R/R & Tỷ lệ khoảng cách tới chốt lời chia khoảng cách tới cắt lỗ.\\
+ATR & Biên độ dao động trung bình thực tế, dùng để đặt stop-loss và take-profit.\\
+Val\_Select & Giai đoạn kiểm định dùng để xếp hạng chiến lược trong module 6 (03/09--04/12/2026).\\
+TEST\_LOCK & Cơ chế khoá tập Test: mỗi tập chỉ chạy một lần với thiết kế đã chốt trước.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vfill
+\begin{center}
+\small\color{webgray}
+Tài liệu này đi kèm mã nguồn tại thư mục \texttt{docs/huong\_dan/} trong repository của nhóm.\\
+Kết quả nghiên cứu, không phải khuyến nghị đầu tư.
+\end{center}
+
+\end{document}
