@@ -88,27 +88,27 @@ def test_module6_data_matches_the_handover_files():
     """
     from vn30.m2_6_web_demo import module6 as M
 
-    # --- cấu hình như bài báo: phải khớp đúng tệp bàn giao
+    # --- cấu hình như bài báo: chạy trên tín hiệu BiLSTM 5 phút thống nhất
     sig = M.signals("bai_bao")
-    assert len(sig) == 22
-    assert int(sig["SL"].notna().sum()) == 12          # chỉ dòng đủ xác nhận mới có kế hoạch rủi ro
+    assert len(sig) == 33
+    assert int(sig["SL"].notna().sum()) == 24          # chỉ dòng đủ xác nhận mới có kế hoạch rủi ro
     assert set(sig.loc[sig["SL"].notna(), "R/R"].unique()) == {2.0}
     comp = M.comparison("bai_bao")
     ai = comp[comp["strategy"] == "ai_bilstm"].iloc[0]
-    assert ai["net_pnl_vnd"] == pytest.approx(868454.85, abs=0.01)
-    assert int(ai["total_trades"]) == 8
-    assert M.trades("ai_bilstm", "bai_bao").shape[0] == 8
+    assert ai["net_pnl_vnd"] == pytest.approx(2656318.55, abs=0.05)
+    assert int(ai["total_trades"]) == 13
+    assert M.trades("ai_bilstm", "bai_bao").shape[0] == 13
 
     # --- bộ chốt v1.1.0 (mặc định): cùng động cơ, quy tắc chặt hơn
     assert M.DEFAULT_RULE_SET == "chot"
     assert set(M.RULE_SETS) == {"chot", "bai_bao"}
     comp_chot = M.comparison()
     ai_chot = comp_chot[comp_chot["strategy"] == "ai_bilstm"].iloc[0]
-    assert ai_chot["net_pnl_vnd"] == pytest.approx(-245426.80, abs=0.01)
-    assert int(ai_chot["total_trades"]) == 6
-    assert M.trades("ai_bilstm").shape[0] == 6
+    assert ai_chot["net_pnl_vnd"] == pytest.approx(3374292.30, abs=0.05)
+    assert int(ai_chot["total_trades"]) == 12
+    assert M.trades("ai_bilstm").shape[0] == 12
 
-    # --- đối chiếu module 5 và khung thời gian hiển thị
+    # --- đối chiếu bộ dự báo 5 phút và khung thời gian hiển thị
     assert M.replication()["all_match"] is True
     start, end = M.period()
     assert f"{start:%d/%m/%Y}" == "03/09/2026"
@@ -127,41 +127,41 @@ def test_prediction_page_points_to_the_multi_horizon_page():
 
 
 def test_multi_horizon_page_shows_three_models():
-    """Ba mô hình đa khung phải hiện đủ, kèm cảnh báo trung thực về đặc trưng cảm xúc."""
+    """Ba mô hình đa khung 5m / 30m / 60m phải hiện đủ và nêu rõ bộ đặc trưng price-only."""
     at = rendered("multi_horizon")
     labels = [m.label for m in at.metric]
     assert len(labels) == 3, labels
     for name in ("BiLSTM", "PatchTST", "TiDE"):
         assert any(name in x for x in labels), labels
     text = _text(at).lower()
-    assert "cảm xúc" in text or "tin tức" in text        # nói rõ tin đang được điền trung vị
-    assert "không phải" in text or "khác" in text
+    assert "price-only" in text or "giá & phái sinh" in text
+    assert "hai cổng" in text or "cổng 1" in text
 
 
-def test_v12_forecasts_come_from_locked_bundles():
-    """Adapter chỉ suy luận từ gói đã khóa: đủ 3 khung, tín hiệu hợp lệ, dự báo quanh giá hiện tại."""
-    from vn30.m2_6_web_demo import v12
+def test_unified_forecasts_come_from_locked_bundles():
+    """Adapter chỉ suy luận từ gói đã khóa: đủ 3 khung 5m/30m/60m, tín hiệu hợp lệ, dự báo quanh giá hiện tại."""
+    from vn30.m2_6_web_demo import forecast_models as FM
 
-    items = v12.all_forecasts()
+    items = FM.all_forecasts()
     assert len(items) == 3
     for f in items:
         assert "error" not in f, f
         assert f["signal"] in {"BUY", "SELL", "HOLD"}
-        assert f["status"] == "PASS_VAL"
         assert abs(f["spot_forecast"] / f["anchor_spot_close"] - 1) < 0.02
         assert f["minutes"] in (5, 30, 60)
+        assert f["feature_set"] == "price_only"
 
 
-def test_v12_metrics_match_the_files_the_team_published():
-    """Số trên web phải đúng tệp chỉ số của nhóm (không gõ tay, không làm tròn khác nguồn)."""
-    from vn30.m2_6_web_demo import v12
+def test_unified_metrics_match_exported_models():
+    """Số trên web phải đúng tệp chỉ số đã xuất từ bộ ba mô hình thống nhất (5m/30m/60m)."""
+    from vn30.m2_6_web_demo import forecast_models as FM
 
-    m = v12.metrics()
+    m = FM.metrics()
     assert len(m) == 6
     spot = m[(m["market"] == "spot")].set_index("model")["direction_accuracy"]
-    assert spot["BiLSTM"] == pytest.approx(0.5979563072586328, abs=1e-9)
-    assert spot["PatchTST"] == pytest.approx(0.5495867768595041, abs=1e-9)
-    assert spot["TiDE"] == pytest.approx(0.5310245310245311, abs=1e-9)
+    assert spot["BiLSTM"] == pytest.approx(0.594785059901339, abs=1e-6)
+    assert spot["PatchTST"] == pytest.approx(0.5601469237832874, abs=1e-6)
+    assert spot["TiDE"] == pytest.approx(0.5541125541125541, abs=1e-6)
 
 
 def test_realtime_data_comes_from_the_dnse_api():

@@ -1,0 +1,13 @@
+﻿profile,order,feature,group,formula,reference,old_candidate,rf_stable,rf_median_gain,positive_folds,selection_reason
+compact,1,ICHI_TK_SPREAD,technical,(Tenkan9-Kijun26)/C,"Che-Ngoc et al. (2023), Computational Economics, doi:10.1007/s10614-022-10319-6",False,True,0.02740478976459393,2,stable RF + redundancy filter
+compact,2,STOCH_D_3,technical,SMA3(StochK14),"Truong (2023), Journal of Economics-Law and Banking, doi:10.59276/TCKHDT.2023.05.2537",False,True,0.020570232003393585,3,stable RF + redundancy filter
+compact,3,RSI_14,technical,100*Wilder gain/(gain+loss),reconstructed candidate,False,True,0.020304223803234933,3,stable RF + redundancy filter
+compact,4,VOLUME_PRICE_CORR_24,technical,rolling correlation of returns and log-volume change,"Gu, Kelly & Xiu (2020), RFS; intraday adaptation",False,True,0.019969740039634587,3,stable RF + redundancy filter
+compact,5,MACD_PCT,technical,(EMA12-EMA26)/C,reconstructed candidate,False,True,0.018191917155647275,2,stable RF + redundancy filter
+compact,6,CHANNEL_20,technical,(C-prior min L20)/(prior max H20-prior min L20),"Brock et al. (1992), adapted",False,True,0.01726800825913344,3,stable RF + redundancy filter
+compact,7,FUT_CLOSE_LOCATION,technical,"(Fclose-Flow)/(Fhigh-Flow), valid bounds only","Gu, Kelly & Xiu (2020), RFS; intraday adaptation",False,True,0.013818819570548868,2,stable RF + redundancy filter
+compact,8,DOW_COS,context,cos(2π weekday/5),reconstructed candidate,True,True,0.009285895630533503,3,stable RF + redundancy filter
+compact,9,SPOT_FUT_RETURN_GAP,technical,completed same-bar Futures minus Spot return,Futures-Spot relative pricing; proposed candidate,False,True,0.008155145662199104,2,stable RF + redundancy filter
+compact,10,ATR_PCT_14,technical,"mean(true range,14)/C",reconstructed candidate,False,True,0.005942337912317797,2,stable RF + redundancy filter
+compact,11,CHANNEL_60,technical,(C-prior min L60)/(prior max H60-prior min L60),"Brock et al. (1992), adapted",False,True,0.005715406864169381,2,stable RF + redundancy filter
+compact,12,MKT_MA20_GAP,context,"daily C/MA20-1, shifted 1 day",reconstructed candidate,True,True,0.0051614107146935595,2,stable RF + redundancy filter

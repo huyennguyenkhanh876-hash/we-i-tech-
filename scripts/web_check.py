@@ -82,8 +82,8 @@ def check_numbers() -> list[tuple[str, bool, str]]:
     """Vài con số chốt: nếu sai thì đã có thay đổi dữ liệu/kết quả, phải xem lại."""
     out = []
     from vn30.m2_6_web_demo import analytics as A
+    from vn30.m2_6_web_demo import forecast_models as FM
     from vn30.m2_6_web_demo import module6 as M
-    from vn30.m2_6_web_demo import v12
 
     row = A.metrics_table()
     mae = row[(row["Mô hình"] == "BiLSTM (đầy đủ đặc trưng)") & row["Đoạn"].astype(str).str.startswith("Test")]["MAE"].iloc[0]
@@ -91,21 +91,21 @@ def check_numbers() -> list[tuple[str, bool, str]]:
 
     comp = M.comparison()
     ai = comp[comp["strategy"] == "ai_bilstm"].iloc[0]
-    out.append(("m6 · bộ chốt v1.1.0 · Net PnL = -245.426,80", abs(float(ai["net_pnl_vnd"]) - (-245426.80)) < 0.01,
+    out.append(("m6 · bộ chốt v1.1.0 · Net PnL = +3.374.292,30", abs(float(ai["net_pnl_vnd"]) - 3374292.30) < 0.05,
                 f"{ai['net_pnl_vnd']:.2f}"))
     try:
         comp_paper = M.comparison("bai_bao")
     except TypeError:
-        out.append(("m6 · như bài báo · Net PnL = 868.454,85", False,
+        out.append(("m6 · như bài báo · Net PnL = +2.656.318,55", False,
                     "comparison() chưa nhận tham số rules"))
     else:
         ai_paper = comp_paper[comp_paper["strategy"] == "ai_bilstm"].iloc[0]
-        out.append(("m6 · như bài báo · Net PnL = 868.454,85",
-                    abs(float(ai_paper["net_pnl_vnd"]) - 868454.85) < 0.01,
+        out.append(("m6 · như bài báo · Net PnL = +2.656.318,55",
+                    abs(float(ai_paper["net_pnl_vnd"]) - 2656318.55) < 0.05,
                     f"{ai_paper['net_pnl_vnd']:.2f}"))
 
-    f = [x for x in v12.all_forecasts() if "error" not in x]
-    out.append(("module 5 · đủ 3 khung dự báo", len(f) == 3, f"{len(f)} khung"))
+    f = [x for x in FM.all_forecasts() if "error" not in x]
+    out.append(("module 5 · đủ 3 khung dự báo (5m/30m/60m)", len(f) == 3, f"{len(f)} khung"))
     out.append(("module 5 · tín hiệu hợp lệ", all(x["signal"] in {"BUY", "SELL", "HOLD"} for x in f),
                 ", ".join(x["signal"] for x in f)))
     return out

@@ -1,0 +1,29 @@
+﻿profile,order,feature,group,formula,reference,old_candidate,rf_stable,rf_median_gain,positive_folds,selection_reason
+expanded,1,FUT_CLOSE_LOCATION,technical,"(Fclose-Flow)/(Fhigh-Flow), valid bounds only","Gu, Kelly & Xiu (2020), RFS; intraday adaptation",False,True,0.07184750915026061,3,stable RF + redundancy filter
+expanded,2,BASIS_Z_20,context,20 observed-bar log-basis z-score; front-month proxy,Futures-Spot relative pricing; proposed candidate,False,True,0.056864386129895195,3,stable RF + redundancy filter
+expanded,3,ROC_2,technical,log(C/C[-2]),"Gu, Kelly & Xiu (2020), RFS; intraday adaptation",False,True,0.04777576263460315,3,stable RF + redundancy filter
+expanded,4,FUT_OC_RET,technical,log(completed Futures C/O),"Gu, Kelly & Xiu (2020), RFS; intraday adaptation",False,True,0.01916283454610035,2,stable RF + redundancy filter
+expanded,5,ROC_3,technical,C/C[-3]-1,Gu et al. (2020); momentum family,False,True,0.01004668856457247,3,stable RF + redundancy filter
+expanded,6,RANGE_PCT,technical,(H-L)/O,reconstructed candidate,True,True,0.007137407413073227,3,stable RF + redundancy filter
+expanded,7,MKT_VOL_20D,context,"std of daily log returns over 20d, shifted 1 day",reconstructed candidate,True,True,0.0065054111517452995,3,stable RF + redundancy filter
+expanded,8,ROC_ACCEL_3,technical,change of 3-bar log momentum,"Gu, Kelly & Xiu (2020), RFS; intraday adaptation",False,True,0.005531345363656293,2,stable RF + redundancy filter
+expanded,9,GK_VOL_12,technical,"sqrt(mean(GK OHLC variance,12))","Garman & Klass (1980), adapted",False,True,0.005250339737268739,2,stable RF + redundancy filter
+expanded,10,RV_12,technical,"std(log returns,12 bars)",volatility family,False,True,0.0037879693996822894,2,stable RF + redundancy filter
+expanded,11,LOG_VOLUME,technical,log(1+V),reconstructed candidate,True,True,0.0033994539289343706,2,stable RF + redundancy filter
+expanded,12,ICHI_CLOUD_WIDTH,technical,(SpanA[t-26]-SpanB[t-26])/C,"Che-Ngoc et al. (2023), Computational Economics, doi:10.1007/s10614-022-10319-6",False,True,0.003398654444645821,2,stable RF + redundancy filter
+expanded,13,Volume_Z_20,technical,"(V-mean(V,20))/std(V,20)",liquidity/activity proxy,True,True,0.0031599725040516446,2,stable RF + redundancy filter
+expanded,14,MA_GAP_20,technical,C/SMA20-1,"Brock et al. (1992), adapted",False,True,0.0031148468302601984,2,stable RF + redundancy filter
+expanded,15,ROC_24,technical,C/C[-24]-1,Gu et al. (2020); momentum family,False,True,0.0027023454126124946,3,stable RF + redundancy filter
+expanded,16,CLOSE_LOCATION,technical,(C-L)/(H-L),reconstructed candidate,True,True,0.002462273287303418,2,stable RF + redundancy filter
+expanded,17,CHANNEL_10,technical,(C-prior min L10)/(prior max H10-prior min L10),"Brock et al. (1992), adapted",False,True,0.002247635237235812,3,stable RF + redundancy filter
+expanded,18,BB_WIDTH_20,technical,4σ/SMA20,volatility family,False,True,0.0021473407146483936,2,stable RF + redundancy filter
+expanded,19,ICHI_CLOUD_GAP,technical,"C / mean(SpanA[t-26],SpanB[t-26]) - 1","Che-Ngoc et al. (2023), Computational Economics, doi:10.1007/s10614-022-10319-6",False,True,0.0016466728493105265,2,stable RF + redundancy filter
+expanded,20,RET_1,technical,log(C_t/C_t-1),reconstructed candidate,True,True,0.001507834839406641,2,stable RF + redundancy filter
+expanded,21,MKT_DD_60D,context,"daily C/rolling max60-1, shifted 1 day",reconstructed candidate,True,True,0.0012712009452657824,2,stable RF + redundancy filter
+expanded,22,GK_VOL_24,technical,"sqrt(mean(GK OHLC variance,24))","Garman & Klass (1980), adapted",False,True,0.0010210020170919876,2,stable RF + redundancy filter
+expanded,23,Volume_Z_10,technical,"(V-mean(V,10))/std(V,10)",liquidity/activity proxy,False,True,0.001006397523028113,2,stable RF + redundancy filter
+expanded,24,FUT_RV_12,technical,12-bar completed Futures return volatility,"Garman & Klass (1980), Journal of Business; OHLC volatility family",False,True,0.0009831729149318846,2,stable RF + redundancy filter
+expanded,25,RSI_14,technical,100*Wilder gain/(gain+loss),reconstructed candidate,False,True,0.0009293801602732188,2,stable RF + redundancy filter
+expanded,26,ROC_6,technical,C/C[-6]-1,Gu et al. (2020); momentum family,True,True,0.0008357230207298727,2,stable RF + redundancy filter
+expanded,27,BB_WIDTH_60,technical,4σ/SMA60,volatility family,False,True,0.0007911832253917339,2,stable RF + redundancy filter
+expanded,28,BASIS_PCT,context,log(completed Futures C / Spot C),Futures-Spot relative pricing; proposed candidate,False,True,0.0007628511523725123,2,stable RF + redundancy filter

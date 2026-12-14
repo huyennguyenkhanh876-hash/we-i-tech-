@@ -1,0 +1,20 @@
+{
+  "horizon_key": "60m",
+  "horizon_code": "H60",
+  "horizon_minutes": 60,
+  "model_family": "TiDE",
+  "feature_set": "price_only",
+  "lookback": 12,
+  "n_features": 12,
+  "rank_score": 0.9805442490674755,
+  "policy": "cost_0",
+  "status": "Đạt Cổng 1 (Thử nghiệm / Paper-Trading)",
+  "evaluation": "01/09–05/12/2026 (66 phiên)",
+  "engine": "vn30_forecast_engine.py",
+  "engine_sha256": "e493a9c46bb29d94ff8c5a1a8f73daa5b8be3266e91e1f1bb5e905394754d817",
+  "bundle_sha256": "b4a1612a6d9595f5a2731c159798289226c2e37f09997c84607784bc1a209893",
+  "tune_trades": 135,
+  "tune_net_pnl_vnd": 7713012.399999851,
+  "tune_daily_sharpe": 1.9986356450902831,
+  "tune_max_dd_pct": -3.8179458663617716
+}

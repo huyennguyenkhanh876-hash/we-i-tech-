@@ -1,2 +1,0 @@
-# File lớn hơn giới hạn 100 MB của GitHub: lưu bằng Git LFS (cần `git lfs install` một lần trên mỗi máy)
-data/raw/cafef_financial_news.csv filter=lfs diff=lfs merge=lfs -text

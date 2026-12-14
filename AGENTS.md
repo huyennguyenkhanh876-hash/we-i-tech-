@@ -37,29 +37,25 @@
 2. **Push xong app vẫn chạy bản cũ**: Cloud đôi khi không kéo code. Kiểm bằng dấu hiệu cụ thể trong DOM
    (ví dụ `calc(100vw - 20px)` trong HTML sàn), nếu thiếu thì **Reboot app**.
 
-## Nạp gói mô hình module 5 (`models/v12/*/winner_bundle.joblib`)
-- Bundle pickle bằng scikit-learn 1.6.1; môi trường chạy 1.9.1 → `SimpleImputer` đổi `_fill_dtype` →
-  `_fit_dtype`. `v12.py` khôi phục dtype sau khi nạp; giữ nguyên, đừng bỏ.
-- Engine của nhóm `import optuna` và `from IPython.display import display`; web chỉ suy luận nên `v12.py`
-  cài stub. Thiếu stub → ModuleNotFoundError khi mở trang.
+## Nạp bộ mô hình dự báo đa khung thống nhất (`models/forecast/{5m,30m,60m}/model.joblib`)
+- Cả 3 khung (**5m BiLSTM**, **30m PatchTST**, **60m TiDE**, toàn bộ `price_only`) chạy chung **1 engine duy nhất**:
+  `models/forecast/vn30_forecast_engine.py`, nạp qua `src/vn30/m2_6_web_demo/forecast_models.py`.
+- Bundle pickle bằng scikit-learn 1.6.1; môi trường chạy 1.9+/1.10 → `SimpleImputer` đổi `_fill_dtype` → `_fit_dtype`.
+  `forecast_models.py` tự khôi phục dtype sau khi nạp; giữ nguyên, đừng bỏ.
+- Engine có `import optuna` và `from IPython.display import display`; web chỉ suy luận nên `forecast_models.py` cài stub.
 - `scikit-learn` bắt buộc có trong `web_demo/requirements.txt`.
 
 ## Số liệu chốt (nếu lệch là đã có thay đổi dữ liệu/kết quả)
 | Nguồn | Con số |
 |---|---|
 | Bài báo (bước 5), Test 06–12/2026 | MAE 1,5969 · RMSE 2,1962 · MAPE 8,4114% · R² 0,0586 · đúng hướng 59,43% · P&L −759.511 đ (2 lệnh) |
-| Module 5 (Val_Select) | đúng hướng 59,80 / 54,96 / 53,10% · hiệu năng kỳ vọng/khung |
-| Module 6 v1.1.0 – bộ chốt (mặc định), Val_Select 03/09–04/12/2026 | AI + xác nhận: −245.426,80 đ (−0,2454%), 6 lệnh, win 50,00%, Sharpe −0,2914, max DD −1,3394% · tái lập module 5: +1.461.233,85 đ, 22 lệnh, win 59,09% |
-| Module 6 – cấu hình như bài báo, Val_Select 03/09–04/12/2026 | AI + xác nhận: +868.454,85 đ (+0,8685%), 8 lệnh, win 75,00%, Sharpe 1,0227, max DD −1,0842% |
+| Bộ 3 khung thống nhất (`models/forecast/`), 01/09–05/12/2026 (66 phiên) | VN30 Spot đúng hướng: **5m BiLSTM 59,48%** (MAE 1,5326) · **30m PatchTST 56,01%** (MAE 3,8977) · **60m TiDE 55,41%** (MAE 5,3537) |
+| Module 6 v1.1.0 – bộ chốt (mặc định), 03/09–04/12/2026 | AI + xác nhận 4 chỉ báo: **+3.374.292,30 đ (+3,37%)**, 12 lệnh, win 58,33%, Sharpe 1,83, max DD −1,48% · tái lập 5m BiLSTM: −348.772,75 đ, 33 lệnh |
+| Module 6 – cấu hình như bài báo, 03/09–04/12/2026 | AI + xác nhận 4 chỉ báo: **+2.656.318,55 đ (+2,66%)**, 13 lệnh, win 61,54%, Sharpe 1,47, max DD −1,84% |
 
-Ba nguồn này **khác nhau về bản chất** (giai đoạn, quy tắc SL/TP) — mọi trang phải ghi rõ nguồn, không trộn.
+Các nguồn này **khác nhau về bản chất** (giai đoạn, cơ chế SL/TP) — mọi trang phải ghi rõ nguồn, không trộn.
 Hai dòng Module 6 là **cùng một động cơ, khác cấu hình** (khác đúng ba tham số: `signal.last_entry_time`
-`"14:15"` so với `null`, `cooldown_bars_after_sl` 2 so với 0, `sl_tp_check` `"high_low"` so với `"close"`),
-không phải hai kết quả mâu thuẫn.
-Module 5 đã đối chiếu checksum: 3 bundle `winner_bundle.joblib` (`models/v12/{h5,h30,h60}`) và 2 engine
-`vn30_v12_engine.py` / `vn30_v11_engine.py` trùng khít từng byte với bản chốt trên Drive
-(sha256: h5 `a1750668cbf2b620`, h30 `b5a8f9796367feea`, h60 `41af818821a9ff97`, v12 `ab0dc90bb712f214`,
-v11 `1e842f979caaba05`).
+`"14:15"` so với `null`, `cooldown_bars_after_sl` 2 so với 0, `sl_tp_check` `"high_low"` so với `"close"`).
 
 ## Drive (thư mục [8] Web demo)
 - Dùng URL trực tiếp `drive.google.com/drive/folders/<id>` thay vì bấm breadcrumb.

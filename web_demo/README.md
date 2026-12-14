@@ -48,30 +48,20 @@ Kiểm tra: phiên 02/11/2026 bật "Tự động làm theo AI" cho −620.569 �
 Màn hình giao dịch được viết bằng HTML/JS (`src/vn30/m2_6_web_demo/assets/trade.html`, thư viện TradingView Lightweight
 Charts 4.2 kèm sẵn, giấy phép Apache 2.0) và nhúng vào Streamlit; dữ liệu mỗi phiên do `engine.day_payload` chuẩn bị.
 
-## Ba mô hình đa khung (module [5])
+## Bộ mô hình dự báo đa khung thống nhất (5m / 30m / 60m)
 
-`models/v12/<khung>/` chứa đúng gói deployment nhóm tải lên ngày 13/12/2026: `winner_bundle.joblib`,
-engine đi kèm (`vn30_v12_engine.py` cho h5/h30, `vn30_v11_engine.py` cho h60), `feature_profiles.csv`,
-`frozen_manifest.json`, `locked_selection.json` và bảng chỉ số. `src/vn30/m2_6_web_demo/v12.py` chỉ **suy luận**:
-không train lại, không chỉnh tham số, dùng đúng danh sách đặc trưng và bộ chuẩn hóa đã khóa.
+`models/forecast/` chứa đúng 3 mô hình đã chốt chạy trên **một engine duy nhất** (`vn30_forecast_engine.py`):
+- `models/forecast/5m/`: **BiLSTM** (5 phút, 28 đặc trưng giá & phái sinh, lookback 96)
+- `models/forecast/30m/`: **PatchTST** (30 phút, 12 đặc trưng giá & phái sinh, lookback 12)
+- `models/forecast/60m/`: **TiDE** (60 phút, 12 đặc trưng giá & phái sinh, lookback 12)
 
-Hai điểm phải biết khi đọc kết quả:
-
-- Bundle được pickle bằng scikit-learn 1.6.1; môi trường web chạy 1.9.1 nên `SimpleImputer` đổi tên thuộc tính
-  `_fill_dtype` → `_fit_dtype`. `v12.py` khôi phục đúng dtype đó sau khi nạp; phần toán không đổi.
-- Engine của nhóm có `from IPython.display import display` (chỉ để in bảng trong notebook). Streamlit Cloud không có
-  IPython nên `v12.py` cài stub — thiếu bước này, cả ba khung báo lỗi ngay khi mở trang.
-- **Bảng tin:** master 359 MB của nhóm nằm ở Drive `[3.3.3] PROCESSED`, được tách thành
-  `data/processed/cafef_news_finta_slim.csv` (6 cột, 11.856 bài, 20/12/2022–04/12/2026). Nến sau 04/12/2026 chưa có
-  tin nên đặc trưng cảm xúc nhận trung vị lúc huấn luyện; thẻ trên trang ghi rõ "có tin" / "chưa có tin". Cập nhật
-  tệp là số tự đổi.
+`src/vn30/m2_6_web_demo/forecast_models.py` chỉ **suy luận**: không train lại, không chỉnh tham số, không phụ thuộc tin tức trực tuyến (`price_only`), tự xử lý tương thích `SimpleImputer` giữa scikit-learn 1.6 và 1.9+ và cài stub `optuna`/`IPython` cho Streamlit Cloud.
 
 ## Tín hiệu và backtest (module [6])
 
-`results/6_trading_signal_backtest/` chứa kết quả bàn giao của module 6 (tải từ Drive mục [6] ngày 14/12/2026):
-`signals_actionable.json` (22 tín hiệu), `strategy_comparison.csv`, `trades/*.csv`, `equity/*.csv`,
-`run_config.json`, `forecast_module_replication.json`. Quy tắc: `docs/module6/ALGORITHM.md`, hợp đồng dữ liệu:
-`docs/module6/API.md`. Web chỉ **đọc** các tệp này, không chạy lại backtest và không gọi REST API của module 6.
+`src/vn30/m2_6_trading/` chạy trực tiếp trên đầu ra của mô hình 5 phút chốt (`data/module6/5m_BiLSTM_signals.csv`), với hai bộ quy tắc:
+- **Bản chốt v1.1.0 (mặc định):** không mở lệnh sau 14:15, cooldown 2 nến sau Stop-loss, kiểm tra SL/TP theo High/Low VN30F1M → **+3,37% (+3.374.292 đ)**, 12 lệnh, tỷ lệ thắng 58,3%, Sharpe 1,83, MaxDD −1,48%.
+- **Cấu hình như bài báo:** không giới hạn giờ vào lệnh, không cooldown, SL/TP theo giá đóng cửa → **+2,66% (+2.656.319 đ)**, 13 lệnh, tỷ lệ thắng 61,5%, Sharpe 1,47, MaxDD −1,84%.
 
 Ba điểm khác với bài báo, được ghi ngay trên trang:
 

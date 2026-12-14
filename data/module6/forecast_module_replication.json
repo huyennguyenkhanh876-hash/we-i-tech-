@@ -1,35 +1,35 @@
 {
-  "description": "Tái lập kết quả Val_Select H05 BiLSTM của module Forecast",
+  "description": "Tái lập kết quả khung 5 phút (BiLSTM) từ bộ mô hình dự báo thống nhất",
   "all_match": true,
   "metrics": {
     "net_pnl_vnd": {
-      "this_engine": 1461233.8499999999,
-      "forecast_module": 1461233.85,
+      "this_engine": -348772.7500000412,
+      "forecast_module": -348772.7500000412,
       "match": true
     },
     "total_trades": {
-      "this_engine": 22,
-      "forecast_module": 22,
+      "this_engine": 33,
+      "forecast_module": 33,
       "match": true
     },
     "win_rate": {
-      "this_engine": 0.5909090909090909,
-      "forecast_module": 0.5909090909090909,
+      "this_engine": 0.48484848484848486,
+      "forecast_module": 0.48484848484848486,
       "match": true
     },
     "profit_factor": {
-      "this_engine": 1.6502075748050673,
-      "forecast_module": 1.6502075748050706,
+      "this_engine": 0.9182024546574976,
+      "forecast_module": 0.9182024546574976,
       "match": true
     },
     "daily_sharpe": {
-      "this_engine": 2.295532930885115,
-      "forecast_module": 2.295532930885139,
+      "this_engine": -0.3318034601948819,
+      "forecast_module": -0.3318034601948819,
       "match": true
     },
     "max_dd_pct": {
-      "this_engine": -1.0066263515579932,
-      "forecast_module": -1.0066263515580043,
+      "this_engine": -1.724781906381223,
+      "forecast_module": -1.724781906381223,
       "match": true
     }
   }

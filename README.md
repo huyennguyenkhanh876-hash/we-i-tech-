@@ -1,4 +1,4 @@
-# VN30Forecast AI
+# we-i-tech / VN30Forecast AI
 
 Code của đề tài NCKH sinh viên **"Dự đoán chỉ số VN30 nhằm phục vụ cho các nhà đầu tư phái sinh trên thị trường chứng
 khoán Việt Nam"** (chương trình We, I-tech Innovators 2026, Trường Công nghệ và Khoa học Ứng dụng – ĐH Ngoại thương).
@@ -199,37 +199,40 @@ mô hình lưu riêng ở `models/m2_5_bilstm_vn30_5m_lookback200/`, không ghi 
 
 Code: `m2_5_giao_dich/` (`strategy`, `trading_pipeline`, `bundle`), `m2_4_du_bao/feature_selection.py`.
 
-## Môđun 2.6 – Web Demo
+## Bộ mô hình dự báo đa khung thống nhất & Môđun 2.6 – Web Demo
 
-Giao diện Streamlit đọc gói mô hình `models/m2_5_bilstm_vn30_5m/` (nạp bằng `vn30.m2_5_giao_dich.bundle.load_bundle`):
-tải dữ liệu lên, hiển thị dự báo, tín hiệu và kết quả backtest. Code: `m2_6_web_demo/` (đang làm).
+- **Bộ mô hình đa khung (`models/forecast/`):** ba chân trời dự báo chạy trên **một engine duy nhất**
+  (`vn30_forecast_engine.py`, hoàn toàn `price_only` dùng giá VN30 + phái sinh VN30F1M):
+  - `5m` (**5 phút**, $h=1$): **BiLSTM** (28 đặc trưng, lookback 96 — VN30 Spot đúng hướng 59,48%, MAE 1,5326)
+  - `30m` (**30 phút**, $h=6$): **PatchTST** (12 đặc trưng, lookback 12 — VN30 Spot đúng hướng 56,01%, MAE 3,8977; đạt Cổng 1)
+  - `60m` (**60 phút**, $h=12$): **TiDE** (12 đặc trưng, lookback 12 — VN30 Spot đúng hướng 55,41%, MAE 5,3537; đạt Cổng 1)
+- **Tín hiệu & Backtest (Module 6, `src/vn30/m2_6_trading/`):** nối trực tiếp với đầu ra `5m BiLSTM`
+  (`data/module6/5m_BiLSTM_signals.csv`), thêm xác nhận ≥ 3/4 chỉ báo (RSI, MACD, SMA20/50, Ichimoku) và SL/TP theo ATR:
+  bản chốt v1.1.0 đạt **+3,37% (+3.374.292 đ)**, 12 lệnh, win rate 58,33%, Sharpe 1,83, MaxDD −1,48% (03/09–04/12/2026).
+- **Web Demo (`web_demo/streamlit_app.py`, `src/vn30/m2_6_web_demo/`):** giao diện Streamlit 11 trang
+  (`https://vn30forecast-ai-ftu.streamlit.app`), xem [web_demo/README.md](web_demo/README.md).
 
 ---
 
 ## Cài đặt và chạy (Windows, PowerShell, đứng ở thư mục gốc repo)
 
 ```powershell
-git lfs install                                                # một lần trên mỗi máy, trước khi clone
-powershell -ExecutionPolicy Bypass -File .\setup.ps1          # tạo .venv, cài torch (GPU nếu có), chạy test
+powershell -ExecutionPolicy Bypass -File .\setup.ps1          # tạo .venv, cài phụ thuộc, chạy test
 
-# Môđun 2.2: tải và nối dữ liệu mới
-.venv\Scripts\python.exe scripts\m2_2_du_lieu\fetch_dnse_5m.py --start 2026-04-01 --end 2026-12-05
-.venv\Scripts\python.exe scripts\m2_2_du_lieu\build_extended_data.py
+# Chạy Web Demo cục bộ
+.venv\Scripts\streamlit.exe run web_demo\streamlit_app.py
+
 # Môđun 2.2: cập nhật dữ liệu live cho Web Demo (sau 14:50 mỗi ngày giao dịch; ghi vào data/live/)
 .venv\Scripts\python.exe scripts\m2_2_du_lieu\update_live_data.py
 
-# Môđun 2.4: chuỗi ablation bước 1 → 4 + bảng tổng hợp (--quick để chạy thử vài phút)
+# Môđun 2.4: chuỗi ablation bước 1 → 4 + bảng tổng hợp
 .venv\Scripts\python.exe scripts\run_ablation.py
-# Môđun 2.4: baseline học máy (sau bước 1 và 3), rồi lập lại bảng tổng hợp
 .venv\Scripts\python.exe scripts\run_experiment.py --config configs\1b_hoc_may_ohlcv.yaml
 .venv\Scripts\python.exe scripts\run_experiment.py --config configs\3b_hoc_may_phai_sinh.yaml
 .venv\Scripts\python.exe scripts\run_ablation.py --chi-tong-hop
-# Mức reduced (kiểm tra độ vững): ghi vào results_reduced/, không đụng kết quả chính thức
-.venv\Scripts\python.exe scripts\run_ablation.py --budget reduced
 
-# Môđun 2.5: tín hiệu giao dịch + backtest + gói mô hình
+# Môđun 2.5: tín hiệu giao dịch + backtest + gói mô hình bước 5
 .venv\Scripts\python.exe scripts\run_experiment.py --config configs\5_giao_dich_f1m.yaml
-.venv\Scripts\python.exe scripts\run_experiment.py --config configs\5b_giao_dich_f1m_lookback200.yaml
 ```
 
 Bước đã chạy xong được bỏ qua (chỉ lập lại bảng); lần chạy bị ngắt thì chạy lại đúng lệnh cũ để chạy tiếp phần còn
@@ -244,19 +247,21 @@ Do nothing*.
 ## Cấu trúc thư mục
 
 ```
-├── configs/                 base.yaml (giao thức chung) + một file cho mỗi bước (môđun 2.4: 1–4, 1b, 3b; môđun 2.5: 5, 5b)
-├── data/                    raw/ (dữ liệu gốc; tin CafeF lưu bằng Git LFS), processed/ (tạo bằng script), live/ (Web Demo)
-├── docs/                    hình mô tả đặc trưng tình cảm
-├── models/                  gói mô hình của môđun 2.5 cho Web Demo
+├── configs/                 base.yaml (giao thức chung) + cấu hình các bước thực nghiệm
+├── data/                    raw/ (dữ liệu gốc), processed/, live/ (Web Demo), module6/ (tín hiệu 5m/30m/60m)
+├── docs/                    tài liệu hướng dẫn sử dụng web (PDF + LaTeX) và đặc tả module 6
+├── models/
+│   ├── forecast/            bộ 3 mô hình đa khung chốt (5m BiLSTM, 30m PatchTST, 60m TiDE) + vn30_forecast_engine.py
+│   └── m2_5_bilstm_vn30_5m/ gói 5-seed BiLSTM của bước 5 bài báo
 ├── notebooks/               xem kết quả, xem kiến trúc mô hình (không chứa logic)
 ├── reports/                 ket_qua/ (bảng kết quả từng bước + tổng hợp ablation), figures/ (hình cho bài báo)
 ├── results/                 đầu ra lần chạy chính thức (full) + TEST_LOCK; danh mục trong results/README.md
-├── results_reduced/         đầu ra mức reduced computational budget (kiểm tra độ vững)
 ├── scripts/
 │   ├── m2_2_du_lieu/        tải nến DNSE, nối dữ liệu, xuất ma trận đặc trưng
 │   ├── m2_4_du_bao/         phân tích bổ sung (trùng lặp chỉ báo kỹ thuật)
 │   ├── run_ablation.py      môđun 2.4: chạy bước 1 → 4 theo thứ tự + bảng tổng hợp
-│   ├── run_experiment.py    chạy một bước theo file cấu hình (dùng cho môđun 2.5)
+│   ├── run_experiment.py    chạy một bước theo file cấu hình
+│   ├── web_check.py         kiểm thử nhanh 11 trang Web Demo + số liệu chốt
 │   └── bao_cao/             cập nhật notebook kết quả, gom số liệu + vẽ hình cho bài báo
 ├── src/vn30/
 │   ├── config.py, utils.py  đọc cấu hình, giao thức so sánh, tiện ích chung
@@ -264,8 +269,10 @@ Do nothing*.
 │   ├── m2_3_tinh_cam/       môđun 2.3
 │   ├── m2_4_du_bao/         môđun 2.4
 │   ├── m2_5_giao_dich/      môđun 2.5
-│   └── m2_6_web_demo/       môđun 2.6
-└── tests/                   chống rò rỉ dữ liệu, giao thức ablation, thời điểm khớp lệnh
+│   ├── m2_6_trading/        động cơ tín hiệu & backtest module 6 (xác nhận 4 chỉ báo + SL/TP)
+│   └── m2_6_web_demo/       môđun 2.6 (Web Demo Streamlit + forecast_models.py)
+├── web_demo/                entry point Streamlit (streamlit_app.py) & requirements.txt
+└── tests/                   chống rò rỉ dữ liệu, giao thức ablation, thời điểm khớp lệnh, Web Demo
 ```
 
 ## Nguyên tắc

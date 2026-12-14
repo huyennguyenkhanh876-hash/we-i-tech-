@@ -131,16 +131,18 @@ def _expert_block() -> None:
 
 
 # ----------------------------------------------------------------------------- module 5: ba khung
-M5_DIR = E.ROOT / "models" / "v12"
+M5_DIR = E.ROOT / "models" / "forecast"
+M5_HORIZONS = ("5m", "30m", "60m")
 M5_MARKETS = {"spot": "VN30", "futures": "VN30F1M"}
 M5_META_KEYS = ("model_family", "horizon_minutes", "lookback", "n_features", "status", "evaluation", "engine")
 
 
 @st.cache_data(show_spinner=False)
 def _m5_data() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-    """Chỉ số và meta của ba mô hình đa khung, đọc từ models/v12/<khung>/ (tự quét mọi h*)."""
+    """Chỉ số và meta của ba mô hình đa khung, đọc từ models/forecast/<khung>/."""
     frames, metas = [], []
-    for folder in sorted(M5_DIR.glob("h*")):
+    for h in M5_HORIZONS:
+        folder = M5_DIR / h
         f_metrics, f_meta = folder / "metrics.csv", folder / "meta.json"
         if f_metrics.exists():
             frames.append(pd.read_csv(f_metrics, encoding="utf-8-sig"))
@@ -172,14 +174,13 @@ def _module5_block() -> None:
     try:
         table, cards, meta = _m5_data()
     except Exception:  # noqa: BLE001
-        st.error("Chưa đọc được số liệu ba mô hình đa khung của module 5 (models/v12).")
+        st.error("Chưa đọc được số liệu ba mô hình đa khung của module 5 (models/forecast).")
         return
 
-    st.subheader("Ba mô hình đa khung (module 5)")
+    st.subheader("Ba mô hình đa khung (5m · 30m · 60m)")
     st.markdown(
-        "Đây là ba mô hình **khác kiến trúc** cho ba khung dự báo 5 / 30 / 60 phút, không phải cùng một mô hình "
-        "chạy ba khung. Chúng được đánh giá trên giai đoạn khác nhau (Val_Select so với Historical Test), nên "
-        "không so trực tiếp như cùng một đoạn Test."
+        "Bộ ba mô hình chốt chạy trên cùng một động cơ suy luận (`vn30_forecast_engine.py`, chỉ dùng dữ liệu giá và "
+        "phái sinh) và được đánh giá đồng nhất trên giai đoạn **01/09–05/12/2026 (66 phiên)**."
     )
 
     if not cards.empty:
@@ -192,15 +193,13 @@ def _module5_block() -> None:
                 st.caption(f"MAE giá {ui.num(r.MAE, 4)} điểm")
 
     st.dataframe(table.round(4), hide_index=True, use_container_width=True)
-    st.caption("Số liệu do nhóm xuất từ mục [5] Module dự báo chỉ số VN30 (gói deployment), trạng thái khóa "
-               "PASS_VAL; tệp: models/v12/<khung>/metrics.csv. Đây KHÔNG phải mô hình bước 5 của bài báo — mô "
-               "hình bước 5 nằm ở bảng phía trên. Cột R² ở bảng này là R² của lợi suất, không phải của mức giá, "
-               "nên có thể âm.")
+    st.caption("Số liệu đọc trực tiếp từ models/forecast/<khung>/metrics.csv (giai đoạn 01/09–05/12/2026, 66 phiên). "
+               "Cột R² ở bảng này là R² của lợi suất, không phải của mức giá, nên có thể âm khi khung dự báo dài hơn.")
 
     if ui.expert() and not meta.empty:
         with st.expander("Chi tiết gói mô hình", expanded=False):
             st.dataframe(meta.round(4), hide_index=True, use_container_width=True)
-            st.caption("Đọc từ models/v12/<khung>/meta.json của gói deployment.")
+            st.caption("Đọc từ models/forecast/<khung>/meta.json của bộ mô hình chốt.")
 
 
 def _reading(full: pd.Series | None, cut: float, f1m_da: float) -> None:

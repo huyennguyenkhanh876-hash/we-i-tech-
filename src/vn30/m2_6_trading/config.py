@@ -1,7 +1,7 @@
 """Cấu hình chung cho Signal Engine và Backtest Engine.
 
-Hằng số chi phí, ký quỹ và hợp đồng lấy nguyên từ engine của module Forecast
-(src/forecast_module/vn30_v12_engine.py) để hai module dùng cùng một giả định.
+Hằng số chi phí, ký quỹ và hợp đồng lấy nguyên từ engine dự báo thống nhất
+(models/forecast/vn30_forecast_engine.py) để hai module dùng cùng một giả định.
 """
 from __future__ import annotations
 
@@ -43,9 +43,9 @@ RESULTS_DIR = _path("VN30_RESULTS_DIR", ROOT / "results")
 CONFIG_PATH = _path("VN30_CONFIG", ROOT / "configs" / "default_config.json")
 
 SPOT_CSV = _path("VN30_SPOT_CSV", DATA_DIR / "VN30_5m_DNSE_2020-05-11_2026-12-05.csv")
-AI_SIGNAL_CSV = _path("VN30_AI_SIGNAL_CSV", DATA_DIR / "H05_BiLSTM_ValSelect_signals.csv")
+AI_SIGNAL_CSV = _path("VN30_AI_SIGNAL_CSV", DATA_DIR / "5m_BiLSTM_signals.csv")
 FUT_CSV = _path("VN30_FUT_CSV", DATA_DIR / "VN30F1M_5m_2018-08-13_2026-12-05_cleaned.csv")
-H30_SIGNAL_CSV = DATA_DIR / "H30_PatchTST_ValSelect_signals.csv"
+H30_SIGNAL_CSV = DATA_DIR / "30m_PatchTST_signals.csv"
 DB_PATH = _path("VN30_DB_PATH", RESULTS_DIR / "trading_signals.db")
 API_HOST = os.environ.get("API_HOST", "127.0.0.1")
 API_PORT = int(os.environ.get("API_PORT", "8000"))
@@ -64,16 +64,16 @@ def configure(data_dir: Path | str | None = None,
     if data_dir is not None:
         DATA_DIR = Path(data_dir)
         SPOT_CSV = _path("VN30_SPOT_CSV", DATA_DIR / "VN30_5m_DNSE_2020-05-11_2026-12-05.csv")
-        AI_SIGNAL_CSV = _path("VN30_AI_SIGNAL_CSV", DATA_DIR / "H05_BiLSTM_ValSelect_signals.csv")
+        AI_SIGNAL_CSV = _path("VN30_AI_SIGNAL_CSV", DATA_DIR / "5m_BiLSTM_signals.csv")
         FUT_CSV = _path("VN30_FUT_CSV", DATA_DIR / "VN30F1M_5m_2018-08-13_2026-12-05_cleaned.csv")
-        H30_SIGNAL_CSV = DATA_DIR / "H30_PatchTST_ValSelect_signals.csv"
+        H30_SIGNAL_CSV = DATA_DIR / "30m_PatchTST_signals.csv"
     if models_dir is not None:
         MODELS_DIR = Path(models_dir)
     if results_dir is not None:
         RESULTS_DIR = Path(results_dir)
         DB_PATH = _path("VN30_DB_PATH", RESULTS_DIR / "trading_signals.db")
 
-# ---- Hợp đồng VN30F1M và chi phí (giống vn30_v12_engine.py) ----
+# ---- Hợp đồng VN30F1M và chi phí (đồng bộ với vn30_forecast_engine.py) ----
 MULTIPLIER = 100_000.0          # đồng / điểm
 TICK = 0.1                      # bước giá (điểm)
 HNX_FEE, CLEAR_FEE, BROKER_FEE, FEE_VAT = 2700.0, 2550.0, 2000.0, 0.10

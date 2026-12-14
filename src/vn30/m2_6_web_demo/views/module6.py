@@ -81,10 +81,12 @@ def _signals_block(rules: str) -> None:
         st.info("Giai đoạn này không có lần nào AI gợi ý vào lệnh, nên chưa có bảng tín hiệu.")
         return
     n_risk = int(df["SL"].notna().sum())
+    n_buy_ok = int(((df["Tín hiệu"] == "MUA") & df["SL"].notna()).sum()) if "Tín hiệu" in df else 0
     st.subheader("Tín hiệu có kế hoạch rủi ro")
+    buy_note = (f"Trong đó có {n_buy_ok} tín hiệu MUA và {n_risk - n_buy_ok} tín hiệu BÁN đủ xác nhận."
+                if n_buy_ok > 0 else "Không có lần nào AI gợi ý MUA đủ xác nhận trong giai đoạn này.")
     st.caption(f"Trong {len(df)} lần AI gợi ý vào lệnh, **{n_risk} lần** đủ xác nhận (≥3/4 chỉ báo) và có kế hoạch "
-               "rủi ro; số còn lại bị chỉ báo loại nên thành ĐỨNG NGOÀI. Không có lần nào AI gợi ý MUA đủ xác nhận "
-               "trong giai đoạn này.")
+               f"rủi ro; số còn lại bị chỉ báo loại nên thành ĐỨNG NGOÀI. {buy_note}")
     show = pd.DataFrame({
         "Thời điểm": df["Thời điểm quyết định"].dt.strftime("%d/%m/%Y %H:%M"),
         "AI gợi ý": df["AI gợi ý"], "Tín hiệu": df["Tín hiệu"], "Xác nhận": df["Xác nhận"],
@@ -176,18 +178,19 @@ def _backtest_block(rules: str) -> None:
 
 def _replication_block() -> None:
     rep = M.replication()
-    st.subheader("Đối chiếu với module 5")
-    if rep.get("all_match"):
-        m = rep["metrics"]
-        st.success("Module 6 tái lập **đúng** kết quả Val_Select H05 của module 5: "
-                   f"lãi/lỗ ròng {_money(m['net_pnl_vnd']['forecast_module'])}, "
+    st.subheader("Đối chiếu với bộ mô hình dự báo 5 phút")
+    m = rep.get("metrics") or {}
+    pnl_val = m.get("net_pnl_vnd", {}).get("forecast_module")
+    if rep.get("all_match") and m:
+        st.success("Module 6 tái lập **đúng** kết quả khung 5 phút (BiLSTM) của bộ mô hình dự báo: "
+                   f"lãi/lỗ ròng {_money(pnl_val)}, "
                    f"{int(m['total_trades']['forecast_module'])} lệnh, "
                    f"Sharpe {_num(m['daily_sharpe']['forecast_module'], 2)}.")
     else:
-        st.warning("Module 6 chưa khớp hoàn toàn với kết quả của module 5.")
-    st.caption("Lưu ý để không nhầm: con số +1.461.233,85 đ ở trên là kết quả Val_Select của module 5 (thoát đúng kỳ hạn, "
-               "không SL/TP). Còn dòng “AI thô” trong bảng backtest của module 6 bị âm vì module 6 áp dụng SL/TP và "
-               "thoát cuối phiên cho cả tín hiệu thô — hai cách thoát khác nhau, không phải mâu thuẫn số liệu.")
+        st.warning("Module 6 chưa khớp hoàn toàn với kết quả của bộ mô hình dự báo.")
+    st.caption(f"Lưu ý để không nhầm: con số {_money(pnl_val)} ở trên là kết quả thoát đúng kỳ hạn 5 phút "
+               "(không SL/TP) của mô hình BiLSTM 5 phút. Còn dòng “AI thô” trong bảng backtest của module 6 áp dụng "
+               "SL/TP theo ATR và thoát cuối phiên cho cả tín hiệu thô — hai cơ chế thoát khác nhau.")
 
 
 def _config_block(rules: str) -> None:
@@ -209,7 +212,7 @@ def render():
     start, end = M.period()
     ui.page_header(
         "Tín hiệu và backtest (module 6)",
-        "Kết quả của module <b>[6] Trading signal support &amp; Backtesting</b>: tín hiệu BiLSTM H05 phải được "
+        "Kết quả của module <b>[6] Trading signal support &amp; Backtesting</b>: tín hiệu BiLSTM 5 phút phải được "
         "<b>4 chỉ báo xác nhận</b> (RSI, MACD, SMA20/50, Ichimoku) và đi kèm <b>kế hoạch rủi ro</b> "
         "(Entry, Stop-loss, Take-profit, R/R).",
         chips=[(f"Giai đoạn: Val_Select {start:%d/%m/%Y}–{end:%d/%m/%Y}", "info"),

@@ -1,4 +1,0 @@
-model,seed,config,best_epoch,epochs_run,best_val_loss,n_params,hidden_used,seconds
-BiLSTM,0,L24_h64_d0.2_lr0.001,8,13,0.5695765614509583,46721,64,29.3
-BiLSTM,1,L24_h64_d0.2_lr0.001,14,19,0.5688211917877197,46721,64,40.1
-BiLSTM,2,L24_h64_d0.2_lr0.001,11,16,0.567078173160553,46721,64,65.9
