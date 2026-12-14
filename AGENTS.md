@@ -49,9 +49,17 @@
 |---|---|
 | Bài báo (bước 5), Test 06–12/2026 | MAE 1,5969 · RMSE 2,1962 · MAPE 8,4114% · R² 0,0586 · đúng hướng 59,43% · P&L −759.511 đ (2 lệnh) |
 | Module 5 (Val_Select) | đúng hướng 59,80 / 54,96 / 53,10% · hiệu năng kỳ vọng/khung |
-| Module 6 (Val_Select 03/09–04/12/2026) | AI + xác nhận: +0,87%, 8 lệnh, 868.454,85 đ · tái lập module 5: +1.461.234 đ, 22 lệnh |
+| Module 6 v1.1.0 – bộ chốt (mặc định), Val_Select 03/09–04/12/2026 | AI + xác nhận: −245.426,80 đ (−0,2454%), 6 lệnh, win 50,00%, Sharpe −0,2914, max DD −1,3394% · tái lập module 5: +1.461.233,85 đ, 22 lệnh, win 59,09% |
+| Module 6 – cấu hình như bài báo, Val_Select 03/09–04/12/2026 | AI + xác nhận: +868.454,85 đ (+0,8685%), 8 lệnh, win 75,00%, Sharpe 1,0227, max DD −1,0842% |
 
 Ba nguồn này **khác nhau về bản chất** (giai đoạn, quy tắc SL/TP) — mọi trang phải ghi rõ nguồn, không trộn.
+Hai dòng Module 6 là **cùng một động cơ, khác cấu hình** (khác đúng ba tham số: `signal.last_entry_time`
+`"14:15"` so với `null`, `cooldown_bars_after_sl` 2 so với 0, `sl_tp_check` `"high_low"` so với `"close"`),
+không phải hai kết quả mâu thuẫn.
+Module 5 đã đối chiếu checksum: 3 bundle `winner_bundle.joblib` (`models/v12/{h5,h30,h60}`) và 2 engine
+`vn30_v12_engine.py` / `vn30_v11_engine.py` trùng khít từng byte với bản chốt trên Drive
+(sha256: h5 `a1750668cbf2b620`, h30 `b5a8f9796367feea`, h60 `41af818821a9ff97`, v12 `ab0dc90bb712f214`,
+v11 `1e842f979caaba05`).
 
 ## Drive (thư mục [8] Web demo)
 - Dùng URL trực tiếp `drive.google.com/drive/folders/<id>` thay vì bấm breadcrumb.

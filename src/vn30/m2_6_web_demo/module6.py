@@ -1,8 +1,14 @@
-"""Kết quả của module [6] Trading Signal Support & Backtesting (bàn giao 14/12/2026).
+"""Tín hiệu và backtest của module [6] (bản chốt v1.1.0) — tính tại chỗ bằng engine đã vendor.
 
-Chỉ ĐỌC kết quả đã chạy sẵn trong `results/6_trading_signal_backtest/` — web không chạy lại backtest và không
-gọi REST API của module 6. Nguồn: `Trading_Signal_And_Backtesting.zip` trên Drive mục [6]; tài liệu quy tắc nằm ở
-`docs/module6/ALGORITHM.md`, hợp đồng dữ liệu ở `docs/module6/API.md`.
+Engine nằm ở `src/vn30/m2_6_trading/` (copy nguyên thuật toán từ
+`ITEC-2/Trading_Signal_And_Backtesting`, thuần numpy/pandas), dữ liệu ở `data/module6/`.
+Không đọc `results/6_trading_signal_backtest/` (bản cũ giữ làm đối chứng) và không chạy lại
+module Forecast (kết quả tái lập lấy từ `data/module6/forecast_module_replication.json`).
+
+Hai bộ quy tắc chỉ khác nhau đúng 3 tham số:
+- `chot` (mặc định mới, v1.1.0): không mở lệnh mới sau 14:15; chờ 2 nến sau Stop Loss;
+  SL/TP kiểm tra theo High/Low VN30F1M.
+- `bai_bao` ("cấu hình như bài báo"): không chặn 14:15; cooldown 0; SL/TP theo giá đóng cửa.
 
 Ba điều phải nói rõ trên giao diện để không mâu thuẫn với bài báo:
 1. Đây là chiến lược KHÁC bài báo: thêm xác nhận 4 chỉ báo (RSI, MACD, SMA20/50, Ichimoku) và SL/TP theo ATR.
@@ -16,10 +22,15 @@ import json
 from functools import lru_cache
 
 import pandas as pd
+import streamlit as st
 
+from vn30.m2_6_trading import (build_grid, compare_strategies, comparison_table, configure,
+                               filter_period, generate_signals, load_default_config)
 from vn30.m2_6_web_demo import engine as E
 
-DIR = E.ROOT / "results" / "6_trading_signal_backtest"
+DATA_DIR = E.ROOT / "data" / "module6"
+REPLICATION_PATH = DATA_DIR / "forecast_module_replication.json"
+
 STRATEGIES = ("ai_bilstm", "ai_bilstm_raw", "moving_average", "rsi", "buy_and_hold")
 LABELS = {"ai_bilstm": "AI + xác nhận 4 chỉ báo", "ai_bilstm_raw": "AI thô (không xác nhận)",
           "moving_average": "SMA20 cắt SMA50", "rsi": "RSI (<30 mua, >70 bán)",
@@ -28,31 +39,104 @@ COLORS = {"ai_bilstm": "#2563EB", "ai_bilstm_raw": "#93C5FD", "moving_average": 
           "rsi": "#DC2626", "buy_and_hold": "#7C3AED"}
 EXIT_REASON = {"take_profit": "Chốt lời", "stop_loss": "Cắt lỗ", "session_end": "Cuối phiên"}
 
+RULE_SETS = {
+    "chot": {
+        "label": "Bản chốt v1.1.0",
+        "description": "Không mở lệnh mới sau 14:15; chờ 2 nến (10 phút) sau Stop Loss; "
+                       "SL/TP kích hoạt theo High/Low của nến VN30F1M.",
+        "last_entry_time": "14:15",
+        "cooldown_bars_after_sl": 2,
+        "sl_tp_check": "high_low",
+    },
+    "bai_bao": {
+        "label": "Cấu hình như bài báo",
+        "description": "Không chặn theo giờ vào lệnh; không chờ sau Stop Loss; "
+                       "SL/TP kiểm tra theo giá đóng cửa nến.",
+        "last_entry_time": None,
+        "cooldown_bars_after_sl": 0,
+        "sl_tp_check": "close",
+    },
+}
+DEFAULT_RULE_SET = "chot"
 
-def _read_json(name: str) -> dict:
-    return json.loads((DIR / name).read_text(encoding="utf-8"))
+SIGNAL_COLUMNS = ["Thời điểm quyết định", "AI gợi ý", "Tín hiệu", "Xác nhận", "Xác nhận (số)",
+                  "Điểm kỳ vọng", "Ngưỡng", "Entry", "SL", "TP", "R/R", "Số HĐ",
+                  "Rủi ro (đ)", "Rủi ro (% vốn)", "ATR", "id"]
+TRADE_COLUMNS = ["trade_id", "side", "contracts", "entry_time", "exit_time", "entry_price",
+                 "exit_price", "entry_fill", "exit_fill", "stop_loss", "take_profit", "atr_at_entry",
+                 "bars_held", "exit_reason", "gross_pnl", "service_fees", "pit_tax", "slippage_cost",
+                 "collateral_fee", "total_cost", "net_pnl", "equity_after", "Lý do thoát"]
+EQUITY_COLUMNS = ["time", "equity", "realized_equity", "position", "drawdown_pct"]
+
+
+def rule_set(key: str | None = None) -> dict:
+    """Nhãn, mô tả và 3 tham số khác biệt của một bộ quy tắc."""
+    k = key or DEFAULT_RULE_SET
+    if k not in RULE_SETS:
+        raise KeyError(f"Bộ quy tắc không tồn tại: {k}")
+    return dict(key=k, **RULE_SETS[k])
+
+
+def _resolve_key(rules: str | None) -> str:
+    return rules or DEFAULT_RULE_SET
+
+
+def _empty_run(key: str, error: Exception) -> dict:
+    return dict(key=key, rules=RULE_SETS.get(key), config={}, signals=[], results={},
+                comparison=pd.DataFrame(), error=f"{type(error).__name__}: {error}")
+
+
+@st.cache_resource(show_spinner="Đang chạy tín hiệu và backtest module 6…", max_entries=4)
+def _compute(key: str) -> dict:
+    configure(data_dir=DATA_DIR, results_dir=E.ROOT / "results" / "6_trading_signal_backtest")
+    rs = rule_set(key)
+    cfg = load_default_config()
+    cfg.signal.last_entry_time = rs["last_entry_time"]
+    cfg.cooldown_bars_after_sl = rs["cooldown_bars_after_sl"]
+    cfg.sl_tp_check = rs["sl_tp_check"]
+
+    # Lưới chỉ báo không phụ thuộc 3 tham số của bộ quy tắc -> dùng chung cache theo SignalConfig gốc.
+    grid = build_grid()
+    period_grid = filter_period(grid, cfg.start, cfg.end)
+    raw = generate_signals(period_grid, cfg.signal, cfg.risk, cfg.initial_capital, cfg.slippage_ticks)
+    raw = [s for s in raw if s["ai_raw_signal"] != "HOLD"]
+    results = compare_strategies(cfg, grid=grid)
+    return dict(key=key, rules=rs, config=cfg.to_dict(), signals=raw, results=results,
+                comparison=comparison_table(results), error=None)
+
+
+def run(key: str | None = None) -> dict:
+    """Chạy (hoặc lấy từ cache) toàn bộ: tín hiệu + 5 chiến lược + bảng so sánh."""
+    k = _resolve_key(key)
+    try:
+        if k not in RULE_SETS:
+            raise KeyError(f"Bộ quy tắc không tồn tại: {k}")
+        return _compute(k)
+    except Exception as e:  # noqa: BLE001 — không để traceback lọt ra giao diện
+        return _empty_run(k, e)
 
 
 @lru_cache(maxsize=1)
-def config() -> dict:
-    return _read_json("run_config.json")
+def replication(rules: str | None = None) -> dict:
+    """Đối chiếu của module 6 với kết quả Val_Select H05 của module 5 (tệp của bản chốt)."""
+    try:
+        return json.loads(REPLICATION_PATH.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        return {}
 
 
-@lru_cache(maxsize=1)
-def replication() -> dict:
-    """Đối chiếu của module 6 với kết quả Val_Select H05 của module 5."""
-    return _read_json("forecast_module_replication.json")
+def config(rules: str | None = None) -> dict:
+    return run(rules).get("config") or {}
 
 
-@lru_cache(maxsize=1)
-def signals_raw() -> list[dict]:
-    return _read_json("signals_actionable.json")["signals"]
+def signals_raw(rules: str | None = None) -> list[dict]:
+    return run(rules).get("signals") or []
 
 
-def signals() -> pd.DataFrame:
-    """22 tín hiệu AI gợi ý (kể cả dòng bị chỉ báo loại), mới nhất trước."""
+def signals(rules: str | None = None) -> pd.DataFrame:
+    """Các lần AI gợi ý vào lệnh (kể cả dòng bị chỉ báo loại), mới nhất trước."""
     rows = []
-    for s in signals_raw():
+    for s in signals_raw(rules):
         r = s.get("risk") or {}
         rows.append({
             "Thời điểm quyết định": pd.Timestamp(s["decision_time"]),
@@ -68,41 +152,65 @@ def signals() -> pd.DataFrame:
             "ATR": r.get("atr"),
             "id": s["decision_time"],
         })
+    if not rows:
+        return pd.DataFrame(columns=SIGNAL_COLUMNS)
     df = pd.DataFrame(rows)
     return df.sort_values("Thời điểm quyết định", ascending=False).reset_index(drop=True)
 
 
-def signal_detail(decision_time) -> dict | None:
+def signal_detail(decision_time, rules: str | None = None) -> dict | None:
     """Bản ghi đầy đủ của một tín hiệu (4 chỉ báo, giải thích, kế hoạch rủi ro)."""
-    key = pd.Timestamp(decision_time)
-    for s in signals_raw():
+    try:
+        key = pd.Timestamp(decision_time)
+    except Exception:  # noqa: BLE001
+        return None
+    for s in signals_raw(rules):
         if pd.Timestamp(s["decision_time"]) == key:
             return s
     return None
 
 
-def period() -> tuple[pd.Timestamp, pd.Timestamp]:
-    times = [pd.Timestamp(s["decision_time"]) for s in signals_raw()]
+def period(rules: str | None = None) -> tuple[pd.Timestamp, pd.Timestamp]:
+    """Khoảng thời gian của lần chạy backtest (đúng như trong chỉ số), không phải mốc của tín hiệu cuối.
+
+    Dùng đường vốn: nó trải hết giai đoạn Val_Select (03/09 -> 04/12/2026) kể cả khi tín hiệu cuối rơi sớm hơn.
+    """
+    res = run(rules).get("results") or {}
+    ref = res.get("ai_bilstm")
+    eq = getattr(ref, "equity", None)
+    if eq is not None and len(eq):
+        return pd.Timestamp(eq["time"].min()), pd.Timestamp(eq["time"].max())
+    times = [pd.Timestamp(s["decision_time"]) for s in signals_raw(rules)]
+    if not times:
+        return pd.NaT, pd.NaT
     return min(times), max(times)
 
 
-@lru_cache(maxsize=1)
-def comparison() -> pd.DataFrame:
-    df = pd.read_csv(DIR / "strategy_comparison.csv", encoding="utf-8-sig")
+def comparison(rules: str | None = None) -> pd.DataFrame:
+    df = run(rules).get("comparison")
+    if df is None or df.empty:
+        return pd.DataFrame()
+    df = df.copy()
     df["Chiến lược"] = df["strategy"].map(LABELS).fillna(df["strategy"])
     return df
 
 
-@lru_cache(maxsize=8)
-def equity(strategy: str) -> pd.DataFrame:
-    df = pd.read_csv(DIR / "equity" / f"{strategy}_equity.csv", encoding="utf-8-sig")
+def equity(strategy: str, rules: str | None = None) -> pd.DataFrame:
+    results = run(rules).get("results") or {}
+    r = results.get(strategy)
+    if r is None:
+        return pd.DataFrame(columns=EQUITY_COLUMNS)
+    df = r.equity.copy()
     df["time"] = pd.to_datetime(df["time"])
     return df
 
 
-@lru_cache(maxsize=8)
-def trades(strategy: str) -> pd.DataFrame:
-    df = pd.read_csv(DIR / "trades" / f"{strategy}_trades.csv", encoding="utf-8-sig")
+def trades(strategy: str, rules: str | None = None) -> pd.DataFrame:
+    results = run(rules).get("results") or {}
+    r = results.get(strategy)
+    if r is None:
+        return pd.DataFrame(columns=TRADE_COLUMNS)
+    df = r.trades.copy()
     for c in ("entry_time", "exit_time"):
         df[c] = pd.to_datetime(df[c])
     df["Lý do thoát"] = df["exit_reason"].map(EXIT_REASON).fillna(df["exit_reason"])

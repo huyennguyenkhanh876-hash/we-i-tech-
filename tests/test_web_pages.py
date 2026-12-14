@@ -81,19 +81,38 @@ def test_module6_page_separates_itself_from_the_paper():
 
 
 def test_module6_data_matches_the_handover_files():
-    """Số trên web phải đúng tệp bàn giao của module 6 (không gõ tay, không làm tròn khác nguồn)."""
+    """Số trên web phải đúng tệp bàn giao của module 6 (không gõ tay, không làm tròn khác nguồn).
+
+    Tệp bàn giao được chạy bằng "cấu hình như bài báo"; bộ chốt v1.1.0 chạy cùng động cơ nhưng chặt hơn
+    (không mở lệnh sau 14:15, chờ 2 nến sau stop-loss, SL/TP theo High/Low) nên ít lệnh hơn.
+    """
     from vn30.m2_6_web_demo import module6 as M
 
-    sig = M.signals()
+    # --- cấu hình như bài báo: phải khớp đúng tệp bàn giao
+    sig = M.signals("bai_bao")
     assert len(sig) == 22
     assert int(sig["SL"].notna().sum()) == 12          # chỉ dòng đủ xác nhận mới có kế hoạch rủi ro
     assert set(sig.loc[sig["SL"].notna(), "R/R"].unique()) == {2.0}
-    comp = M.comparison()
+    comp = M.comparison("bai_bao")
     ai = comp[comp["strategy"] == "ai_bilstm"].iloc[0]
     assert ai["net_pnl_vnd"] == pytest.approx(868454.85, abs=0.01)
     assert int(ai["total_trades"]) == 8
-    assert M.trades("ai_bilstm").shape[0] == 8
+    assert M.trades("ai_bilstm", "bai_bao").shape[0] == 8
+
+    # --- bộ chốt v1.1.0 (mặc định): cùng động cơ, quy tắc chặt hơn
+    assert M.DEFAULT_RULE_SET == "chot"
+    assert set(M.RULE_SETS) == {"chot", "bai_bao"}
+    comp_chot = M.comparison()
+    ai_chot = comp_chot[comp_chot["strategy"] == "ai_bilstm"].iloc[0]
+    assert ai_chot["net_pnl_vnd"] == pytest.approx(-245426.80, abs=0.01)
+    assert int(ai_chot["total_trades"]) == 6
+    assert M.trades("ai_bilstm").shape[0] == 6
+
+    # --- đối chiếu module 5 và khung thời gian hiển thị
     assert M.replication()["all_match"] is True
+    start, end = M.period()
+    assert f"{start:%d/%m/%Y}" == "03/09/2026"
+    assert f"{end:%d/%m/%Y}" == "04/12/2026"
 
 
 def test_prediction_page_points_to_the_multi_horizon_page():

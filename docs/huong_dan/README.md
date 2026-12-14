@@ -12,7 +12,7 @@ xelatex -interaction=nonstopmode Huong_dan_su_dung_web.tex   # lần 2: điền 
 Chạy **hai lần** là bắt buộc: lần đầu `\tableofcontents`, `\listoffigures`, `\listoftables`
 chưa có số trang; lần hai mới resolve hết (kể cả số hiệu hình/bảng trong tham chiếu `\ref`).
 
-Kết quả: `Huong_dan_su_dung_web.pdf` (A4, 16 trang: bìa + mục lục/danh mục hình/bảng + 13 trang nội dung).
+Kết quả: `Huong_dan_su_dung_web.pdf` (A4, 17 trang: bìa + mục lục/danh mục hình/bảng + 13 trang nội dung).
 
 ## Cấu trúc hình thức
 

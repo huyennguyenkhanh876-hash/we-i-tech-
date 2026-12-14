@@ -13,19 +13,57 @@ from vn30.m2_6_web_demo import module6 as M
 from vn30.m2_6_web_demo import ui
 
 
-@st.cache_data(show_spinner=False)
-def _signals() -> pd.DataFrame:
-    return M.signals()
+def _call(fn, rules: str, *args):
+    """Gọi hàm của adapter với bộ quy tắc; lùi về chữ ký cũ nếu adapter chưa hỗ trợ."""
+    try:
+        return fn(*args, rules=rules)
+    except TypeError:
+        return fn(*args)
+
+
+def _rule_sets() -> dict[str, dict]:
+    sets = getattr(M, "RULE_SETS", None) or {}
+    if sets:
+        return sets
+    return {getattr(M, "DEFAULT_RULE_SET", "chot"): {}}
+
+
+def _rule_label(rules: str) -> str:
+    d = _rule_sets().get(rules) or {}
+    return d.get("label") or d.get("nhãn") or d.get("ten") or rules
+
+
+def _rule_pick() -> str:
+    keys = list(_rule_sets())
+    default = getattr(M, "DEFAULT_RULE_SET", keys[0])
+    if len(keys) == 1:
+        return keys[0]
+    idx = keys.index(default) if default in keys else 0
+    return st.radio("Bộ quy tắc áp dụng", keys, index=idx, horizontal=True,
+                    format_func=_rule_label,
+                    help="Cùng một động cơ của module 6. Hai bộ chỉ khác nhau ở ba tham số quy tắc.")
+
+
+def _rule_note(rules: str) -> None:
+    d = _rule_sets().get(rules) or {}
+    desc = d.get("description") or d.get("mô tả") or d.get("mo_ta")
+    if desc:
+        st.caption(desc)
 
 
 @st.cache_data(show_spinner=False)
-def _comparison() -> pd.DataFrame:
-    return M.comparison()
+def _signals(rules: str) -> pd.DataFrame:
+    return _call(M.signals, rules)
 
 
 @st.cache_data(show_spinner=False)
-def _equity_all() -> dict[str, pd.DataFrame]:
-    return {s: M.equity(s) for s in M.STRATEGIES}
+def _comparison(rules: str) -> pd.DataFrame:
+    return _call(M.comparison, rules)
+
+
+@st.cache_data(show_spinner=False)
+def _equity_all(rules: str) -> dict[str, pd.DataFrame]:
+    return {s: _call(M.equity, rules, s) for s in M.STRATEGIES}
 
 
 def _money(v) -> str:
@@ -36,8 +74,8 @@ def _num(v, nd: int = 1) -> str:
     return "—" if v is None or pd.isna(v) else ui.num(v, nd)
 
 
-def _signals_block() -> None:
-    df = _signals()
+def _signals_block(rules: str) -> None:
+    df = _signals(rules)
     if df.empty:
         st.subheader("Tín hiệu có kế hoạch rủi ro")
         st.info("Giai đoạn này không có lần nào AI gợi ý vào lệnh, nên chưa có bảng tín hiệu.")
@@ -50,12 +88,14 @@ def _signals_block() -> None:
     show = pd.DataFrame({
         "Thời điểm": df["Thời điểm quyết định"].dt.strftime("%d/%m/%Y %H:%M"),
         "AI gợi ý": df["AI gợi ý"], "Tín hiệu": df["Tín hiệu"], "Xác nhận": df["Xác nhận"],
-        "Điểm kỳ vọng": df["Điểm kỳ vọng"].map(lambda v: _num(v, 2)),
-        "Ngưỡng": df["Ngưỡng"].map(lambda v: _num(v, 2)),
         "Entry": df["Entry"].map(_num), "SL": df["SL"].map(_num), "TP": df["TP"].map(_num),
         "R/R": df["R/R"].map(lambda v: _num(v, 2)), "Số HĐ": df["Số HĐ"].map(lambda v: _num(v, 0)),
         "Rủi ro": df["Rủi ro (đ)"].map(_money),
     })
+    # Hai cột kỹ thuật chỉ hiện ở chế độ chuyên gia (bảng 11 cột sẽ bị cắt ở màn hình 1200px)
+    if ui.expert():
+        show.insert(4, "Ngưỡng", df["Ngưỡng"].map(lambda v: _num(v, 2)))
+        show.insert(4, "Điểm kỳ vọng", df["Điểm kỳ vọng"].map(lambda v: _num(v, 2)))
     st.dataframe(show, hide_index=True, use_container_width=True)
     st.caption("Rủi ro tính theo 1% vốn và khoảng cách SL = 1,5 × ATR; TP = 3 × ATR nên R/R luôn bằng 2,0. "
                "Giá tính bằng điểm chỉ số, tiền theo nghìn đồng.")
@@ -85,13 +125,12 @@ def _signals_block() -> None:
                        f"ký quỹ {_money(r['margin_vnd'])}.")
 
 
-def _backtest_block() -> None:
-    comp = _comparison()
+def _backtest_block(rules: str) -> None:
+    comp = _comparison(rules)
     st.subheader("Backtest 5 chiến lược")
     show = pd.DataFrame({
         "Chiến lược": comp["Chiến lược"],
         "Lợi nhuận": comp["total_return_pct"].map(lambda v: ui.pct(v, 2, sign=True)),
-        "Năm hoá": comp["annualized_return_pct"].map(lambda v: ui.pct(v, 2, sign=True)),
         "Tỷ lệ thắng": comp["win_rate_pct"].map(lambda v: ui.pct(v, 1)),
         "Max drawdown": comp["max_drawdown_pct"].map(lambda v: ui.pct(v, 2)),
         "Sharpe": comp["sharpe_ratio"].map(lambda v: _num(v, 2)),
@@ -99,13 +138,18 @@ def _backtest_block() -> None:
         "Số lệnh": comp["total_trades"].astype(int),
         "Lãi/lỗ ròng": comp["net_pnl_vnd"].map(_money),
     })
+    if ui.expert():   # "Năm hoá" chỉ hiện ở chế độ chuyên gia, tránh bảng 9 cột bị cắt
+        show.insert(2, "Năm hoá", comp["annualized_return_pct"].map(lambda v: ui.pct(v, 2, sign=True)))
     st.dataframe(show, hide_index=True, use_container_width=True)
     ai = comp[comp["strategy"] == "ai_bilstm"].iloc[0]
+    others = comp[comp["strategy"] != "ai_bilstm"]
+    all_lose = bool((others["net_pnl_vnd"] < 0).all())
     st.caption(f"Chiến lược AI + xác nhận: {ui.pct(ai['total_return_pct'], 2, sign=True)} sau {int(ai['total_trades'])} "
                f"lệnh, thắng {ui.pct(ai['win_rate_pct'], 1)}, lỗ sâu nhất {ui.pct(ai['max_drawdown_pct'], 2)}. "
-               "Bốn chiến lược còn lại đều lỗ trên cùng giai đoạn.")
+               + ("Bốn chiến lược còn lại đều lỗ trên cùng giai đoạn." if all_lose
+                  else "Không phải mọi chiến lược còn lại đều lỗ trên giai đoạn này."))
 
-    eq = _equity_all()
+    eq = _equity_all(rules)
     fig = go.Figure()
     for s in M.STRATEGIES:
         d = eq[s]
@@ -117,7 +161,7 @@ def _backtest_block() -> None:
     st.plotly_chart(fig, use_container_width=True)
 
     st.markdown("**Lệnh của chiến lược AI + xác nhận**")
-    t = M.trades("ai_bilstm")
+    t = _call(M.trades, rules, "ai_bilstm")
     if t.empty:
         st.info("Chiến lược AI + xác nhận chưa mở lệnh nào trong giai đoạn Val_Select này.")
         return
@@ -141,13 +185,13 @@ def _replication_block() -> None:
                    f"Sharpe {_num(m['daily_sharpe']['forecast_module'], 2)}.")
     else:
         st.warning("Module 6 chưa khớp hoàn toàn với kết quả của module 5.")
-    st.caption("Lưu ý để không nhầm: con số +1.461.234 đ ở trên là kết quả Val_Select của module 5 (thoát đúng kỳ hạn, "
+    st.caption("Lưu ý để không nhầm: con số +1.461.233,85 đ ở trên là kết quả Val_Select của module 5 (thoát đúng kỳ hạn, "
                "không SL/TP). Còn dòng “AI thô” trong bảng backtest của module 6 bị âm vì module 6 áp dụng SL/TP và "
                "thoát cuối phiên cho cả tín hiệu thô — hai cách thoát khác nhau, không phải mâu thuẫn số liệu.")
 
 
-def _config_block() -> None:
-    c = M.config()
+def _config_block(rules: str) -> None:
+    c = _call(M.config, rules)
     with st.expander("Cấu hình của lần chạy"):
         st.markdown(f"- Vốn ban đầu: {_money(c['initial_capital'])} · phí {ui.vnd(c['fee_per_side'])} mỗi chiều · "
                     f"thuế {ui.pct(c['pit_rate'] * 100, 2)} · trượt giá {c['slippage_ticks']} tick · "
@@ -169,16 +213,18 @@ def render():
         "<b>4 chỉ báo xác nhận</b> (RSI, MACD, SMA20/50, Ichimoku) và đi kèm <b>kế hoạch rủi ro</b> "
         "(Entry, Stop-loss, Take-profit, R/R).",
         chips=[(f"Giai đoạn: Val_Select {start:%d/%m/%Y}–{end:%d/%m/%Y}", "info"),
-               ("Nguồn: results bàn giao của module 6", "info"),
+               ("Nguồn: động cơ module 6 chạy trực tiếp", "info"),
                ui.market_status(d)])
     st.warning(f"Trang này **không phải kết quả của bài báo**. Bài báo (bước 5) không dùng chốt lời, không dùng "
                f"cắt lỗ và đánh giá trên tập Test đã khóa. Module 6 chạy trên giai đoạn Val_Select "
                f"{start:%d/%m/%Y}–{end:%d/%m/%Y} với quy tắc riêng.")
+    rules = _rule_pick()
+    _rule_note(rules)
     try:
-        _signals_block()
-        _backtest_block()
+        _signals_block(rules)
+        _backtest_block(rules)
         _replication_block()
-        _config_block()
+        _config_block(rules)
     except Exception:  # noqa: BLE001
         st.error("Chưa đọc được kết quả module 6. Vui lòng tải lại trang.")
     ui.footer()

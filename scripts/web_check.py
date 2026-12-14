@@ -91,8 +91,18 @@ def check_numbers() -> list[tuple[str, bool, str]]:
 
     comp = M.comparison()
     ai = comp[comp["strategy"] == "ai_bilstm"].iloc[0]
-    out.append(("module 6 · Net PnL = 868.454,85", abs(float(ai["net_pnl_vnd"]) - 868454.85) < 0.01,
+    out.append(("m6 · bộ chốt v1.1.0 · Net PnL = -245.426,80", abs(float(ai["net_pnl_vnd"]) - (-245426.80)) < 0.01,
                 f"{ai['net_pnl_vnd']:.2f}"))
+    try:
+        comp_paper = M.comparison("bai_bao")
+    except TypeError:
+        out.append(("m6 · như bài báo · Net PnL = 868.454,85", False,
+                    "comparison() chưa nhận tham số rules"))
+    else:
+        ai_paper = comp_paper[comp_paper["strategy"] == "ai_bilstm"].iloc[0]
+        out.append(("m6 · như bài báo · Net PnL = 868.454,85",
+                    abs(float(ai_paper["net_pnl_vnd"]) - 868454.85) < 0.01,
+                    f"{ai_paper['net_pnl_vnd']:.2f}"))
 
     f = [x for x in v12.all_forecasts() if "error" not in x]
     out.append(("module 5 · đủ 3 khung dự báo", len(f) == 3, f"{len(f)} khung"))
