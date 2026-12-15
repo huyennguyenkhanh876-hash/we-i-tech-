@@ -1,8 +1,8 @@
 """Tín hiệu và backtest của module [6] (bản chốt v1.1.0) — tính tại chỗ bằng engine đã vendor.
 
-Engine nằm ở `src/vn30/m2_6_trading/` (copy nguyên thuật toán từ
-`ITEC-2/Trading_Signal_And_Backtesting`, thuần numpy/pandas), dữ liệu ở `data/module6/`.
-Không đọc `results/6_trading_signal_backtest/` (bản cũ giữ làm đối chứng) và không chạy lại
+Engine nằm ở `src/vn30/m2_6_trading/` (copy nguyên thuật toán từ gói
+Trading_Signal_And_Backtesting của nhóm, thuần numpy/pandas), dữ liệu ở `data/module6/`.
+Không đọc file kết quả backtest xuất sẵn và không chạy lại
 module Forecast (kết quả tái lập lấy từ `data/module6/forecast_module_replication.json`).
 
 Hai bộ quy tắc chỉ khác nhau đúng 3 tham số:

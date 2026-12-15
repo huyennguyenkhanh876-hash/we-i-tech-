@@ -1,6 +1,6 @@
 """Engine của module [6] Trading Signal Support & Backtesting (bản chốt v1.1.0).
 
-Vendor từ `ITEC-2/Trading_Signal_And_Backtesting` (thuần numpy/pandas): tín hiệu BiLSTM H05
+Lấy nguyên thuật toán từ gói Trading_Signal_And_Backtesting của nhóm (thuần numpy/pandas): tín hiệu BiLSTM H05
 + 4 chỉ báo xác nhận, quản trị rủi ro theo ATR và backtest VN30F1M. Không gồm API/SQLite/train.
 Tệp dữ liệu được trỏ bằng `configure(data_dir=..., results_dir=...)` khi nhúng vào repo khác.
 """

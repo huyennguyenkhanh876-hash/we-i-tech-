@@ -1,6 +1,7 @@
 # data/raw
 
-Dữ liệu gốc, **không sửa tay**, không đưa lên git (`.gitignore`). Sao lưu riêng trên Drive của nhóm.
+Dữ liệu gốc, **không sửa tay**. Toàn bộ lấy từ nguồn công khai (giá VN30/VN30F1M, tin CafeF); không chứa dữ liệu
+từ dịch vụ trả phí như FiinPro. Bản đầy đủ (gồm tin tức) lưu trên Drive của nhóm, mục [3].
 
 | File | Nội dung | Dùng cho |
 |---|---|---|

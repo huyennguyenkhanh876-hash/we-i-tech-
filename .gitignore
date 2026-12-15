@@ -1,4 +1,17 @@
-# Repo đưa lên cả data/ và results/ (repo PRIVATE của nhóm). File > 100 MB đi qua Git LFS (.gitattributes).
+# Repo đưa lên cả data/ và results/ để tái lập kết quả. File > 100 MB đi qua Git LFS (.gitattributes).
+# Không đưa lên dữ liệu có bản quyền thương mại (FiinPro/FiinProX và tương tự).
+*.xlsx
+*.xls
+**/FiinPro*
+
+# File phụ sinh ra khi biên dịch LaTeX (docs/huong_dan/)
+*.aux
+*.lof
+*.lot
+*.out
+*.toc
+*.synctex.gz
+docs/huong_dan/*.log
 
 # Lần chạy thử (--quick): không đưa lên
 results/*/quick_*/

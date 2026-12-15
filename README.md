@@ -164,8 +164,8 @@ Kết luận: với cùng đặc trưng, mô hình cây và BiLSTM cho sai số 
 reduced, LSTM tốt hơn Naive có ý nghĩa và chỉ báo kỹ thuật làm sai số tăng có ý nghĩa; ở mức full thì cả hai đều không
 còn ý nghĩa. Ở mức full, LSTM và BiLSTM dừng sớm trước epoch 60 (đã hội tụ); RNN học chậm hơn, một số lần
 train đạt tốt nhất gần epoch 60 nên có thể còn cải thiện nhẹ. Hai mức tách riêng: kết quả chính thức (full) ở
-[`results/`](results/README.md), kết quả reduced ở [`results_reduced/`](results_reduced/README.md) (bảng tổng hợp
-`reports/ket_qua/tong_hop_ablation_reduced.md`). Mức reduced khai báo trong `configs/budget/reduced.yaml` và chạy lại
+[`results/`](results/README.md). Kết quả reduced không đưa vào bản nộp, chỉ giữ bảng tổng hợp
+`reports/ket_qua/tong_hop_ablation_reduced.md`. Mức reduced khai báo trong `configs/budget/reduced.yaml` và chạy lại
 được bằng `--budget reduced`.
 
 Mỗi bước chỉ khác ở `features` (thêm đúng một nhóm) và `models`. Pipeline tự dừng nếu bước làm mốc (`compare_with`)
@@ -274,6 +274,24 @@ Do nothing*.
 ├── web_demo/                entry point Streamlit (streamlit_app.py) & requirements.txt
 └── tests/                   chống rò rỉ dữ liệu, giao thức ablation, thời điểm khớp lệnh, Web Demo
 ```
+
+## Đối chiếu với bộ hồ sơ nghiệm thu trên Google Drive
+
+Bộ hồ sơ nộp trên Drive chia thành 8 thư mục [1]–[8]. Bảng dưới cho biết mỗi thư mục ứng với phần nào trong repo.
+
+| Drive | Trong repo | Ghi chú |
+|---|---|---|
+| [1] Báo cáo tổng hợp kết quả nghiên cứu | — | Chỉ có trên Drive |
+| [2] Bài viết NCKH | — | Chỉ có trên Drive |
+| [3] Bộ dữ liệu nghiên cứu | `data/`, `src/vn30/m2_2_du_lieu/`, `scripts/m2_2_du_lieu/` | Môđun 2.2 |
+| [4] Module financial sentiment analysis | `src/vn30/m2_3_tinh_cam/`, `notebooks/cafef_finta_sentiment.ipynb` | Môđun 2.3; dữ liệu tin tức đầy đủ chỉ có trên Drive |
+| [5] Module dự báo chỉ số VN30 | `models/forecast/`, `src/vn30/m2_4_du_bao/` | Bộ 3 mô hình 5m/30m/60m |
+| [6] Module Trading signal support & Backtesting | `src/vn30/m2_6_trading/`, `data/module6/`, `docs/module6/` | Web Demo tính lại backtest khi chạy; bảng kết quả xuất sẵn nằm trên Drive [6] |
+| [7] Thực nghiệm và đánh giá (VN30) | `configs/`, `results/`, `src/vn30/m2_5_giao_dich/`, `scripts/run_ablation.py`, `scripts/run_experiment.py`, `reports/` | Bước 1–5b |
+| [8] Web demo - VN30Forecast AI | `web_demo/`, `src/vn30/m2_6_web_demo/`, `docs/huong_dan/`, `.streamlit/` | Hướng dẫn sử dụng và báo cáo kỹ thuật web demo ở `docs/huong_dan/` |
+
+Lưu ý: trong repo, tiền tố `m2_6_` dùng cho cả động cơ Module 6 (`m2_6_trading`) và Web Demo (`m2_6_web_demo`).
+Tên package giữ nguyên để không làm hỏng bản Web Demo đang chạy.
 
 ## Nguyên tắc
 
