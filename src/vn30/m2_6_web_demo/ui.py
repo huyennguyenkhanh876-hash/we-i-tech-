@@ -406,6 +406,15 @@ def card(inner_html: str):
     st.markdown(f"<div class='vf-card'>{inner_html}</div>", unsafe_allow_html=True)
 
 
+# Biểu đồ nến 5 phút: bỏ hẳn khoảng trống của thứ Bảy, Chủ nhật (không giao dịch),
+# nghỉ trưa 11:30–13:00 và ngoài giờ 15:00–09:00 — nếu không, đồ thị có mảng trắng rất lớn.
+RANGEBREAKS = [
+    dict(bounds=["sat", "mon"]),
+    dict(bounds=[11.5, 13], pattern="hour"),
+    dict(bounds=[15, 9], pattern="hour"),
+]
+
+
 def plotly_theme(fig):
     """Áp font, nền và đường lưới theo bảng màu chung cho mọi biểu đồ Plotly."""
     fig.update_layout(font=dict(family="Inter, -apple-system, 'Segoe UI', Roboto, sans-serif", size=12,

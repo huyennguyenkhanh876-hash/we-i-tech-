@@ -98,7 +98,7 @@ def _chart(d: E.Demo, row: pd.Series) -> go.Figure:
                                          line=dict(width=1, color="white"))))
     fig.update_layout(height=340, margin=dict(l=10, r=10, t=20, b=10), hovermode="x unified",
                       legend=dict(orientation="h", y=-0.15))
-    fig.update_xaxes(rangebreaks=[dict(bounds=[11.5, 13], pattern="hour"), dict(bounds=[15, 9], pattern="hour")])
+    fig.update_xaxes(rangebreaks=ui.RANGEBREAKS)
     fig.update_yaxes(title_text="Điểm VN30")
     return ui.plotly_theme(fig)
 

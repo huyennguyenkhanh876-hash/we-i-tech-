@@ -15,7 +15,6 @@ WARMUP = 200            # số nến lấy thêm trước khoảng lọc để c
 TABLE_ROWS = 500        # số dòng gần nhất hiển thị trong bảng
 INDICATORS = ["SMA10", "SMA20", "SMA50", "RSI", "MACD", "Ichimoku"]
 SERIES = {"VN30": "spot", "VN30F1M": "fut"}
-RANGEBREAKS = [dict(bounds=[11.5, 13], pattern="hour"), dict(bounds=[15, 9], pattern="hour")]
 VOLUME_COLOR = "#94A3B8"
 
 
@@ -89,7 +88,7 @@ def _figure(bars: pd.DataFrame, ind: list[str], name: str) -> go.Figure:
     fig.update_layout(height=520 + 150 * len(extras), margin=dict(l=10, r=10, t=40, b=10),
                       legend=dict(orientation="h", y=-0.06), hovermode="x unified",
                       bargap=0.1, showlegend=True)
-    fig.update_xaxes(rangebreaks=RANGEBREAKS)
+    fig.update_xaxes(rangebreaks=ui.RANGEBREAKS)
     fig.update_xaxes(rangeslider_visible=False)
     return ui.plotly_theme(fig)
 

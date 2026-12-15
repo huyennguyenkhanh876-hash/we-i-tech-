@@ -97,7 +97,7 @@ def _chart(items: list[dict]) -> None:
         xaxis_rangeslider_visible=False,
         yaxis_title="Điểm VN30",
     )
-    fig.update_xaxes(rangebreaks=[dict(bounds=[11.5, 13], pattern="hour"), dict(bounds=[15, 9], pattern="hour")])
+    fig.update_xaxes(rangebreaks=ui.RANGEBREAKS)
     st.plotly_chart(ui.plotly_theme(fig), use_container_width=True)
 
 

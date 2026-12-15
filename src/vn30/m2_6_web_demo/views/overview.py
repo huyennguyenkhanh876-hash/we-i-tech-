@@ -11,7 +11,6 @@ from vn30.m2_6_web_demo import analytics as A
 from vn30.m2_6_web_demo import engine as E
 from vn30.m2_6_web_demo import ui
 
-RANGEBREAKS = [dict(bounds=[11.5, 13], pattern="hour"), dict(bounds=[15, 9], pattern="hour")]
 LINKS = (("Dự báo VN30", "du-bao", "home"), ("Tín hiệu giao dịch", "tin-hieu", "signals"),
          ("Sàn giao dịch thử", "giao-dich", "trade"), ("Hiệu quả chiến lược", "hieu-qua", "strategy"))
 
@@ -52,7 +51,7 @@ def _style(fig: go.Figure, height: int = 380) -> go.Figure:
     fig.update_layout(height=height, margin=dict(l=10, r=10, t=10, b=10),
                       legend=dict(orientation="h", yanchor="top", y=-0.08, x=0),
                       hovermode="x unified")
-    fig.update_xaxes(rangebreaks=RANGEBREAKS, rangeslider_visible=False)
+    fig.update_xaxes(rangebreaks=ui.RANGEBREAKS, rangeslider_visible=False)
     return ui.plotly_theme(fig)
 
 
