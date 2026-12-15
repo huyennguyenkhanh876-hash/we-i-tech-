@@ -2,7 +2,7 @@
 
 Thư mục này có **hai tài liệu LaTeX** dùng chung `preamble.tex`:
 
-- `Bao_cao_NCKH.tex` → `Bao_cao_NCKH.pdf` — **báo cáo nghiên cứu khoa học**: toàn bộ nội dung học thuật và kỹ thuật
+- `Bao_cao_ky_thuat_Web_demo.tex` → `Bao_cao_ky_thuat_Web_demo.pdf` — **báo cáo kỹ thuật của web demo**: toàn bộ nội dung học thuật và kỹ thuật
   (giới thiệu, sơ đồ luồng, hướng dẫn từng trang, câu hỏi thường gặp + giới hạn, phụ lục thuật ngữ).
 - `Huong_dan_su_dung_web.tex` → `Huong_dan_su_dung_web.pdf` — **tài liệu hướng dẫn sử dụng gọn**: chỉ "mở trang →
   bấm vào đâu → thấy gì", không có chi tiết kỹ thuật nội bộ (checksum, tên gói mô hình, engine, bảng kết quả).
@@ -13,7 +13,7 @@ Cả hai viết bằng LaTeX, biên dịch bằng **XeLaTeX** (để hiển th�
 ```bash
 cd docs/huong_dan
 rm -f *.aux *.log *.toc *.lof *.lot *.out
-for f in Bao_cao_NCKH Huong_dan_su_dung_web; do
+for f in Bao_cao_ky_thuat_Web_demo Huong_dan_su_dung_web; do
   xelatex -interaction=nonstopmode -halt-on-error $f.tex   # lần 1: dựng mục lục, danh mục hình/bảng
   xelatex -interaction=nonstopmode -halt-on-error $f.tex   # lần 2: điền đúng số trang
 done
@@ -25,7 +25,7 @@ chưa có số trang; lần hai mới resolve hết (kể cả số hiệu hình
 Kiểm tra sau khi biên dịch:
 
 ```bash
-for f in Bao_cao_NCKH Huong_dan_su_dung_web; do
+for f in Bao_cao_ky_thuat_Web_demo Huong_dan_su_dung_web; do
   echo -n "$f lỗi/glyph: "; grep -cE "^! |Missing character" $f.log
 done   # cả hai phải bằng 0
 ```
@@ -91,5 +91,5 @@ Trong `.tex` các ký tự khó (→, ★, ≥) được viết bằng lệnh La
 mất chữ. Kiểm tra nhanh sau khi biên dịch:
 
 ```bash
-grep -cE "^! |Missing character" Bao_cao_NCKH.log Huong_dan_su_dung_web.log   # phải bằng 0
+grep -cE "^! |Missing character" Bao_cao_ky_thuat_Web_demo.log Huong_dan_su_dung_web.log   # phải bằng 0
 ```
