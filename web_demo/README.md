@@ -1,4 +1,6 @@
-# Web Demo – VN30Forecast AI (môđun 2.6)
+# Web Demo – VN30Forecast AI (môđun [8])
+
+Bản đang chạy: https://vn30forecast-ai-ftu.streamlit.app · Hướng dẫn sử dụng: `docs/huong_dan/Huong_dan_su_dung_web.pdf`
 
 Giao diện Streamlit cho kết quả bước 5: dự báo VN30 nến 5 phút, tín hiệu MUA / BÁN / ĐỨNG NGOÀI trên VN30F1M, hiệu quả
 chiến lược và thông tin mô hình. Web Demo **không train lại**: nạp gói `models/m2_5_bilstm_vn30_5m/` và đọc kết quả trong
@@ -77,7 +79,7 @@ Yêu cầu mô tả một số mục mà nghiên cứu chưa có kết quả. We
 |---|---|
 | Dự báo 15 phút | Nghiên cứu không có khung 15 phút. Ba khung 5 / 30 / 60 phút của module 5 nằm ở trang riêng. |
 | Chốt lời / stop-loss trên trang của bài báo | Bài báo đóng vị thế cuối phiên, không dùng SL/TP. Bản có SL/TP nằm ở trang module 6. |
-| Tin tức nổi bật | Chưa có nguồn tin trong repo; paper kết luận tin tức không cải thiện dự báo. |
+| Tin tức dùng cho tín hiệu | Trang Tổng quan có hiển thị tin CafeF (RSS công khai) để tham khảo, nhưng mô hình không dùng tin tức: bài báo kết luận tin tức không cải thiện dự báo. |
 
 ## Quy ước hiển thị
 
@@ -111,11 +113,14 @@ Kiểm thử: `.venv/bin/python -m pytest -q tests/test_web_demo.py`
 
 | File | Vai trò |
 |---|---|
-| `web_demo/streamlit_app.py` | Điểm chạy, khai báo 9 trang theo 4 nhóm menu |
+| `web_demo/streamlit_app.py` | Điểm chạy, khai báo 11 trang theo 4 nhóm menu |
 | `src/vn30/m2_6_web_demo/engine.py` | Nạp dữ liệu, đặc trưng, dự báo, tín hiệu, backtest (dùng lại code bước 5) |
 | `src/vn30/m2_6_web_demo/analytics.py` | Chỉ số đánh giá (MAE/RMSE/MAPE/R²), giá mới nhất, chỉ báo kỹ thuật — đọc từ kết quả đã lưu |
 | `src/vn30/m2_6_web_demo/ui.py` | Cache, sidebar, định dạng số, thẻ, chú giải thuật ngữ |
-| `src/vn30/m2_6_web_demo/views/` | Mỗi trang một file: `overview`, `charts`, `home`, `signals`, `performance`, `strategy`, `model`, `upload`, `trade` |
+| `src/vn30/m2_6_web_demo/forecast_models.py`, `horizons.py` | Nạp bộ mô hình đa khung 5m/30m/60m (`models/forecast/`) |
+| `src/vn30/m2_6_web_demo/module6.py` | Tín hiệu và backtest module [6] (gọi `src/vn30/m2_6_trading/`) |
+| `src/vn30/m2_6_web_demo/news.py`, `news_section.py` | Tin CafeF qua RSS cho trang Tổng quan (chỉ để đọc) |
+| `src/vn30/m2_6_web_demo/views/` | Mỗi trang một file: `overview`, `trade`, `charts`, `home`, `multi_horizon`, `signals`, `performance`, `strategy`, `module6`, `model`, `upload` |
 | `src/vn30/m2_6_web_demo/assets/` | `trade.html` (màn hình giao dịch) và thư viện biểu đồ |
 
 ## Lưu ý

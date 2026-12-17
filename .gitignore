@@ -1,5 +1,5 @@
-# Repo đưa lên cả data/ và results/ để tái lập kết quả. File > 100 MB đi qua Git LFS (.gitattributes).
-# Không đưa lên dữ liệu có bản quyền thương mại (FiinPro/FiinProX và tương tự).
+# Repo đưa lên cả data/ và results/ để tái lập kết quả. Mỗi file phải < 100 MB (giới hạn của GitHub).
+# Không đưa lên dữ liệu có bản quyền thương mại (FiinPro/FiinProX và tương tự) và toàn văn bài báo CafeF.
 *.xlsx
 *.xls
 **/FiinPro*

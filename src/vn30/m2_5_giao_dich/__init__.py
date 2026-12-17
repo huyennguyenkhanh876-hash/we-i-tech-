@@ -4,5 +4,5 @@
   kiểm định hoán vị.
 - trading_pipeline.py: thí nghiệm bước 5 (Val-ES / Val-Calibration / Val-Strategy / Test mới 06–12/2026).
 - bundle.py: xuất/nạp gói mô hình cho Web Demo (môđun 2.6).
-- Chưa làm: Stop-loss / Take-profit (mục 2.5.2).
+- Stop-loss / Take-profit và xác nhận 4 chỉ báo: xem src/vn30/m2_6_trading/ (module [6]).
 """

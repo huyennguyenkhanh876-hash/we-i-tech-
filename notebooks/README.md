@@ -1,9 +1,12 @@
 # notebooks
 
-Chỉ dùng để **xem kết quả và khám phá**, không chứa logic thí nghiệm (mọi cách tính nằm trong `src/vn30/` và `configs/`).
+| Notebook | Môđun | Nội dung |
+|---|---|---|
+| `cafef_finta_sentiment.ipynb` | [4] Tình cảm tin tức | Thu thập tin CafeF, chấm điểm FiNTA, gộp thành đặc trưng theo nến 5 phút (chạy trên Google Colab). Kết quả: `data/sentiment/` |
+| `ket_qua.ipynb` | [7] Thực nghiệm | Tổng hợp bước 1–4: bảng, Diebold–Mariano, walk-forward, biểu đồ. Cập nhật bằng `scripts/bao_cao/update_results_notebook.py` |
+| `xem_kien_truc_mo_hinh.ipynb` | [7] Thực nghiệm | Dựng và in kiến trúc các mô hình, minh họa cửa sổ đầu vào; không train |
 
-- `ket_qua.ipynb`: tổng hợp bước 1–4 (bảng, Diebold–Mariano, walk-forward, biểu đồ); tự chạy lại sau mỗi lần chạy thật.
-- `xem_kien_truc_mo_hinh.ipynb`: dựng và in kiến trúc các mô hình, không train.
+Hai notebook kết quả chỉ để **xem**, không chứa logic thí nghiệm: mọi cách tính nằm trong `src/vn30/` và `configs/`.
 
 Dùng code của repo trong notebook:
 
