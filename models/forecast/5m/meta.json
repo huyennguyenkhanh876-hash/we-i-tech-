@@ -9,7 +9,7 @@
   "rank_score": 0.9817525180236423,
   "policy": "cost_0",
   "status": "Dự báo chính (Cổng 2 chờ Forward Test)",
-  "evaluation": "01/09–05/12/2026 (66 phiên)",
+  "evaluation": "03/09–04/12/2026 (66 phiên)",
   "engine": "vn30_forecast_engine.py",
   "engine_sha256": "e493a9c46bb29d94ff8c5a1a8f73daa5b8be3266e91e1f1bb5e905394754d817",
   "bundle_sha256": "d4b4d0796be5ac09a71dbf74f78786a5eec70f374c4d3a0b7c62ee1058e901b3",

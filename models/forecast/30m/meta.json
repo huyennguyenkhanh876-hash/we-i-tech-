@@ -9,7 +9,7 @@
   "rank_score": 0.9829969741757438,
   "policy": "cost_0",
   "status": "Đạt Cổng 1 (Thử nghiệm / Paper-Trading)",
-  "evaluation": "01/09–05/12/2026 (66 phiên)",
+  "evaluation": "03/09–04/12/2026 (66 phiên)",
   "engine": "vn30_forecast_engine.py",
   "engine_sha256": "e493a9c46bb29d94ff8c5a1a8f73daa5b8be3266e91e1f1bb5e905394754d817",
   "bundle_sha256": "0ef19f2d10194e381ae2704520e807752d78c37639ac6cae06e0790aed31d206",

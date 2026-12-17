@@ -210,7 +210,7 @@ def _footnotes() -> None:
             "5 phút dùng **BiLSTM** (28 đặc trưng, lookback 96), 30 phút dùng **PatchTST** (12 đặc trưng, lookback 12), "
             "60 phút dùng **TiDE** (12 đặc trưng, lookback 12). Không sử dụng tin tức vì thực nghiệm ablation cho thấy "
             "tin tức chưa cải thiện có ý nghĩa khi áp độ trễ thực tế 30 phút.\n"
-            "- **Đánh giá trên cùng giai đoạn 01/09–05/12/2026 (66 phiên):** số liệu MAE, RMSE, R² và tỷ lệ đúng hướng "
+            "- **Đánh giá trên cùng giai đoạn 03/09–04/12/2026 (66 phiên):** số liệu MAE, RMSE, R² và tỷ lệ đúng hướng "
             "của cả ba khung được đo đồng nhất bằng cùng một động cơ.\n"
             "- **Cơ chế hai cổng cho giao dịch:** **Cổng 1 (Thử nghiệm / Paper-Trading)** lọc theo Sharpe dương, đủ lệnh, "
             "giới hạn drawdown, lãi cả hai nửa và bền khi trượt giá 2 tick; **Cổng 2 (Giao dịch tự động dài hạn)** yêu cầu "

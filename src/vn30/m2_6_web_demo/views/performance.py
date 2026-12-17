@@ -271,7 +271,7 @@ def _module5_block() -> None:
     st.subheader("Ba mô hình đa khung (5m · 30m · 60m)")
     st.markdown(
         "Bộ ba mô hình chốt chạy trên cùng một động cơ suy luận (`vn30_forecast_engine.py`, chỉ dùng dữ liệu giá và "
-        "phái sinh) và được đánh giá đồng nhất trên giai đoạn **01/09–05/12/2026 (66 phiên)**."
+        "phái sinh) và được đánh giá đồng nhất trên giai đoạn **03/09–04/12/2026 (66 phiên)**."
     )
 
     if not cards.empty:
@@ -284,7 +284,7 @@ def _module5_block() -> None:
                 st.caption(f"MAE giá {ui.num(r.MAE, 4)} điểm")
 
     st.dataframe(table.round(4), hide_index=True, use_container_width=True)
-    st.caption("Số liệu đọc trực tiếp từ models/forecast/<khung>/metrics.csv (giai đoạn 01/09–05/12/2026, 66 phiên). "
+    st.caption("Số liệu đọc trực tiếp từ models/forecast/<khung>/metrics.csv (giai đoạn 03/09–04/12/2026, 66 phiên). "
                "Cột R² ở bảng này là R² của lợi suất, không phải của mức giá, nên có thể âm khi khung dự báo dài hơn.")
 
     if ui.expert() and not meta.empty:
