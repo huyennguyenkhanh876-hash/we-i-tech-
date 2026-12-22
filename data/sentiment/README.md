@@ -23,9 +23,28 @@ fine-tune cho tin tài chính tiếng Việt), revision `719fab0`.
 | `finta_sentiment_score` | Điểm tình cảm = P(Bullish) − P(Bearish), trong [−1, 1] |
 | `finta_revision` | Commit của mô hình FiNTA đã dùng |
 
+## `cafef_news_finta_26309_scores.csv` – bộ tin của bộ mô hình đa khung
+
+26.309 bài CafeF (08/2017–12/2026), toàn bộ chấm lại bằng FiNTA revision `719fab0`, fp32. Đây là đúng file tin mà
+`models/forecast/vn30_forecast_engine.py` dùng cho nhánh "giá + cảm xúc" (RQ4), **đã bỏ các cột văn bản** (`content`,
+`clean_content`, `full_text`, `segmented_text`, `abstract`) và cột đường dẫn nội bộ `master_source_file`. Cột
+`scored_text_sha256` là mã băm của đúng văn bản đã chấm, để đối chiếu với bài gốc trên CafeF qua `url`.
+
+Tính lại 8 đầu vào cảm xúc của bộ đa khung:
+
+```python
+E = forecast_models.load_engine()          # src/vn30/m2_6_web_demo/forecast_models.py
+cfg = dict(revision=E.PINNED_REVISION, precision="fp32", delay_minutes=E.NEWS_DELAY_MIN)
+news, audit = E.load_news("data/sentiment/cafef_news_finta_26309_scores.csv", cfg, "replay")
+x = E.sentiment_frame(news, decision_times)   # SENT_DIR_1H ... SENT_COUNT_SURPRISE
+```
+
+Đã kiểm tra: 8 đầu vào tính từ file này **trùng khớp tuyệt đối** với khi tính từ file gốc có toàn văn, trên toàn bộ
+75.495 nến VN30. Riêng quy trình đăng ký đầy đủ của engine (`register`) còn khóa mã băm của file gốc có toàn văn; file
+gốc không công bố vì không phân phối lại nội dung bài báo.
 ## `sentiment_features_5m.csv` – đặc trưng theo nến 5 phút
 
-75.495 nến VN30, 11/05/2020–04/12/2026, 13 đặc trưng ứng viên. Tại thời điểm quyết định t chỉ dùng tin có
+75.495 nến VN30, 11/05/2020–04/12/2026, 13 đặc trưng cảm xúc. Tại thời điểm quyết định t chỉ dùng tin có
 `available_at` < t; mỗi bài được gán trọng số theo độ mới, trung bình của exp(−tuổi/τ) với τ ∈ {5, 15, 30, 60, 120}
 phút.
 
@@ -39,12 +58,16 @@ phút.
 | `sentiment_news_count_4h`, `sentiment_count_surprise` | Số tin trong 4 giờ và mức đột biến số tin |
 | `sentiment_macro_4h`, `sentiment_stock_4h` | Hướng tình cảm tách riêng tin vĩ mô và tin doanh nghiệp |
 
-13 cột này là ứng viên cho bước chọn đặc trưng bằng Random Forest khi xây bộ mô hình đa khung. Bộ ba mô hình chốt ở
-`models/forecast/` không giữ đặc trưng tin tức nào (cả ba đều `price_only`).
+13 cột này được công bố để tái sử dụng; không thí nghiệm nào trong bài báo dùng trực tiếp file này.
 
-## Quan hệ với các thí nghiệm
+## Ba bộ tin CafeF và vai trò của từng bộ
 
-- **Bước 4** (ablation, `configs/4_them_tin_tuc.yaml`) dùng 6 cột Macro/Stock trong
-  `data/raw/VN30_Spot_5m_with_sentiment.csv`, tạo từ bộ tin CafeF 2023–05/2026 của vòng đầu.
-- Hai file ở đây là bộ chấm điểm lại đầy đủ hơn (thêm tin đến 12/2026, revision `719fab0`), dùng cho bộ dữ liệu
-  [3]/[4] trên Drive và các thử nghiệm sau. Chúng không thay đổi kết quả đã khóa của bước 4.
+Cả ba bộ đều chấm điểm bằng FiNTA (mỗi bài → P(Bullish), P(Bearish), P(Uncertainty); điểm = P(Bullish) − P(Bearish)).
+
+| Bộ tin | Số bài | Thuộc 01/2023–05/2026 | Dùng cho | Có trong repo |
+|---|---:|---:|---|---|
+| Bộ vòng đầu | 27.345 (08/2018–05/2026) | **21.348** | **Bước 4** (RQ2, Table III "+ News"): tạo 6 đầu vào tin tức Macro/Stock × (trong phiên, phiên trước, số tin). Đây là con số 21.348 trong bài báo. | Chỉ có 6 đầu vào đã tính sẵn: `data/raw/VN30_Spot_5m_with_sentiment.csv` |
+| Bộ hợp nhất | 26.309 (08/2017–12/2026) | 10.121 | **Bộ đa khung** (RQ4): tạo 8 đầu vào cảm xúc (`SENT_NAMES` trong `models/forecast/vn30_forecast_engine.py`, độ trễ 30 phút) cho nhánh "giá + cảm xúc". Nhánh này không được chọn: ba mô hình chốt đều `price_only`. | Có: `cafef_news_finta_26309_scores.csv` (bỏ toàn văn) |
+| **Bộ công bố** (thư mục này) | **38.604** (08/2017–12/2026) | 21.900 | Gộp các đợt thu thập và chấm lại toàn bộ bằng **một** phiên bản FiNTA (`719fab0`), kèm 13 đặc trưng theo nến 5 phút, để người khác kiểm tra và tái sử dụng. **Không dùng để tính bất kỳ con số nào** trong bài báo hay báo cáo, nên không làm thay đổi kết quả đã khóa. | Có |
+
+Trong giai đoạn 01/2023–05/2026, bộ công bố chứa gần như toàn bộ bài của bộ vòng đầu (21.900 so với 21.348 bài).

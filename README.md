@@ -35,6 +35,30 @@ ra giá, vì dự báo trực tiếp mức giá làm sai số trông nhỏ một
 | **CH3 – Phái sinh**: thêm dữ liệu VN30F1M? | Bước 3 so với bước 2 | `3_them_phai_sinh` | **Có.** MAE giảm 3,41% so với bước 2, 4,14% so với Naive; đúng hướng 60,9% |
 | **CH4 – Tin tức**: thêm tình cảm tin tức FiNTA? | Bước 4 so với bước 3 | `4_them_tin_tuc` | **Không** giúp thêm khi đã có phái sinh |
 | **CH5 – Giao dịch**: dự báo có thành lãi sau phí, trượt giá, thuế? | Tín hiệu BUY/SELL/HOLD trên Test mới 01/06–04/12/2026, so với EMA 9/21, mua-giữ trong ngày, không giao dịch | `5_giao_dich_f1m`, `5b_giao_dich_f1m_lookback200` | **Chưa.** Dự báo tốt hơn Naive có ý nghĩa (MAE −2,8%) nhưng lợi thế nhỏ hơn chi phí: −0,76%, 2 lệnh |
+| **CH6 – Khung dài hơn**: dự báo 30 và 60 phút có khác? | Bộ mô hình đa khung 5 / 30 / 60 phút (BiLSTM / PatchTST / TiDE), 66 phiên 03/09–04/12/2026 | `models/forecast/` | **Có lãi trên giao dịch giấy, chưa đủ để giao dịch thật.** 30 phút +3,36%, 60 phút +7,71% (5 phút −0,35%); khoảng tin cậy lãi ngày vẫn chứa 0, chủ yếu lệnh bán trong giai đoạn giảm |
+| **CH7 – Lớp tín hiệu**: xác nhận chỉ báo và quản trị rủi ro có giúp? | Tín hiệu BiLSTM 5 phút + 4 chỉ báo, SL/TP theo ATR, so với tín hiệu thô, SMA, RSI, mua-giữ | `src/vn30/m2_6_trading/`, `data/module6/` | **Giúp về rủi ro.** +3,37% / 12 lệnh so với +1,03% / 19 lệnh của tín hiệu thô; thời gian giữ vị thế giảm một nửa |
+
+### Các bước thực nghiệm (Bước 1–5b) là gì
+
+"Bước" là tên các thí nghiệm trong `configs/`, `results/`, `reports/ket_qua/`. Mỗi bước chỉ thay đổi **một** thứ so với
+bước làm mốc: hoặc thêm một nhóm đầu vào, hoặc giữ đầu vào và đổi mô hình. "Đầu vào" (inputs) là mọi cột đưa vào mô
+hình dự báo; số trong ngoặc là số đầu vào.
+
+| Bước | Thay đổi so với bước làm mốc | Đầu vào | Mô hình | Trong bài báo |
+|---|---|---|---|---|
+| 1 | Mốc: so sánh mô hình trên cùng đầu vào giá | OHLCV + ngữ cảnh phiên (7) | Naive, ARIMA, RNN, LSTM, LSTM cùng số tham số, BiLSTM | RQ1, Table II |
+| 1b | Như bước 1, đổi sang mô hình cây | Như bước 1 (7) | LightGBM, Random Forest | RQ1, Table II |
+| 2 | Bước 1 + chỉ báo kỹ thuật (SMA, MACD, RSI, Ichimoku) | 19 | BiLSTM, tham số khóa từ bước 1 | RQ2, Table III "+ Tech." |
+| 3 | Bước 2 + phái sinh VN30F1M (lợi suất, basis, khối lượng, thay đổi OI, 2 cờ) | 25 | BiLSTM | RQ2, Table III "+ Futures" |
+| 3b | Như bước 3, đổi sang mô hình cây | Như bước 3 (25) | LightGBM, Random Forest | RQ2, Fig. 1b |
+| 4 | Bước 3 + tình cảm tin tức FiNTA (vĩ mô / doanh nghiệp × trong phiên, phiên trước, số tin) | 31 | BiLSTM | RQ2, Table III "+ News" |
+| 5 | Giao dịch VN30F1M trên Test mới 01/06–04/12/2026; Random Forest chọn 13/24 đầu vào trên Train nhưng biến thể đủ 24 có MAE Val-ES thấp hơn nên được giữ | 24 (như bước 3, bỏ thay đổi OI) | BiLSTM | RQ3, Table IV |
+| 5b | Như bước 5, cửa sổ 200 nến được vượt qua ngày | 24 | BiLSTM | Không đưa vào bài báo |
+| Đa khung | Bộ mô hình chốt 5 / 30 / 60 phút; Random Forest chọn đầu vào trên Train (xem `models/README.md`) | 28 / 12 / 12, chỉ giá | BiLSTM / PatchTST / TiDE | RQ4, Table V |
+| Lớp tín hiệu | Tín hiệu BiLSTM 5 phút + xác nhận 4 chỉ báo, SL/TP theo ATR | – | – | RQ5, Table VI |
+
+Random Forest có **hai vai trò khác nhau**: là mô hình dự báo đối chứng ở bước 1b, 3b; là công cụ chọn đầu vào ở bước 5
+và bộ đa khung. Câu hỏi CH1 ứng với RQ1 của bài báo, CH2–CH4 gộp thành RQ2, CH5 là RQ3, CH6 là RQ4, CH7 là RQ5.
 
 **Kết luận một câu.** Ở khung 5 phút, **dữ liệu phái sinh VN30F1M là nguồn thông tin duy nhất làm dự báo VN30 tốt hơn
 rõ rệt**, với mọi loại mô hình; kiến trúc phức tạp hơn, chỉ báo kỹ thuật và tin tức đều không giúp thêm, và lợi thế

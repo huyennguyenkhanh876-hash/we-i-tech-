@@ -16,6 +16,8 @@ trong `results/` và `reports/ket_qua/`. Chạy: `python scripts/run_experiment.
 | `5b_giao_dich_f1m_lookback200.yaml` | 5b | Như bước 5, cửa sổ 200 nến được vượt qua ngày |
 | `budget/reduced.yaml` | — | Mức tính toán giảm (lưới 4 cấu hình, 30 epoch, 3 seed) để kiểm tra độ vững: `--budget reduced` |
 
+Bảng đối chiếu từng bước với bài báo (RQ1–RQ5, số bảng) nằm ở mục "Các bước thực nghiệm" của `README.md` gốc.
+
 **Quy tắc.** Một bước chỉ được đổi `features`, `models`, `label`, `description` so với `base.yaml`. Pipeline tự dừng
 nếu bước làm mốc (`compare_with`) hoặc bước cung cấp tham số (`hyperparams_from`) chạy với giao thức khác
 (`src/vn30/config.py`, `PROTOCOL_KEYS`); `tests/test_no_leakage.py` kiểm tra chuỗi cấu hình.
