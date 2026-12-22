@@ -9,14 +9,18 @@ Các lần chạy ở mức reduced (bước 1–5, kiểm tra độ vững) kh�
 
 | Bước | Trả lời câu hỏi | Kết quả chính thức | Bảng đã chép sang |
 |---|---|---|---|
-| 1 – So sánh mô hình | CH1 | `1_so_sanh_mo_hinh/run_5722782a70` | `reports/ket_qua/1_so_sanh_mo_hinh/` |
-| 1b – Học máy (giá) | CH1 | `1b_hoc_may_ohlcv/run_fbf13d022c` | `reports/ket_qua/1b_hoc_may_ohlcv/` |
-| 2 – + Chỉ báo kỹ thuật | CH2 | `2_them_chi_bao_ky_thuat/run_e4b6284127` | `reports/ket_qua/2_them_chi_bao_ky_thuat/` |
-| 3 – + Phái sinh | CH3 | `3_them_phai_sinh/run_5da5894439` | `reports/ket_qua/3_them_phai_sinh/` |
-| 3b – Học máy (+ phái sinh) | CH1, CH3 | `3b_hoc_may_phai_sinh/run_d44d733f94` | `reports/ket_qua/3b_hoc_may_phai_sinh/` |
-| 4 – + Tin tức | CH4 | `4_them_tin_tuc/run_e4878844ae` | `reports/ket_qua/4_them_tin_tuc/` |
-| 5 – Tín hiệu giao dịch | CH5 | `5_giao_dich_f1m/run_a819f54161` → gói `models/m2_5_bilstm_vn30_5m/` (Web Demo dùng gói này) | `reports/ket_qua/5_giao_dich_f1m/` |
-| 5b – Lookback 200 | CH5 | `5b_giao_dich_f1m_lookback200/run_17aca794dc` (gói mô hình không đưa vào repo) | `reports/ket_qua/5b_giao_dich_f1m_lookback200/` |
+| 1 – So sánh mô hình | CH1 (RQ1) | `1_so_sanh_mo_hinh/run_5722782a70` | `reports/ket_qua/1_so_sanh_mo_hinh/` |
+| 1b – Mô hình cây, đầu vào bước 1 | CH1 (RQ1) | `1b_hoc_may_ohlcv/run_fbf13d022c` | `reports/ket_qua/1b_hoc_may_ohlcv/` |
+| 2 – + Chỉ báo kỹ thuật | CH2 (RQ2) | `2_them_chi_bao_ky_thuat/run_e4b6284127` | `reports/ket_qua/2_them_chi_bao_ky_thuat/` |
+| 3 – + Phái sinh | CH2 (RQ2) | `3_them_phai_sinh/run_5da5894439` | `reports/ket_qua/3_them_phai_sinh/` |
+| 3b – Mô hình cây, đầu vào bước 3 | CH2 (RQ2) | `3b_hoc_may_phai_sinh/run_d44d733f94` | `reports/ket_qua/3b_hoc_may_phai_sinh/` |
+| 4 – + Tin tức | CH2 (RQ2) | `4_them_tin_tuc/run_e4878844ae` | `reports/ket_qua/4_them_tin_tuc/` |
+| 5 – Giao dịch VN30F1M trên Test mới | CH3 (RQ3) | `5_giao_dich_f1m/run_a819f54161` → gói `models/m2_5_bilstm_vn30_5m/` (Web Demo dùng gói này) | `reports/ket_qua/5_giao_dich_f1m/` |
+| 5b – Như bước 5, cửa sổ 200 nến | CH3 (RQ3) | `5b_giao_dich_f1m_lookback200/run_17aca794dc` (gói mô hình không đưa vào repo) | `reports/ket_qua/5b_giao_dich_f1m_lookback200/` |
+
+CH1–CH5 là năm câu hỏi nghiên cứu, trùng với RQ1–RQ5 của bài báo (bảng ở mục 1 của `README.md` gốc). CH4 (bộ mô
+hình đa khung) và CH5 (lớp tín hiệu) không phải một bước trong `configs/`: kết quả nằm ở `models/forecast/` và
+`data/module6/`.
 
 Bảng tổng hợp mọi bước: `reports/ket_qua/tong_hop_ablation.md`.
 

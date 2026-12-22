@@ -96,11 +96,11 @@ def check_numbers() -> list[tuple[str, bool, str]]:
     try:
         comp_paper = M.comparison("bai_bao")
     except TypeError:
-        out.append(("m6 · như bài báo · Net PnL = +2.656.318,55", False,
+        out.append(("m6 · bộ quy tắc ban đầu · Net PnL = +2.656.318,55", False,
                     "comparison() chưa nhận tham số rules"))
     else:
         ai_paper = comp_paper[comp_paper["strategy"] == "ai_bilstm"].iloc[0]
-        out.append(("m6 · như bài báo · Net PnL = +2.656.318,55",
+        out.append(("m6 · bộ quy tắc ban đầu · Net PnL = +2.656.318,55",
                     abs(float(ai_paper["net_pnl_vnd"]) - 2656318.55) < 0.05,
                     f"{ai_paper['net_pnl_vnd']:.2f}"))
 

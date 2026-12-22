@@ -55,7 +55,7 @@ Kết quả nghiên cứu & Tín hiệu và backtest (module 6) & Tín hiệu c�
 \end{table}
 
 \caution{\textbf{Website là sản phẩm nghiên cứu, không phải khuyến nghị đầu tư.} Sau khi trừ phí giao dịch, chiến lược
-của mô hình chưa tạo ra lợi nhuận trên giai đoạn kiểm định của bài báo. Các con số trên web được lấy nguyên từ kết quả
+của mô hình chưa tạo ra lợi nhuận trên tập kiểm tra đã khoá của bài báo (bước 5). Các con số trên web được lấy nguyên từ kết quả
 đã lưu của nhóm, không phải số minh hoạ.}
 
 % ---------------------------------------------------------------- 2
@@ -175,18 +175,17 @@ nằm ở trang riêng.}
 \shotlegend{(1) khung 5 phút, (2) khung 30 phút, (3) khung 60 phút.}
 
 \begin{enumerate}
-\item \textbf{BiLSTM — 5 phút}: mô hình của module 5 cho khung ngắn nhất.
-\item \textbf{PatchTST — 30 phút}: kiến trúc Transformer, bộ đặc trưng riêng.
-\item \textbf{TiDE — 60 phút}: mô hình dài hạn nhất trong ba khung.
+\item \textbf{BiLSTM — 5 phút}: 28 đầu vào giá và phái sinh, cửa sổ 96 nến.
+\item \textbf{PatchTST — 30 phút}: kiến trúc Transformer, 12 đầu vào giá và phái sinh.
+\item \textbf{TiDE — 60 phút}: bộ mã hoá dày đặc, 12 đầu vào giá và phái sinh.
 \end{enumerate}
 
-\caution{Ba khung là \textbf{ba kiến trúc khác nhau}, không phải một mô hình chạy ba khung. Khung 30 và 60 phút có
-thể vượt quá giờ đóng cửa 14:45 nên mốc đích chỉ để tham khảo. Dòng ``có tin'' / ``chưa có tin'' cho biết nến đó
-có dữ liệu tin tức hay không (bảng tin hiện có đến 04/12/2026).}
+\caution{Ba khung là \textbf{ba kiến trúc khác nhau}, không phải một mô hình chạy ba khung. Đầu vào của từng mô hình
+được chọn bằng Rừng ngẫu nhiên chỉ trên tập huấn luyện; cả ba mô hình chốt \textbf{chỉ dùng giá và phái sinh}, không
+dùng tin tức. Khung 30 và 60 phút có thể vượt quá giờ đóng cửa 14:45 nên mốc đích chỉ để tham khảo.}
 
-\note{Bản chốt của module 5 trên Drive đã được đối chiếu với bản web đang dùng: ba gói mô hình
-\texttt{winner\_bundle.joblib} (\texttt{models/v12/\{h5,h30,h60\}}) và hai tệp engine
-\texttt{vn30\_v12\_engine.py} / \texttt{vn30\_v11\_engine.py} trùng khít từng byte (checksum SHA-256).}
+\note{Ba gói mô hình nằm trong \texttt{models/forecast/\{5m,30m,60m\}} và chạy trên một động cơ suy luận
+\texttt{vn30\_forecast\_engine.py}. Web chỉ suy luận: không huấn luyện lại, không chọn lại đầu vào.}
 
 \subsection{Tín hiệu giao dịch (mô hình của bài báo)}
 
@@ -210,16 +209,17 @@ trang ``Tín hiệu và backtest (module 6)''.}
 \item \textbf{Chọn ``Theo ngày'' hoặc ``Một phiên''} để đổi cách xem biểu đồ thực tế so với dự báo.
 \end{enumerate}
 
-Năm thẻ đầu là các chỉ số trên đoạn Test: MAE 1,5969 điểm, RMSE 2,1962 điểm, MAPE 8,4114\%, R² 0,0586, đúng hướng
-59,43\%. Bảng phía dưới so sánh ba mô hình đa khung với đúng hướng 59,80\% / 54,96\% / 53,10\%.
+Năm thẻ đầu là các chỉ số trên đoạn Test: MAE 1,5969 điểm, RMSE 2,1962 điểm, MAPE 0,0841\%, R² 0,0586, đúng hướng
+59,43\%. Bảng phía dưới so sánh ba mô hình đa khung (66 phiên 03/09--04/12/2026) với đúng hướng trên VN30
+59,48\% / 56,01\% / 55,41\%.
 
 \subsection{Tín hiệu và backtest (module 6)}
 
 \shot{module6}{Trang Tín hiệu và backtest của module 6}
-\shotlegend{(1) chọn bộ quy tắc: bản chốt v1.1.0 hoặc cấu hình như bài báo; (2) mở bảng 4 chỉ báo xác nhận của một tín hiệu.}
+\shotlegend{(1) chọn bộ quy tắc: bản chốt v1.1.0 hoặc bộ quy tắc ban đầu; (2) mở bảng 4 chỉ báo xác nhận của một tín hiệu.}
 
 \begin{enumerate}
-\item \textbf{Chọn bộ quy tắc} (bộ chốt v1.1.0 hoặc cấu hình như bài báo): cùng một động cơ, khác ba tham số
+\item \textbf{Chọn bộ quy tắc} (bộ chốt v1.1.0 hoặc bộ quy tắc ban đầu): cùng một động cơ, khác ba tham số
 (Bảng~\ref{tab:module6-rules}); toàn bộ số liệu trên trang sẽ đổi theo.
 \item \textbf{Mở ``Xem 4 chỉ báo xác nhận và lời giải thích của một tín hiệu''}, rồi chọn một thời điểm để xem chi tiết
 RSI, MACD, MA, Ichimoku và kế hoạch rủi ro.
@@ -235,26 +235,27 @@ Module 6 có \textbf{hai bộ quy tắc dùng chung một động cơ}, khác nh
 \footnotesize
 \begin{tabular}{@{}p{4.2cm}p{5.6cm}p{5.6cm}@{}}
 \toprule
- & \textbf{Bản chốt v1.1.0} (mặc định) & \textbf{Cấu hình như bài báo}\\
+ & \textbf{Bản chốt v1.1.0} (mặc định) & \textbf{Bộ quy tắc ban đầu}\\
 \midrule
 Mở lệnh mới sau 14:15 & Không & Có\\
 Chờ sau khi bị stop-loss & 2 nến 5 phút & Không chờ\\
 Kiểm SL/TP theo & Giá cao/thấp trong nến & Giá đóng cửa\\
 \midrule
-\textbf{Kết quả (Val\_Select)} & \textbf{--245.426,80 đ} (6 lệnh),\newline lỗ 0,2454\% & \textbf{+868.454,85 đ} (8 lệnh),\newline lãi 0,8685\%\\
+\textbf{Kết quả (Val\_Select)} & \textbf{+3.374.292,30 đ} (12 lệnh),\newline lãi 3,37\% & \textbf{+2.656.318,55 đ} (13 lệnh),\newline lãi 2,66\%\\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \note{Hai dòng kết quả trên \textbf{không mâu thuẫn}: đó là cùng một động cơ chạy với hai cấu hình. Bộ chốt v1.1.0
-chặt hơn nên vào ít lệnh hơn và lỗ nhẹ trên giai đoạn này; cấu hình như bài báo giữ đúng bộ quy tắc đã dùng khi viết
-bài, nên tái lập được con số trong bài. Trang web cho chọn bộ quy tắc, mặc định là bộ chốt v1.1.0. Không bộ nào là
-cam kết có lãi.}
+chặt hơn nên vào ít lệnh hơn. Bài báo (RQ5, Table VI) báo cáo bộ v1.1.0 là bộ quy tắc cuối và nhắc bộ ban đầu để đối
+chiếu; bài báo cũng ghi rõ bộ v1.1.0 được chọn sau khi bộ ban đầu đã chạy trên cùng cửa sổ. Trang web cho chọn bộ
+quy tắc, mặc định là bộ chốt v1.1.0. Không bộ nào là cam kết có lãi.}
 
-\note{Trang này ghi rõ ngay trên cùng: \textbf{không phải kết quả của bài báo}. Bài báo đánh giá trên tập Test đã
-khoá; module 6 chạy trên giai đoạn Val\_Select 03/09--04/12/2026 với quy tắc riêng (xác nhận $\geq$ 3/4 chỉ báo,
-stop-loss 1,5×ATR, take-profit 3×ATR, rủi ro 1\% vốn). Trên cùng giai đoạn, động cơ này tái lập đúng kết quả
-Val\_Select của module 5: +1.461.233,85 đ, 22 lệnh, đúng hướng 59,09\%.}
+\note{Trang này ghi rõ ngay trên cùng: đây là \textbf{lớp tín hiệu (RQ5, Table VI của bài báo)}, khác chiến lược của
+bước 5 (RQ3, Table IV) vốn đánh giá trên tập Test đã khoá và không dùng SL/TP. Module 6 chạy trên giai đoạn Val\_Select
+03/09--04/12/2026 (cửa sổ chọn mô hình, nên không phải kiểm tra độc lập) với quy tắc riêng (xác nhận $\geq$ 3/4 chỉ
+báo, stop-loss 1,5×ATR, take-profit 3×ATR, rủi ro 1\% vốn). Trên cùng giai đoạn, động cơ này tái lập đúng kết quả khung
+5 phút của module 5: $-$348.772,75 đ, 33 lệnh, tỷ lệ thắng 48,48\%.}
 
 \subsection{Hiệu quả chiến lược}
 
@@ -267,7 +268,7 @@ Val\_Select của module 5: +1.461.233,85 đ, 22 lệnh, đúng hướng 59,09\%
 \end{enumerate}
 
 \note{Mọi kịch bản được tính lại trên đúng dự báo đã lưu của bước 5 — không huấn luyện lại, không chạy lại tập Test —
-nên số liệu khớp Bảng 5 của bài báo ở kịch bản tương ứng.}
+nên số liệu khớp phân tích độ nhạy chi phí trong bài báo (mục RQ3) ở kịch bản tương ứng.}
 
 \subsection{Về mô hình}
 
@@ -300,13 +301,15 @@ là chỉ vào lệnh khi biến động kỳ vọng vượt ngưỡng chi phí 
 \subsection*{Vì sao có hai chỗ nói kết quả khác nhau?}
 Ba nguồn kết quả khác nhau về bản chất, và được ghi rõ trên từng trang:
 \begin{itemize}
-\item \textbf{Bài báo (bước 5)}: tập Test đã khoá 01/06--04/12/2026, không stop-loss, không chốt lời. Kết quả:
-lỗ 0,76\%.
-\item \textbf{Module 5}: ba mô hình đa khung, đánh giá trên Val\_Select.
-\item \textbf{Module 6}: thêm xác nhận 4 chỉ báo và SL/TP; giai đoạn Val\_Select 03/09--04/12/2026, cùng một
-động cơ với hai bộ quy tắc: bộ chốt v1.1.0 lỗ 0,2454\% (6 lệnh); cấu hình như bài báo lãi 0,8685\% (8 lệnh).
-Kết quả tái lập Val\_Select của module 5: +1.461.233,85 đ, 22 lệnh.
+\item \textbf{Bước 5 (RQ3, Table IV)}: tập Test đã khoá 01/06--04/12/2026, không stop-loss, không chốt lời. Kết quả:
+lỗ 0,76\% (2 lệnh).
+\item \textbf{Module 5 (RQ4, Table V)}: ba mô hình đa khung trên Val\_Select 03/09--04/12/2026 (66 phiên): 5 phút
+$-$0,35\%, 30 phút +3,36\%, 60 phút +7,71\%.
+\item \textbf{Module 6 (RQ5, Table VI)}: thêm xác nhận 4 chỉ báo và SL/TP; cùng giai đoạn Val\_Select, cùng một
+động cơ với hai bộ quy tắc: bộ chốt v1.1.0 lãi 3,37\% (12 lệnh); bộ quy tắc ban đầu lãi 2,66\% (13 lệnh).
+Động cơ tái lập đúng khung 5 phút của module 5: $-$348.772,75 đ, 33 lệnh.
 \end{itemize}
+Kết quả của module 5 và module 6 đều trên cửa sổ đã dùng để chọn mô hình, nên chưa phải kiểm tra độc lập.
 
 \subsection*{Dữ liệu có phải thời gian thực không?}
 Trong giờ giao dịch, web gọi API công khai của DNSE mỗi 15 giây và chỉ nối thêm khi có nến mới đóng; nến 5 phút
@@ -325,8 +328,10 @@ trình cũ nên đôi khi phải khởi động lại mới thấy bản mới.
 \item Kết quả của bài báo \textbf{không phải} bằng chứng có lãi: chiến lược lỗ sau phí trên tập Test đã khoá.
 \item Chi phí trong tín hiệu là giả định (phí HNX, thuế TNCN, trượt giá 1 tick), không phải biểu phí đã xác minh của
 từng công ty chứng khoán.
-\item Bảng tin FiNTA hiện có đến 04/12/2026; nến sau mốc đó dùng trung vị lúc huấn luyện cho đặc trưng cảm xúc.
-\item Module 6 là kết quả trên giai đoạn Val\_Select, chưa phải kiểm định độc lập.
+\item Ba mô hình đa khung chốt chỉ dùng giá và phái sinh, không dùng tin tức, nên không phụ thuộc vào việc bảng tin
+có được cập nhật hay không.
+\item Module 5 và module 6 là kết quả trên giai đoạn Val\_Select (cửa sổ chọn mô hình), chưa phải kiểm định độc lập;
+chưa mô hình nào đạt tiêu chí giao dịch thật (Cổng 2).
 \end{itemize}
 
 % ---------------------------------------------------------------- 5
@@ -358,7 +363,8 @@ Sharpe ratio & Lợi nhuận trên mỗi đơn vị rủi ro; càng cao càng t�
 Profit factor & Tổng lãi chia tổng lỗ.\\
 R/R & Tỷ lệ khoảng cách tới chốt lời chia khoảng cách tới cắt lỗ.\\
 ATR & Biên độ dao động trung bình thực tế, dùng để đặt stop-loss và take-profit.\\
-Val\_Select & Giai đoạn kiểm định dùng để xếp hạng chiến lược trong module 6 (03/09--04/12/2026).\\
+Val\_Select & Cửa sổ chọn mô hình 03/09--04/12/2026 (66 phiên): dùng để chọn bộ mô hình đa khung (module 5) và
+đánh giá lớp tín hiệu (module 6); không phải kiểm tra độc lập.\\
 TEST\_LOCK & Cơ chế khoá tập Test: mỗi tập chỉ chạy một lần với thiết kế đã chốt trước.\\
 \bottomrule
 \end{tabular}

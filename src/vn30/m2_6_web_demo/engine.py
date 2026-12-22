@@ -365,7 +365,7 @@ def day_payload(demo: Demo, day, live_next: dict | None = None) -> dict:
 
 
 def paper_reference() -> dict | None:
-    """Chỉ số của AI trên toàn bộ Test bước 5 (Bảng 4 của paper), để so với kết quả người dùng tự giao dịch."""
+    """Chỉ số của AI trên toàn bộ Test bước 5 (Table IV của bài báo), để so với kết quả người dùng tự giao dịch."""
     try:
         b = read_csv(RUN / "backtest_mo_hinh_va_chuan.csv")
     except FileNotFoundError:

@@ -2,8 +2,9 @@
 
 Bản đang chạy: https://vn30forecast-ai-ftu.streamlit.app · Hướng dẫn sử dụng: `docs/huong_dan/Huong_dan_su_dung_web.pdf`
 
-Giao diện Streamlit cho kết quả bước 5: dự báo VN30 nến 5 phút, tín hiệu MUA / BÁN / ĐỨNG NGOÀI trên VN30F1M, hiệu quả
-chiến lược và thông tin mô hình. Web Demo **không train lại**: nạp gói `models/m2_5_bilstm_vn30_5m/` và đọc kết quả trong
+Giao diện Streamlit cho ba nhóm kết quả: (i) bước 5 trên tập Test đã khóa (CH3 / RQ3): dự báo VN30 nến 5 phút, tín
+hiệu MUA / BÁN / ĐỨNG NGOÀI trên VN30F1M, hiệu quả chiến lược; (ii) bộ mô hình đa khung 5/30/60 phút (CH4 / RQ4); (iii)
+lớp tín hiệu có xác nhận 4 chỉ báo và SL/TP (CH5 / RQ5). Web Demo **không train lại**: nạp gói `models/m2_5_bilstm_vn30_5m/` và đọc kết quả trong
 `results/5_giao_dich_f1m/`, nên số liệu khớp đúng paper (có test: `tests/test_web_demo.py`).
 
 ## Các trang
@@ -17,7 +18,7 @@ chiến lược và thông tin mô hình. Web Demo **không train lại**: nạp
 | | Dự báo đa khung (module 5) | Ba mô hình của module [5]: BiLSTM 5 phút, PatchTST 30 phút, TiDE 60 phút — mỗi khung một kiến trúc, đọc thẳng gói deployment đã khóa |
 | | Tín hiệu giao dịch | Hướng Long / Short / Đứng ngoài, giá vào lệnh tham chiếu, giải thích tín hiệu, lịch sử tín hiệu, các lệnh đã đóng |
 | | Hiệu năng mô hình | MAE / RMSE / MAPE / R² / đúng hướng, thực tế so với dự báo, sai số theo từng đoạn |
-| Kết quả nghiên cứu | Tín hiệu và backtest (module 6) | 22 tín hiệu có xác nhận 4 chỉ báo và kế hoạch rủi ro (Entry/SL/TP/R:R); backtest 5 chiến lược; đối chiếu với module 5 |
+| Kết quả nghiên cứu | Tín hiệu và backtest (module 6) | Tín hiệu có xác nhận ≥ 3/4 chỉ báo và kế hoạch rủi ro (Entry/SL/TP/R:R); backtest 5 chiến lược; đối chiếu với module 5 |
 | | Hiệu quả chiến lược | 100 triệu theo tín hiệu so với EMA 9/21, mua giữ trong ngày, đứng ngoài; công cụ thử giả định chi phí |
 | | Về mô hình | Ablation study, decision rule, timeline chia dữ liệu |
 | | Thử với dữ liệu của bạn | Upload CSV nến 5 phút VN30 + VN30F1M, nhận dự báo và tín hiệu |
@@ -53,23 +54,24 @@ Charts 4.2 kèm sẵn, giấy phép Apache 2.0) và nhúng vào Streamlit; dữ 
 ## Bộ mô hình dự báo đa khung thống nhất (5m / 30m / 60m)
 
 `models/forecast/` chứa đúng 3 mô hình đã chốt chạy trên **một engine duy nhất** (`vn30_forecast_engine.py`):
-- `models/forecast/5m/`: **BiLSTM** (5 phút, 28 đặc trưng giá & phái sinh, lookback 96)
-- `models/forecast/30m/`: **PatchTST** (30 phút, 12 đặc trưng giá & phái sinh, lookback 12)
-- `models/forecast/60m/`: **TiDE** (60 phút, 12 đặc trưng giá & phái sinh, lookback 12)
+- `models/forecast/5m/`: **BiLSTM** (5 phút, 28 đầu vào giá & phái sinh, lookback 96)
+- `models/forecast/30m/`: **PatchTST** (30 phút, 12 đầu vào giá & phái sinh, lookback 12)
+- `models/forecast/60m/`: **TiDE** (60 phút, 12 đầu vào giá & phái sinh, lookback 12)
 
 `src/vn30/m2_6_web_demo/forecast_models.py` chỉ **suy luận**: không train lại, không chỉnh tham số, không phụ thuộc tin tức trực tuyến (`price_only`), tự xử lý tương thích `SimpleImputer` giữa scikit-learn 1.6 và 1.9+ và cài stub `optuna`/`IPython` cho Streamlit Cloud.
 
 ## Tín hiệu và backtest (module [6])
 
 `src/vn30/m2_6_trading/` chạy trực tiếp trên đầu ra của mô hình 5 phút chốt (`data/module6/5m_BiLSTM_signals.csv`), với hai bộ quy tắc:
-- **Bản chốt v1.1.0 (mặc định):** không mở lệnh sau 14:15, cooldown 2 nến sau Stop-loss, kiểm tra SL/TP theo High/Low VN30F1M → **+3,37% (+3.374.292 đ)**, 12 lệnh, tỷ lệ thắng 58,3%, Sharpe 1,83, MaxDD −1,48%.
-- **Cấu hình như bài báo:** không giới hạn giờ vào lệnh, không cooldown, SL/TP theo giá đóng cửa → **+2,66% (+2.656.319 đ)**, 13 lệnh, tỷ lệ thắng 61,5%, Sharpe 1,47, MaxDD −1,84%.
+- **Bản chốt v1.1.0 (mặc định; bộ quy tắc cuối của bài báo, RQ5, Table VI):** không mở lệnh sau 14:15, cooldown 2 nến sau Stop-loss, kiểm tra SL/TP theo High/Low VN30F1M → **+3,37% (+3.374.292 đ)**, 12 lệnh, tỷ lệ thắng 58,3%, Sharpe 1,83, MaxDD −1,48%.
+- **Bộ quy tắc ban đầu** (bài báo nhắc để đối chiếu): không giới hạn giờ vào lệnh, không cooldown, SL/TP theo giá đóng cửa → **+2,66% (+2.656.319 đ)**, 13 lệnh, tỷ lệ thắng 61,5%, Sharpe 1,47, MaxDD −1,84%.
 
-Ba điểm khác với bài báo, được ghi ngay trên trang:
+Ba điểm khác với chiến lược của bước 5 (RQ3, Table IV), được ghi ngay trên trang:
 
 - Tín hiệu phải qua **xác nhận ≥ 3/4 chỉ báo** (RSI, MACD, SMA20/50, Ichimoku).
 - Có **Stop-loss / Take-profit** theo ATR (SL 1,5×ATR, TP 3×ATR, rủi ro 1% vốn, tối đa 1 hợp đồng).
-- Giai đoạn là **Val_Select 03/09–04/12/2026**, không phải tập Test đã khóa của bước 5.
+- Giai đoạn là **Val_Select 03/09–04/12/2026** (cửa sổ chọn mô hình, nên không phải kiểm tra độc lập), không phải
+  tập Test đã khóa của bước 5.
 
 ## Những gì cố ý KHÔNG có trên web
 
@@ -87,7 +89,7 @@ Yêu cầu mô tả một số mục mà nghiên cứu chưa có kết quả. We
 - Tiền: mỗi trang dùng MỘT đơn vị, có ghi rõ trong nhãn cột/trục:
   - Trang Hiệu quả chiến lược kể chuyện "100 triệu còn bao nhiêu" → **triệu đồng** ở thẻ, biểu đồ và bảng.
   - Bảng lệnh đã đóng (trang Tín hiệu) và sổ giao dịch của sàn thử → **nghìn đồng** cho khoản lãi/lỗ,
-    **VND** cho khoản lẻ từng lệnh (phí 2.000 đ) để đối chiếu được với Bảng 4 của paper.
+    **VND** cho khoản lẻ từng lệnh (phí 2.000 đ) để đối chiếu được với Table IV của bài báo.
 - Xanh = tăng / Mua, đỏ = giảm / Bán, xám = đứng ngoài.
 
 ## Chạy trên máy
@@ -129,4 +131,4 @@ Kiểm thử: `.venv/bin/python -m pytest -q tests/test_web_demo.py`
   bước 5 với chi phí đã sửa, chỉ cần xuất lại gói mô hình và kết quả; Web Demo đọc từ file nên không phải sửa code
   (trừ đường dẫn `RUN` trong `engine.py` nếu tên thư mục `run_*` thay đổi).
 - Công cụ thử chi phí ở trang Hiệu quả chiến lược tính lại trên đúng dự báo đã lưu (không train lại, không chạy lại tập
-  Test), nên có ngay mọi kết hợp phí môi giới 2.000 / 3.000 / 4.000 đ và vẫn khớp Bảng 5 của paper.
+  Test), nên có ngay mọi kết hợp phí môi giới 2.000 / 3.000 / 4.000 đ và vẫn khớp phân tích độ nhạy chi phí của bài báo (mục RQ3).

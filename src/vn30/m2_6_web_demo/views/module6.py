@@ -218,9 +218,10 @@ def render():
         chips=[(f"Giai đoạn: Val_Select {start:%d/%m/%Y}–{end:%d/%m/%Y}", "info"),
                ("Nguồn: động cơ module 6 chạy trực tiếp", "info"),
                ui.market_status(d)])
-    st.warning(f"Trang này **không phải kết quả của bài báo**. Bài báo (bước 5) không dùng chốt lời, không dùng "
-               f"cắt lỗ và đánh giá trên tập Test đã khóa. Module 6 chạy trên giai đoạn Val_Select "
-               f"{start:%d/%m/%Y}–{end:%d/%m/%Y} với quy tắc riêng.")
+    st.warning(f"Trang này là **lớp tín hiệu (RQ5, Table VI của bài báo)**, khác chiến lược giao dịch của bước 5 "
+               f"(RQ3, Table IV): bước 5 không dùng chốt lời, không dùng cắt lỗ và đánh giá trên tập Test đã khóa. "
+               f"Module 6 chạy trên giai đoạn Val_Select {start:%d/%m/%Y}–{end:%d/%m/%Y} — đây là cửa sổ chọn mô "
+               f"hình, nên kết quả **không phải kiểm tra độc lập**.")
     rules = _rule_pick()
     _rule_note(rules)
     try:

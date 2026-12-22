@@ -8,11 +8,14 @@ module Forecast (kết quả tái lập lấy từ `data/module6/forecast_module
 Hai bộ quy tắc chỉ khác nhau đúng 3 tham số:
 - `chot` (mặc định mới, v1.1.0): không mở lệnh mới sau 14:15; chờ 2 nến sau Stop Loss;
   SL/TP kiểm tra theo High/Low VN30F1M.
-- `bai_bao` ("cấu hình như bài báo"): không chặn 14:15; cooldown 0; SL/TP theo giá đóng cửa.
+- `bai_bao` ("bộ quy tắc ban đầu"): không chặn 14:15; cooldown 0; SL/TP theo giá đóng cửa.
+  Khóa `bai_bao` giữ nguyên tên cũ để không đổi đường dẫn/test; bài báo (RQ5, Table VI) báo cáo bộ v1.1.0
+  là bộ quy tắc cuối và nhắc bộ ban đầu để đối chiếu.
 
 Ba điều phải nói rõ trên giao diện để không mâu thuẫn với bài báo:
-1. Đây là chiến lược KHÁC bài báo: thêm xác nhận 4 chỉ báo (RSI, MACD, SMA20/50, Ichimoku) và SL/TP theo ATR.
-2. Giai đoạn là Val_Select (03/09–04/12/2026), không phải tập Test đã khóa của bước 5.
+1. Đây là lớp tín hiệu (RQ5), khác chiến lược của bước 5 (RQ3): thêm xác nhận 4 chỉ báo (RSI, MACD, SMA20/50,
+   Ichimoku) và SL/TP theo ATR.
+2. Giai đoạn là Val_Select (03/09–04/12/2026, cửa sổ chọn mô hình), không phải tập Test đã khóa của bước 5.
 3. "AI thô" trong bảng backtest của module 6 KHÔNG trùng với kết quả Val_Select của module 5: module 6 áp dụng
    SL/TP và thoát cuối phiên cho cả tín hiệu thô, còn module 5 thoát ở đúng kỳ hạn.
 """
@@ -49,7 +52,7 @@ RULE_SETS = {
         "sl_tp_check": "high_low",
     },
     "bai_bao": {
-        "label": "Cấu hình như bài báo",
+        "label": "Bộ quy tắc ban đầu",
         "description": "Không chặn theo giờ vào lệnh; không chờ sau Stop Loss; "
                        "SL/TP kiểm tra theo giá đóng cửa nến.",
         "last_entry_time": None,

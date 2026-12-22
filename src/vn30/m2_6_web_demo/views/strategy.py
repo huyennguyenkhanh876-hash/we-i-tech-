@@ -83,7 +83,7 @@ def render():
     st.subheader("Thử giả định chi phí khác")
     st.caption("Phân tích độ nhạy, tính sau khi mở tập Test, không dùng để chọn mô hình. Ngưỡng z giữ nguyên = 0. "
                "Mọi kịch bản ở đây được tính lại trên đúng dự báo đã lưu của bước 5 (không train lại, không chạy lại "
-               "tập Test), nên số khớp Bảng 5 của paper ở kịch bản tương ứng.")
+               "tập Test), nên số khớp phân tích độ nhạy chi phí trong bài báo (mục RQ3) ở kịch bản tương ứng.")
     a, b, c = st.columns(3)
     who = a.radio("Nhà đầu tư", ["Cá nhân (chịu thuế 0,1%)", "Không chịu thuế 0,1%"],
                   help="Thuế TNCN 0,1% × giá × 100.000 × 17% / 2 cho mỗi lần chuyển nhượng, bắt buộc với cá nhân.")
@@ -113,7 +113,7 @@ def render():
 
     if ui.expert():
         pt = ui.paper_tables()
-        with st.expander("Bảng độ nhạy chi phí trong paper (Table 5)", expanded=False):
+        with st.expander("Bảng độ nhạy chi phí (bài báo, mục RQ3)", expanded=False):
             s = pt["sensitivity"].copy()
             s.insert(0, "window", 24)
             frames = [s]

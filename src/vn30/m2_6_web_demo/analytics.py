@@ -77,7 +77,7 @@ def metrics_table() -> pd.DataFrame:
     df.loc[df["model"] == "Naive", "R2"] = 0.0
     df["Mô hình"] = df["model"].map(MODEL_LABELS)
     df["Đoạn"] = df["segment"].map(lambda s: _label(s, seg[s]) if s in seg else s)
-    df["MAPE (%)"] = df["MAPE"] * 100
+    df["MAPE (%)"] = df["MAPE"]  # metrics.py đã lưu MAPE theo phần trăm
     df["Đúng hướng (%)"] = df["DA"]
     df["n_candles"] = df["n_candles"].astype(int)
     cols = ["Mô hình", "Đoạn", "MAE", "RMSE", "MAPE (%)", "R2", "Đúng hướng (%)", "n_candles"]

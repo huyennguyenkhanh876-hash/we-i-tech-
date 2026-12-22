@@ -100,4 +100,4 @@ def render():
             _embed(_html(p))
     except Exception:  # noqa: BLE001
         st.error("Chưa dựng được sàn giao dịch cho phiên này. Vui lòng chọn phiên khác hoặc tải lại trang.")
-    st.caption(ui.DISCLAIMER + " Sàn mô phỏng tính phí HNX, phí môi giới, thuế TNCN và trượt giá 1 bước giá, nhưng không tính phí VSDC 2.550 đ mỗi lượt (chiến lược đóng vị thế trong ngày); vì vậy cùng một lệnh của AI ở đây chênh với Bảng 4 của paper đúng khoản phí đó.")
+    st.caption(ui.DISCLAIMER + " Sàn mô phỏng tính phí HNX, phí môi giới, thuế TNCN và trượt giá 1 bước giá, nhưng không tính phí VSDC 2.550 đ mỗi lượt (chiến lược đóng vị thế trong ngày); vì vậy cùng một lệnh của AI ở đây chênh với Table IV của bài báo đúng khoản phí đó.")

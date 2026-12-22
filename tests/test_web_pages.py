@@ -73,9 +73,9 @@ def test_signals_page_keeps_paper_strategy_without_sl_tp():
 
 
 def test_module6_page_separates_itself_from_the_paper():
-    """Trang module 6 phải tự nói là không phải kết quả bài báo, nêu giai đoạn Val_Select."""
+    """Trang module 6 phải nói rõ là lớp tín hiệu (RQ5), khác bước 5, và nêu giai đoạn Val_Select."""
     text = _text(rendered("module6"))
-    assert "không phải kết quả của bài báo" in text
+    assert "RQ5" in text and "không phải kiểm tra độc lập" in text
     assert "Val_Select" in text
     assert "module 6" in text.lower()
 
@@ -83,12 +83,12 @@ def test_module6_page_separates_itself_from_the_paper():
 def test_module6_data_matches_the_handover_files():
     """Số trên web phải đúng tệp bàn giao của module 6 (không gõ tay, không làm tròn khác nguồn).
 
-    Tệp bàn giao được chạy bằng "cấu hình như bài báo"; bộ chốt v1.1.0 chạy cùng động cơ nhưng chặt hơn
+    Tệp bàn giao được chạy bằng "bộ quy tắc ban đầu" (khóa `bai_bao`); bộ chốt v1.1.0 chạy cùng động cơ nhưng chặt hơn
     (không mở lệnh sau 14:15, chờ 2 nến sau stop-loss, SL/TP theo High/Low) nên ít lệnh hơn.
     """
     from vn30.m2_6_web_demo import module6 as M
 
-    # --- cấu hình như bài báo: chạy trên tín hiệu BiLSTM 5 phút thống nhất
+    # --- bộ quy tắc ban đầu: chạy trên tín hiệu BiLSTM 5 phút thống nhất
     sig = M.signals("bai_bao")
     assert len(sig) == 33
     assert int(sig["SL"].notna().sum()) == 24          # chỉ dòng đủ xác nhận mới có kế hoạch rủi ro

@@ -56,7 +56,7 @@ Kết quả nghiên cứu & Tín hiệu và backtest & Tín hiệu có xác nh�
 
 \caution{\textbf{Website là sản phẩm nghiên cứu, không phải khuyến nghị đầu tư.} Kết quả trên web được lấy nguyên từ
 kết quả đã lưu của nhóm, không phải số minh hoạ. Sau khi trừ phí giao dịch, chiến lược của mô hình chưa tạo ra lợi
-nhuận trên giai đoạn kiểm định của bài báo.}
+nhuận trên tập kiểm tra đã khoá của bài báo (bước 5).}
 
 % ---------------------------------------------------------------- 2
 \section{Bảng luồng sử dụng}
@@ -180,8 +180,8 @@ lộ thông tin tương lai.
 \end{enumerate}
 
 \caution{Ba khung dùng \textbf{ba mô hình khác nhau}, không phải một mô hình chạy ba khung. Khung 30 và 60 phút có
-thể vượt quá giờ đóng cửa 14:45 nên mốc đích chỉ để tham khảo. Dòng ``có tin'' / ``chưa có tin'' cho biết nến đó
-có dữ liệu tin tức hay không.}
+thể vượt quá giờ đóng cửa 14:45 nên mốc đích chỉ để tham khảo. Cả ba mô hình chỉ dùng giá và dữ liệu phái sinh,
+không dùng tin tức.}
 
 \subsection{Tín hiệu giao dịch}
 
@@ -212,18 +212,20 @@ take-profit nằm ở trang ``Tín hiệu và backtest''.}
 \subsection{Tín hiệu và backtest}
 
 \shot{module6}{Trang Tín hiệu và backtest}
-\shotlegend{(1) chọn bộ quy tắc: bản chốt v1.1.0 hoặc cấu hình như bài báo; (2) mở bảng 4 chỉ báo xác nhận của một tín hiệu.}
+\shotlegend{(1) chọn bộ quy tắc: bản chốt v1.1.0 hoặc bộ quy tắc ban đầu; (2) mở bảng 4 chỉ báo xác nhận của một tín hiệu.}
 
 \begin{enumerate}
-\item \textbf{Chọn bộ quy tắc} (bộ chốt v1.1.0 hoặc cấu hình như bài báo). Hai bộ dùng chung một cách tính nhưng
+\item \textbf{Chọn bộ quy tắc} (bộ chốt v1.1.0 hoặc bộ quy tắc ban đầu). Hai bộ dùng chung một cách tính nhưng
 khác nhau ở giờ mở lệnh, thời gian chờ sau stop-loss và cách kiểm SL/TP; toàn bộ số liệu trên trang sẽ đổi theo.
 \item \textbf{Mở ``Xem 4 chỉ báo xác nhận và lời giải thích của một tín hiệu''}, rồi chọn một thời điểm để xem chi tiết
 RSI, MACD, MA, Ichimoku và kế hoạch rủi ro.
 \item \textbf{Đọc dòng ``AI + xác nhận 4 chỉ báo''} trong bảng backtest: đây là chiến lược của trang này.
 \end{enumerate}
 
-\caution{Trang này ghi rõ ngay trên cùng: \textbf{không phải kết quả của bài báo}. Trang chạy trên giai đoạn kiểm
-định riêng 03/09--04/12/2026 với bộ quy tắc có stop-loss và take-profit.}
+\caution{Trang này là \textbf{lớp tín hiệu} được bài báo báo cáo ở RQ5 (Table VI), khác chiến lược giao dịch của
+bước 5. Trang chạy trên giai đoạn 03/09--04/12/2026 với bộ quy tắc có stop-loss và take-profit; giai đoạn này cũng
+dùng để chọn mô hình nên kết quả chưa phải kiểm tra độc lập. Bộ v1.1.0 (mặc định) lãi 3,37\% với 12 lệnh; bộ quy
+tắc ban đầu lãi 2,66\% với 13 lệnh.}
 
 \subsection{Hiệu quả chiến lược}
 

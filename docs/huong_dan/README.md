@@ -37,7 +37,7 @@ done   # cả hai phải bằng 0
   Hai tệp gốc chỉ cần `\input{preamble.tex}` và chọn `\makecover{BÁO CÁO NGHIÊN CỨU KHOA HỌC}` hoặc
   `\makecover{TÀI LIỆU HƯỚNG DẪN SỬ DỤNG}`.
 - Bìa theo mẫu báo cáo nhà trường: TRƯỜNG ĐẠI HỌC NGOẠI THƯƠNG / TRƯỜNG CÔNG NGHỆ VÀ KHOA HỌC ỨNG DỤNG, loại tài liệu,
-  tên đề tài, sản phẩm, nhóm, chương trình We, i-Tech Innovators, giảng viên hướng dẫn, logo FTU, bảng
+  tên đề tài, sản phẩm, nhóm, chương trình We, I-tech Innovators, cán bộ hướng dẫn, logo FTU, bảng
   STT/Họ và tên/MSSV, "Hà Nội, tháng 12 năm 2026". Bìa nằm gọn trong trang 1.
 - Trang thứ hai trở đi: `MỤC LỤC` → `DANH MỤC HÌNH` → `DANH MỤC BẢNG` (đánh số La Mã), sau đó nội dung đánh số
   Ả Rập từ 1.
