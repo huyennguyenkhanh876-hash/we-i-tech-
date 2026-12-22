@@ -73,9 +73,9 @@ def test_signals_page_keeps_paper_strategy_without_sl_tp():
 
 
 def test_module6_page_separates_itself_from_the_paper():
-    """Trang module 6 phải nói rõ là lớp tín hiệu (RQ5), khác bước 5, và nêu giai đoạn Val_Select."""
+    """Trang module 6 phải nói rõ là mô phỏng giao dịch của lớp tín hiệu (RQ5) và nêu giai đoạn Val_Select."""
     text = _text(rendered("module6"))
-    assert "RQ5" in text and "không phải kiểm tra độc lập" in text
+    assert "RQ5" in text and "mô phỏng giao dịch theo tín hiệu AI" in text
     assert "Val_Select" in text
     assert "module 6" in text.lower()
 
