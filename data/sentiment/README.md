@@ -42,6 +42,13 @@ x = E.sentiment_frame(news, decision_times)   # SENT_DIR_1H ... SENT_COUNT_SURPR
 Đã kiểm tra: 8 đầu vào tính từ file này **trùng khớp tuyệt đối** với khi tính từ file gốc có toàn văn, trên toàn bộ
 75.495 nến VN30. Riêng quy trình đăng ký đầy đủ của engine (`register`) còn khóa mã băm của file gốc có toàn văn; file
 gốc không công bố vì không phân phối lại nội dung bài báo.
+
+### Toàn văn tin tức và chạy lại bước chấm điểm FiNTA
+
+Repo không chứa toàn văn các bài tin CafeF (nội dung thuộc bản quyền của CafeF). Toàn văn được cung cấp cho mục đích
+**nghiên cứu và kiểm tra** (kể cả các hội đồng đánh giá) khi liên hệ nhóm. Ai có nhu cầu chạy lại bước chấm điểm
+FiNTA hoặc quy trình đăng ký đầy đủ của engine, vui lòng gửi email cho chủ nhiệm đề tài, **Nguyễn Khánh Huyền**
+(huyennguyenkhanh.876@gmail.com), nêu rõ mục đích sử dụng, để được cấp quyền truy cập dữ liệu gốc.
 ## `sentiment_features_5m.csv` – đặc trưng theo nến 5 phút
 
 75.495 nến VN30, 11/05/2020–04/12/2026, 13 đặc trưng cảm xúc. Tại thời điểm quyết định t chỉ dùng tin có

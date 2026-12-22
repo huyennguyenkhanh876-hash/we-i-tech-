@@ -194,8 +194,9 @@ Toàn bộ dữ liệu trong repo lấy từ nguồn công khai (API biểu đ�
 |---|---|
 | Nến 5 phút VN30 và VN30F1M đã căn chỉnh (2023–12/2026; lịch sử DNSE từ 2018/2020) | `data/raw/`, `data/processed/` |
 | Điểm FiNTA theo từng bài CafeF (tiêu đề, URL, thời điểm, xác suất 3 lớp, điểm) | `data/sentiment/cafef_news_finta_scores.csv` |
+| Bộ tin 26.309 bài của bộ mô hình đa khung (điểm FiNTA, không toàn văn) | `data/sentiment/cafef_news_finta_26309_scores.csv` |
 | Đặc trưng tình cảm theo nến 5 phút | `data/sentiment/sentiment_features_5m.csv`, `data/raw/VN30_Spot_5m_with_sentiment.csv` |
 | Notebook thu thập và chấm điểm tin | `notebooks/cafef_finta_sentiment.ipynb` |
 | Cấu hình, khóa Test, kết quả từng lần chạy | `configs/`, `results/`, `reports/ket_qua/` |
 
-Toàn văn bài báo CafeF không được phân phối lại.
+Toàn văn các bài tin CafeF không được phân phối lại trong repo. Toàn văn được cung cấp cho mục đích nghiên cứu và kiểm tra (kể cả các hội đồng đánh giá) khi liên hệ nhóm: ai cần chạy lại bước chấm điểm FiNTA, vui lòng gửi email cho chủ nhiệm đề tài **Nguyễn Khánh Huyền** (huyennguyenkhanh.876@gmail.com) để được cấp quyền truy cập (chi tiết: `data/sentiment/README.md`).
